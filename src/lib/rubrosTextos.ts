@@ -59,6 +59,7 @@ export const INTROS: Record<string, string> = {
   Jardinería: 'Corte de pasto, poda, limpieza de terrenos y mantenimiento de jardines.',
   Limpieza: 'Limpieza de casas, oficinas y final de obra.',
   Mecánica: 'Service, frenos, tren delantero y arreglos del auto.',
+  Piletas: 'Limpieza, desagote, mantenimiento y puesta a punto de piletas para el verano.',
   'Fotocopias e Impresiones': 'Fotocopias, impresiones a color y en blanco y negro, anillados y escaneos.',
   'Imprenta y Gráfica': 'Tarjetas, folletos, talonarios, banners, vinilos, stickers y cartelería.',
   'Belleza y Cosmética': 'Uñas, pestañas, depilación, maquillaje, podoestética y cuidado personal.',
