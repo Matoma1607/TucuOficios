@@ -10,7 +10,7 @@ const KEY = 'tucu_visitante';
 // Solo se cuenta en el sitio real (ni en la web de prueba ni en la compu de desarrollo)
 const SITIO_REAL = typeof location !== 'undefined' && location.hostname === 'tucuoficios.net.ar';
 
-function visitante(): string {
+export function visitante(): string {
   try {
     let id = localStorage.getItem(KEY);
     if (!id) {

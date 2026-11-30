@@ -76,6 +76,7 @@ interface JobRow {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALIAS = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 // Páginas propias del sitio (no son perfiles)
+const SITE = 'https://tucuoficios.net.ar';
 const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas']);
 
 const escapeHtml = (s: string) =>
@@ -102,6 +103,19 @@ function setMeta(html: string, attr: 'property' | 'name', key: string, value: st
 export default async (request: Request, context: Context) => {
   const url = new URL(request.url);
   const partes = url.pathname.split('/').filter(Boolean);
+
+  // Inicio y páginas fijas: solo les sumamos su dirección oficial para Google
+  if (partes.length === 0 || (partes.length === 1 && PAGINAS.has(partes[0]))) {
+    const response = await context.next();
+    if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
+    const html = (await response.text()).replace(
+      '</head>',
+      `    <link rel="canonical" href="${SITE}${url.pathname === '/' ? '/' : `/${partes[0]}`}" />\n  </head>`
+    );
+    const headers = new Headers(response.headers);
+    headers.delete('content-length');
+    return new Response(html, { status: response.status, headers });
+  }
 
   // /p/<id>/... (link viejo) o /<alias> (link corto); cualquier otra cosa pasa de largo
   let filtro = '';
