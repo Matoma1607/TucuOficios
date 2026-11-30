@@ -1,4 +1,4 @@
-// Íconos de rubros y secciones (Phosphor, trazo fino). El mate lo dibujamos nosotros: no hay uno en los sets.
+// Íconos de rubros y secciones (Phosphor, trazo fino; ver scripts/generar-iconos.mjs). El mate lo dibujamos nosotros: no hay uno en los sets.
 import type { ComponentType, SVGProps } from 'react';
 import {
   Baby,
@@ -92,7 +92,7 @@ import {
   Wrench,
   Copy,
   Printer,
-} from '@phosphor-icons/react';
+} from './iconosLineas';
 
 export type IconoRubro = ComponentType<SVGProps<SVGSVGElement>>;
 

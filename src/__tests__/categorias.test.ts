@@ -28,7 +28,7 @@ describe('categorías', () => {
 });
 
 import { iconoRubro, iconoSeccion } from '../lib/iconosRubro';
-import { Question } from '@phosphor-icons/react';
+import { Question } from '../lib/iconosLineas';
 describe('íconos de rubros', () => {
   it('cada rubro y cada sección tiene su ícono', () => {
     for (const c of CATEGORIES_CONFIG) expect(iconoRubro(c.id), c.id).not.toBe(Question);
