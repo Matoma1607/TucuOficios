@@ -137,11 +137,11 @@ export default function EstadisticasPage() {
             {/* Números principales */}
             <section aria-label="Resumen" className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
               <Tile icon={<Users className="w-5 h-5" />} valor={fmt(data.personas)} label="Personas" detalle={`${fmt(data.visitas)} visitas`} />
-              <Tile icon={<Eye className="w-5 h-5" />} valor={fmt(data.perfiles)} label="Publicaciones abiertas" />
+              <Tile icon={<Eye className="w-5 h-5" />} valor={fmt(data.perfiles)} label="Publicaciones abiertas" detalle="personas distintas por publicación" />
               <Tile
                 icon={<MessageCircle className="w-5 h-5" />}
                 valor={fmt(data.whatsapp)}
-                label="Clics en WhatsApp"
+                label="Abrieron WhatsApp"
                 destacado
               />
               <div className="rounded-2xl bg-white border border-gray-200 p-4">
@@ -216,7 +216,7 @@ export default function EstadisticasPage() {
             {/* Publicaciones */}
             <section className="mt-4 rounded-2xl bg-white border border-gray-200 p-4 sm:p-6">
               <h2 className="text-lg font-extrabold text-gray-900">Publicaciones más buscadas</h2>
-              <p className="mt-1 text-sm text-gray-600">Cuántas veces abrieron cada publicación y cuántos tocaron WhatsApp.</p>
+              <p className="mt-1 text-sm text-gray-600">Cuántas personas abrieron cada publicación y cuántas abrieron su WhatsApp.</p>
               {data.top.length === 0 ? (
                 <p className="mt-5 text-sm text-gray-500">Todavía no hay datos en este período.</p>
               ) : (
