@@ -76,6 +76,8 @@ const SINONIMOS: Record<string, string[]> = {
   'Guardería de Mascotas': ['guarderia', 'cuidar perro', 'cuidar gato'],
   'Contabilidad': ['contador', 'contabilidad', 'monotributo', 'impuesto'],
   'Gestoría': ['gestor', 'tramite'],
+  'Fotocopias e Impresiones': ['fotocopia', 'fotocopias', 'fotocopiadora', 'copias', 'impresion', 'imprimir', 'anillado', 'anillados', 'escaneo'],
+  'Imprenta y Gráfica': ['imprenta', 'grafica', 'graficas', 'tarjetas', 'folletos', 'volantes', 'talonarios', 'banner', 'banners', 'ploteo', 'vinilo', 'vinilos', 'cartel', 'carteles', 'carteleria', 'stickers', 'etiquetas', 'sublimacion'],
   'Abogacía': ['abogad', 'legal'],
   'Arquitectura': ['arquitect', 'plano', 'planos'],
   'Ropa y Accesorios': ['ropa', 'accesorio', 'zapatilla', 'indumentaria'],
