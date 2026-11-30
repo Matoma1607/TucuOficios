@@ -8,7 +8,7 @@
  */
 import { slugify } from '../../src/lib/slug.ts';
 import { CATEGORIES_CONFIG, ZONAS_POR_REGION } from '../../src/types.ts';
-import { PERSONAS, INTROS, INTRO_GENERAL } from '../../src/lib/rubrosTextos.ts';
+import { PERSONAS, INTROS, INTRO_GENERAL, RUBROS_SIN_GOOGLE } from '../../src/lib/rubrosTextos.ts';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
 interface Context { next(): Promise<Response> }
@@ -113,8 +113,8 @@ export default async (request: Request, context: Context) => {
     html = setMeta(html, 'property', 'og:title', title);
     html = setMeta(html, 'property', 'og:description', description);
     html = html.replace('</head>', `    <link rel="canonical" href="${canonical}" />\n  </head>`);
-    // Un rubro sin nadie todavía: la página existe, pero no se la ofrecemos a Google
-    if (rows.length === 0) html = setMeta(html, 'name', 'robots', 'noindex');
+    // Un rubro sin nadie todavía, o uno de "varios": la página existe, pero no se la ofrecemos a Google
+    if (rows.length === 0 || RUBROS_SIN_GOOGLE.has(cat.id)) html = setMeta(html, 'name', 'robots', 'noindex');
     html = html.replace('<div id="root"></div>', `<div id="root">${cuerpo}</div>`);
 
     const headers = new Headers(response.headers);

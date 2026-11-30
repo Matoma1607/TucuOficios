@@ -4,6 +4,7 @@
  */
 import { slugify } from '../../src/lib/slug.ts';
 import { CATEGORIES_CONFIG, ZONAS_POR_REGION } from '../../src/types.ts';
+import { RUBROS_SIN_GOOGLE } from '../../src/lib/rubrosTextos.ts';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
 
@@ -28,7 +29,7 @@ function paginasRubros(rows: Row[]): string[] {
   for (const r of rows) {
     for (const id of [r.category, ...(r.categorias_extra ?? [])]) {
       const cat = CATEGORIES_CONFIG.find((c) => c.id === id);
-      if (!cat) continue;
+      if (!cat || RUBROS_SIN_GOOGLE.has(cat.id)) continue;
       const base = `${SITE}/rubros/${slugify(cat.label)}`;
       urls.add(base);
       if (ZONAS.includes(r.zone)) urls.add(`${base}/${slugify(r.zone)}`);

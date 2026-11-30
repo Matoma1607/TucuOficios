@@ -108,10 +108,12 @@ export default async (request: Request, context: Context) => {
   if (partes.length === 0 || (partes.length === 1 && PAGINAS.has(partes[0]))) {
     const response = await context.next();
     if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
-    const html = (await response.text()).replace(
-      '</head>',
-      `    <link rel="canonical" href="${SITE}${url.pathname === '/' ? '/' : `/${partes[0]}`}" />\n  </head>`
-    );
+    // Estadísticas es el panel del admin: no se ofrece a Google
+    const etiqueta =
+      partes[0] === 'estadisticas'
+        ? '<meta name="robots" content="noindex" />'
+        : `<link rel="canonical" href="${SITE}${url.pathname === '/' ? '/' : `/${partes[0]}`}" />`;
+    const html = (await response.text()).replace('</head>', `    ${etiqueta}\n  </head>`);
     const headers = new Headers(response.headers);
     headers.delete('content-length');
     return new Response(html, { status: response.status, headers });
