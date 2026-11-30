@@ -12,3 +12,7 @@
 # Los archivos de /assets llevan hash en el nombre: se pueden cachear para siempre
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# El archivo para instalar el sitio como app, con su tipo correcto
+/manifest.webmanifest
+  Content-Type: application/manifest+json
