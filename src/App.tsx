@@ -16,6 +16,7 @@ import { logPageView } from './lib/analytics';
 import { contar, contarBusquedaVacia } from './lib/contador';
 import { rubrosEn, zonaEn } from './lib/buscarChat';
 import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
+import PedidoWhatsApp from './components/PedidoWhatsApp';
 
 // Se descargan recién cuando hacen falta: la página inicial carga menos código.
 const PostJobModal = lazy(() => import('./components/PostJobModal'));
@@ -575,6 +576,16 @@ function HomePage() {
                       ? `Probá con otra palabra o mirá todas las categorías.`
                       : 'Si ofrecés este servicio, podés ser el primero en publicar.'}
                   </p>
+                  {view === 'all' && (searchQuery.trim() || selectedCategory !== 'All' || selectedZone) && (
+                    <PedidoWhatsApp
+                      que={
+                        searchQuery.trim() ||
+                        (CATEGORIES_CONFIG.find((c) => c.id === selectedCategory)?.label.toLowerCase() ??
+                          (selectedCategory !== 'All' ? `algo de ${String(selectedCategory).toLowerCase()}` : null))
+                      }
+                      zona={selectedZone || null}
+                    />
+                  )}
                   <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
                     {(searchQuery || selectedCategory !== 'All' || selectedZone) && (
                       <button

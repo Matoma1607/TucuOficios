@@ -100,8 +100,8 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
           extra = 'Muchos se mueven por toda la provincia: preguntales si llegan hasta tu zona.';
         } else {
           response = rubro
-            ? `Todavía no tenemos publicaciones${que}${donde}. Si conocés a alguien que lo haga, contale que puede publicar gratis. Y si necesitás ayuda para buscar, escribinos por WhatsApp.`
-            : `No encontré publicaciones con eso${donde}. Probá con otra palabra, por ejemplo el oficio ('electricista', 'tortas', 'uñas').`;
+            ? `Todavía no tenemos publicaciones${que}${donde}. Contanos qué necesitás por WhatsApp con el botón verde de abajo y te ayudamos a encontrar a alguien.`
+            : `No encontré publicaciones con eso${donde}. Probá con otra palabra, por ejemplo el oficio ('electricista', 'tortas', 'uñas'), o contanos qué necesitás por WhatsApp con el botón verde de abajo.`;
         }
       } else if (tiene('mi zona', 'cerca', 'zona')) {
         response = "Escribime el oficio y la zona, por ejemplo 'electricista en Yerba Buena', y te muestro quiénes hay. También podés elegir la zona en el buscador de arriba o tocar 'Ver primero los más cercanos a mí'.";
