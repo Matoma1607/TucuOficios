@@ -5,6 +5,9 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
 import './index.css';
+import { escucharErrores } from './lib/errores';
+
+escucharErrores();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
