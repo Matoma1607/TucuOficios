@@ -90,6 +90,8 @@ import {
   Wall,
   WashingMachine,
   Wrench,
+  Copy,
+  Printer,
 } from '@phosphor-icons/react';
 
 export type IconoRubro = ComponentType<SVGProps<SVGSVGElement>>;
@@ -182,6 +184,8 @@ const POR_RUBRO: Record<string, IconoRubro> = {
   'Guardería de Mascotas': Bone,
   'Contabilidad': Calculator,
   'Gestoría': FileText,
+  'Fotocopias e Impresiones': Copy,
+  'Imprenta y Gráfica': Printer,
   'Abogacía': Scales,
   'Arquitectura': Blueprint,
   'Ropa y Accesorios': TShirt,

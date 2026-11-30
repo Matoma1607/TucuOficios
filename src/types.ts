@@ -150,6 +150,8 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Gestoría', label: 'Gestoría y trámites', section: 'Servicios Profesionales', iconName: 'FileText' },
   { id: 'Abogacía', label: 'Abogacía', section: 'Servicios Profesionales', iconName: 'Gavel' },
   { id: 'Arquitectura', label: 'Arquitectura', section: 'Servicios Profesionales', iconName: 'DraftingCompass' },
+  { id: 'Fotocopias e Impresiones', label: 'Fotocopias e impresiones', section: 'Servicios Profesionales', iconName: 'Copy' },
+  { id: 'Imprenta y Gráfica', label: 'Imprenta y gráfica', section: 'Servicios Profesionales', iconName: 'Printer' },
 
   // Emprendimientos (venta de productos)
   { id: 'Ropa y Accesorios', label: 'Ropa y accesorios', section: 'Emprendimientos', iconName: 'Shirt' },

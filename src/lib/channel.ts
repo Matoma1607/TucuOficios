@@ -79,6 +79,8 @@ const EMOJI_BY_CATEGORY: Record<string, string> = {
   // Servicios profesionales
   'Contabilidad': '🧮',
   'Gestoría': '📄',
+  'Fotocopias e Impresiones': '🖨️',
+  'Imprenta y Gráfica': '🖨️',
   'Abogacía': '⚖️',
   'Arquitectura': '📐',
   // Emprendimientos
