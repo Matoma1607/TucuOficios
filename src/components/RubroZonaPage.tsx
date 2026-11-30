@@ -4,6 +4,7 @@ import { ChevronRight, MapPin, Plus } from 'lucide-react';
 import type { Job } from '../types';
 import { fetchJobs } from '../services/jobs';
 import { jobPath } from '../lib/slug';
+import PedidoWhatsApp from './PedidoWhatsApp';
 import JobCard from './JobCard';
 import JobCardSkeleton from './JobCardSkeleton';
 import NotFound from './NotFound';
@@ -132,7 +133,10 @@ export default function RubroZonaPage() {
         </div>
 
         {datos && !zonaNombre && datos.lista.length === 0 && (
-          <p className="mt-6 text-gray-600">Todavía no hay nadie publicado en este rubro.</p>
+          <>
+            <p className="mt-6 text-gray-600">Todavía no hay nadie publicado en este rubro.</p>
+            <PedidoWhatsApp que={cat.label.toLowerCase()} />
+          </>
         )}
 
         {datos && datos.extra.length > 0 && (
