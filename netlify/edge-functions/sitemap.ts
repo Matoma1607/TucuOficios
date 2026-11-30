@@ -1,8 +1,9 @@
 /**
- * sitemap.xml dinámico: la portada, la política de privacidad y el perfil de
- * cada profesional aprobado, para que Google los encuentre.
+ * sitemap.xml dinámico: la portada, las páginas legales, las páginas por rubro
+ * y zona que tienen gente, y el perfil de cada profesional aprobado, para que Google los encuentre.
  */
 import { slugify } from '../../src/lib/slug.ts';
+import { CATEGORIES_CONFIG, ZONAS_POR_REGION } from '../../src/types.ts';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
 
@@ -14,6 +15,26 @@ interface Row {
   professional_name: string;
   title: string;
   updated_at: string;
+  category: string;
+  categorias_extra: string[] | null;
+  zone: string;
+}
+
+const ZONAS = ZONAS_POR_REGION.flatMap((r) => r.zonas);
+
+/** Páginas por rubro y por rubro + zona, solo donde hay alguien publicado */
+function paginasRubros(rows: Row[]): string[] {
+  const urls = new Set<string>();
+  for (const r of rows) {
+    for (const id of [r.category, ...(r.categorias_extra ?? [])]) {
+      const cat = CATEGORIES_CONFIG.find((c) => c.id === id);
+      if (!cat) continue;
+      const base = `${SITE}/rubros/${slugify(cat.label)}`;
+      urls.add(base);
+      if (ZONAS.includes(r.zone)) urls.add(`${base}/${slugify(r.zone)}`);
+    }
+  }
+  return [...urls].sort();
 }
 
 const url = (loc: string, lastmod?: string) =>
@@ -26,7 +47,7 @@ export default async () => {
   if (supabaseUrl && key) {
     try {
       const res = await fetch(
-        `${supabaseUrl}/rest/v1/jobs?select=id,alias,professional_name,title,updated_at&estado=eq.aprobado&order=updated_at.desc`,
+        `${supabaseUrl}/rest/v1/jobs?select=id,alias,professional_name,title,updated_at,category,categorias_extra,zone&estado=eq.aprobado&order=updated_at.desc`,
         { headers: { apikey: key } }
       );
       if (res.ok) rows = await res.json();
@@ -41,6 +62,7 @@ export default async () => {
     url(`${SITE}/`),
     url(`${SITE}/privacidad`),
     url(`${SITE}/terminos`),
+    ...paginasRubros(rows).map((u) => url(u)),
     ...rows.map(r =>
       url(r.alias ? `${SITE}/${r.alias}` : `${SITE}/p/${r.id}/${slugify(`${r.professional_name} ${r.title}`)}`, r.updated_at)
     ),

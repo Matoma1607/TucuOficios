@@ -15,6 +15,7 @@ import CookieBanner from './components/CookieBanner';
 import { logPageView } from './lib/analytics';
 import { contar, contarBusquedaVacia } from './lib/contador';
 import { rubrosEn, zonaEn } from './lib/buscarChat';
+import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
 
 // Se descargan recién cuando hacen falta: la página inicial carga menos código.
 const PostJobModal = lazy(() => import('./components/PostJobModal'));
@@ -25,6 +26,7 @@ const TucuAssistant = lazy(() => import('./components/AssistantChat'));
 const ProfilePage = lazy(() => import('./components/ProfilePage'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 const NotFound = lazy(() => import('./components/NotFound'));
+const RubroZonaPage = lazy(() => import('./components/RubroZonaPage'));
 const EstadisticasPage = lazy(() => import('./components/EstadisticasPage'));
 const EntregaPage = lazy(() => import('./components/EntregaPage'));
 const TerminosPage = lazy(() => import('./components/TerminosPage'));
@@ -90,6 +92,24 @@ function HomePage() {
       logPageView();
     }
   }, [location]);
+
+  // Link "Publicar gratis" desde otras páginas (/?publicar=1): abre el formulario
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('publicar') === '1') {
+      setIsModalOpen(true);
+      navigate('/', { replace: true });
+    }
+  }, [location.search, navigate]);
+
+  // Rubros con gente publicada, para los links "Buscá por rubro"
+  const rubrosConGente = useMemo(
+    () =>
+      CATEGORIES_CONFIG.map((c) => ({ id: c.id, n: deRubro(jobs, c.id).length }))
+        .filter((c) => c.n > 0)
+        .sort((a, b) => b.n - a.n)
+        .slice(0, 24),
+    [jobs]
+  );
 
   // Si el usuario se fue a loguear con Google desde "Publicar", reabrimos el formulario
   useEffect(() => {
@@ -663,6 +683,22 @@ function HomePage() {
             </section>
           )}
 
+          {/* Links a las páginas por rubro (las que lee Google) */}
+          {view === 'all' && rubrosConGente.length > 0 && (
+            <nav aria-label="Buscá por rubro" className="max-w-6xl mx-auto px-4 mb-12 md:mb-16">
+              <h2 className="text-lg font-extrabold text-gray-900">Buscá por rubro</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {rubrosConGente.map((r) => (
+                  <li key={r.id}>
+                    <Link to={rutaRubro(r.id)} className="inline-block px-3 py-1.5 rounded-full bg-white border border-gray-300 text-sm font-semibold text-gray-700 hover:border-gray-500">
+                      {tituloRubro(r.id)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
           <VolverArriba hidden={anyModalOpen || assistantOpen || typing} />
           <AyudaFlotante hidden={anyModalOpen || assistantOpen || typing || accountOpen} onOpen={() => setAssistantOpen(true)} />
 
@@ -777,6 +813,7 @@ export default function App() {
         <Route path="/terminos" element={<TerminosPage />} />
         <Route path="/estadisticas" element={<EstadisticasPage />} />
         <Route path="/entregar/:codigo" element={<EntregaPage />} />
+        <Route path="/rubros/:rubro/:zona?" element={<RubroZonaPage />} />
         <Route path="/:alias" element={<ProfilePage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
