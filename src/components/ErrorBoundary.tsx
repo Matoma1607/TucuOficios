@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { reportarError } from '../lib/errores';
 
 interface Props {
   children: ReactNode;
@@ -21,6 +22,8 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error:', error, errorInfo);
+    const componente = errorInfo.componentStack?.trim().split('\n')[0]?.trim();
+    reportarError(`${error.name}: ${error.message}`, `pantalla de error${componente ? ` (${componente})` : ''}`);
   }
 
   public render() {
