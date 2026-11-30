@@ -83,6 +83,8 @@ import {
   PenTool,
   Sparkle,
   type LucideIcon,
+  Copy,
+  Printer,
 } from 'lucide-react';
 
 /**
@@ -91,6 +93,8 @@ import {
  * Si agregás una categoría o sección con un ícono nuevo, sumalo acá.
  */
 export const Icons: Record<string, LucideIcon> = {
+  Copy,
+  Printer,
   Anvil,
   AppWindow,
   Baby,

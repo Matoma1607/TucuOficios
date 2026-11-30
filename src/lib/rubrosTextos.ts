@@ -24,6 +24,7 @@ export const PERSONAS: Record<string, string> = {
   'Apoyo Escolar': 'Profes de apoyo escolar',
   Peluquería: 'Peluquerías',
   Barbería: 'Barberías',
+  'Imprenta y Gráfica': 'Imprentas y gráficas',
 };
 
 /** Un párrafo propio por rubro (los que no tienen uno usan el general) */
@@ -43,6 +44,8 @@ export const INTROS: Record<string, string> = {
   Jardinería: 'Corte de pasto, poda, limpieza de terrenos y mantenimiento de jardines.',
   Limpieza: 'Limpieza de casas, oficinas y final de obra.',
   Mecánica: 'Service, frenos, tren delantero y arreglos del auto.',
+  'Fotocopias e Impresiones': 'Fotocopias, impresiones a color y en blanco y negro, anillados y escaneos.',
+  'Imprenta y Gráfica': 'Tarjetas, folletos, talonarios, banners, vinilos, stickers y cartelería.',
   'Apoyo Escolar': 'Clases particulares y ayuda con la tarea, para primaria, secundaria y facultad.',
 };
 
