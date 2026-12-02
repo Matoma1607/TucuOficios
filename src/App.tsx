@@ -683,7 +683,14 @@ function HomePage() {
           {/* Invitación a publicar antes del pie */}
           {view === 'all' && (
             <section className="max-w-6xl mx-auto px-4 mb-12 md:mb-16">
-              <div className="rounded-2xl bg-brand-dark px-6 py-8 md:px-12 md:py-12 flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+              <div
+                className={[
+                  'rounded-2xl bg-brand-dark px-6 py-8 md:px-12 md:py-12 flex flex-col md:flex-row md:items-start md:justify-between gap-6',
+                  // Resplandor de atardecer lejos del botón: arriba a la derecha en el celu, abajo a la izquierda en la compu
+                  'bg-[radial-gradient(70%_60%_at_100%_0%,rgba(255,140,66,.5)_0%,rgba(255,122,26,.2)_35%,rgba(255,122,26,0)_72%)]',
+                  'md:bg-[radial-gradient(70%_90%_at_0%_100%,rgba(255,140,66,.5)_0%,rgba(255,122,26,.2)_35%,rgba(255,122,26,0)_72%)]',
+                ].join(' ')}
+              >
                 <div>
                   <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">¿Ofrecés un servicio en Tucumán?</h2>
                   <p className="mt-2 text-gray-400 md:text-lg">Publicá gratis, mostrá tus trabajos y recibí consultas por WhatsApp.</p>
