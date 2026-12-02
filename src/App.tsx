@@ -34,6 +34,7 @@ const RubroZonaPage = lazyConReintento(() => import('./components/RubroZonaPage'
 const EstadisticasPage = lazyConReintento(() => import('./components/EstadisticasPage'));
 const EntregaPage = lazyConReintento(() => import('./components/EntregaPage'));
 const TerminosPage = lazyConReintento(() => import('./components/TerminosPage'));
+const NosotrosPage = lazyConReintento(() => import('./components/NosotrosPage'));
 
 /** true en pantallas de 1024px o más (el breakpoint `lg` de Tailwind): ahí entra el texto largo del buscador. */
 function useIsWide() {
@@ -806,6 +807,7 @@ function HomePage() {
               <nav aria-label="Ayuda" className="text-sm">
                 <p className="font-semibold text-gray-900">Ayuda</p>
                 <ul className="mt-3 space-y-2 text-gray-600">
+                  <li><Link to="/nosotros" className="hover:text-gray-900">Quiénes somos</Link></li>
                   <li><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setShowOnboarding(true); }} className="hover:text-gray-900">¿Cómo funciona?</button></li>
                   <li><button type="button" onClick={() => setAssistantOpen(true)} className="hover:text-gray-900">Preguntas frecuentes</button></li>
                   {installApp.canInstall && <li><button type="button" onClick={installAction.run} className="hover:text-gray-900">Instalar la app</button></li>}
@@ -853,6 +855,7 @@ export default function App() {
         <Route path="/p/:id/:slug?" element={<ProfilePage />} />
         <Route path="/privacidad" element={<PrivacyPolicy />} />
         <Route path="/terminos" element={<TerminosPage />} />
+        <Route path="/nosotros" element={<NosotrosPage />} />
         <Route path="/estadisticas" element={<EstadisticasPage />} />
         <Route path="/entregar/:codigo" element={<EntregaPage />} />
         <Route path="/rubros/:rubro/:zona?" element={<RubroZonaPage />} />

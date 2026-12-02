@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X, LogIn, LogOut, FileText, Download, HelpCircle, MessageCircleQuestion, ShieldCheck, ScrollText,
-  ClipboardCheck, ChevronRight, BarChart3, Instagram, ExternalLink, UserRound, LifeBuoy, Scale, Settings2,
+  ClipboardCheck, ChevronRight, BarChart3, Instagram, ExternalLink, UserRound, LifeBuoy, Scale, Settings2, Users,
 } from 'lucide-react';
 import { INSTAGRAM_OFICIAL, INSTAGRAM_OFICIAL_URL } from '../lib/alias';
 import { Link } from 'react-router-dom';
@@ -139,6 +139,11 @@ export default function AccountSheet(p: Props) {
             )}
 
             <Grupo titulo="Ayuda" icono={<LifeBuoy className="w-5 h-5" />}>
+              <Link to="/nosotros" onClick={p.onClose} className={fila}>
+                <Users className="w-5 h-5 text-gray-400" aria-hidden="true" />
+                <span className="flex-1">Quiénes somos</span>
+                {flecha}
+              </Link>
               <button type="button" onClick={go(p.onHowItWorks)} className={fila}>
                 <HelpCircle className="w-5 h-5 text-gray-400" aria-hidden="true" />
                 <span className="flex-1">¿Cómo funciona?</span>
