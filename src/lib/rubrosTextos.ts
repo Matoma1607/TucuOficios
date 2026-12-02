@@ -25,7 +25,7 @@ export const PERSONAS: Record<string, string> = {
   Peluquería: 'Peluquerías',
   Barbería: 'Barberías',
   'Imprenta y Gráfica': 'Imprentas y gráficas',
-  'Belleza y Cosmética': 'Belleza y estética',
+  'Belleza y Cosmética': 'Belleza y cosmética',
   'Celulares y Electrónica': 'Arreglo de celulares',
   'Clases de Manejo': 'Clases de manejo',
   'Cocina y Hogar': 'Artículos de cocina y hogar',

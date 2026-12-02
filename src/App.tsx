@@ -16,6 +16,7 @@ import { logPageView } from './lib/analytics';
 import { contar, contarBusquedaVacia } from './lib/contador';
 import { rubrosEn, zonaEn } from './lib/buscarChat';
 import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
+import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
 import CerrosTucuman from './components/CerrosTucuman';
 
@@ -103,13 +104,16 @@ function HomePage() {
     }
   }, [location.search, navigate]);
 
+  // "Buscá por rubro": se ven 8 (celu) o 12 (compu); el resto se despliega
+  const [verTodosRubros, setVerTodosRubros] = useState(false);
+
   // Rubros con gente publicada, para los links "Buscá por rubro"
   const rubrosConGente = useMemo(
     () =>
-      CATEGORIES_CONFIG.map((c) => ({ id: c.id, n: deRubro(jobs, c.id).length }))
+      CATEGORIES_CONFIG.filter((c) => !RUBROS_SIN_GOOGLE.has(c.id))
+        .map((c) => ({ id: c.id, n: deRubro(jobs, c.id).length }))
         .filter((c) => c.n > 0)
-        .sort((a, b) => b.n - a.n)
-        .slice(0, 24),
+        .sort((a, b) => b.n - a.n),
     [jobs]
   );
 
@@ -700,14 +704,29 @@ function HomePage() {
             <nav aria-label="Buscá por rubro" className="max-w-6xl mx-auto px-4 mb-12 md:mb-16">
               <h2 className="text-lg font-extrabold text-gray-900">Buscá por rubro</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
-                {rubrosConGente.map((r) => (
-                  <li key={r.id}>
+                {rubrosConGente.map((r, i) => (
+                  <li
+                    key={r.id}
+                    className={verTodosRubros || i < 8 ? '' : i < 12 ? 'hidden sm:block' : 'hidden'}
+                  >
                     <Link to={rutaRubro(r.id)} className="inline-block px-3 py-1.5 rounded-full bg-white border border-gray-300 text-sm font-semibold text-gray-700 hover:border-gray-500">
                       {tituloRubro(r.id)}
                     </Link>
                   </li>
                 ))}
               </ul>
+              {rubrosConGente.length > 8 && (
+                <button
+                  type="button"
+                  onClick={() => setVerTodosRubros((v) => !v)}
+                  aria-expanded={verTodosRubros}
+                  className={`mt-3 text-sm font-semibold text-gray-700 underline underline-offset-4 hover:text-gray-900 ${
+                    !verTodosRubros && rubrosConGente.length <= 12 ? 'sm:hidden' : ''
+                  }`}
+                >
+                  {verTodosRubros ? 'Ver menos' : `Ver todos los rubros (${rubrosConGente.length})`}
+                </button>
+              )}
             </nav>
           )}
 
