@@ -1,17 +1,24 @@
 // Silueta de los cerros tucumanos para el pie de página: atrás el macizo del Aconquija
 // (alto y ancho, con nieve), al medio las lomas de San Javier y adelante las yungas.
 // Dibujada a mano en SVG: pesa casi nada y se ve nítida en cualquier pantalla.
-export default function CerrosTucuman({ className = '' }: { className?: string }) {
+export default function CerrosTucuman({
+  className = '',
+  viewBox = '0 24 1440 176',
+}: {
+  className?: string;
+  /** En el celular se usa un encuadre centrado en el macizo y el sol */
+  viewBox?: string;
+}) {
   return (
     <svg
-      viewBox="0 24 1440 176"
+      viewBox={viewBox}
       preserveAspectRatio="xMidYMax slice"
       className={`block w-full ${className}`}
       aria-hidden="true"
       focusable="false"
     >
       {/* Sol */}
-      <circle cx="1075" cy="92" r="18" fill="#FF7A1A" />
+      <circle cx="1012" cy="74" r="18" fill="#FF7A1A" />
       {/* Aconquija: un macizo ancho con la cumbre irregular */}
       <path
         fill="#46558C"
