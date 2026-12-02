@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { visitante } from './contador';
+import { recargarUnaVez } from './recargaVersion';
 
 // Errores que le aparecen a la gente en el sitio: se mandan a Supabase y
 // llega un aviso por Telegram. Sin datos de la persona: el mensaje, la
@@ -55,7 +56,8 @@ export function reportarError(mensaje: string, donde?: string): void {
           p_donde: donde?.slice(0, 200) ?? null,
           p_pantalla: location.pathname,
           p_navegador: navegadorCorto(navigator.userAgent),
-          p_version: __APP_VERSION__,
+          // Versión y fecha de publicación (así se distingue una pestaña vieja)
+          p_version: `${__APP_VERSION__} ${__BUILD_DATE__.slice(5, 10)}`,
           p_visitante: visitante(),
         })
         .then(() => undefined, () => undefined);
@@ -72,19 +74,9 @@ const textoDe = (e: unknown): string =>
 export function escucharErrores(): void {
   if (typeof window === 'undefined') return;
 
-  // Después de subir una versión nueva, una pestaña vieja puede pedir archivos que ya
-  // no existen. En vez de mostrar el error, recargamos una vez para traer la versión nueva.
+  // Pestaña de una versión anterior que pide archivos que ya no existen: recargamos una vez
   window.addEventListener('vite:preloadError', (ev) => {
-    try {
-      const ya = sessionStorage.getItem('tucu_recarga_version');
-      if (!ya || Date.now() - Number(ya) > 60_000) {
-        sessionStorage.setItem('tucu_recarga_version', String(Date.now()));
-        ev.preventDefault();
-        location.reload();
-      }
-    } catch {
-      // sin sessionStorage: dejamos que siga el error normal
-    }
+    if (recargarUnaVez()) ev.preventDefault();
   });
 
   window.addEventListener('error', (ev) => {

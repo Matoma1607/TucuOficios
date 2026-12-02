@@ -1,4 +1,5 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
+import { lazyConReintento } from '../lib/lazyConReintento';
 import { motion, AnimatePresence } from 'motion/react';
 import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake } from 'lucide-react';
 import { Job, CATEGORIES_CONFIG, sectionOf, rubrosDe } from '../types';
@@ -13,8 +14,8 @@ import { contar } from '../lib/contador';
 import { iconoRubro } from '../lib/iconosRubro';
 import { nombreVisible } from '../types';
 
-const QrModal = lazy(() => import('./QrModal'));
-const EntregarModal = lazy(() => import('./EntregarModal'));
+const QrModal = lazyConReintento(() => import('./QrModal'));
+const EntregarModal = lazyConReintento(() => import('./EntregarModal'));
 
 interface JobCardProps {
   job: Job;
