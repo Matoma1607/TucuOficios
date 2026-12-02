@@ -63,6 +63,7 @@ export default async () => {
     url(`${SITE}/`),
     url(`${SITE}/privacidad`),
     url(`${SITE}/terminos`),
+    url(`${SITE}/nosotros`),
     ...paginasRubros(rows).map((u) => url(u)),
     ...rows.map(r =>
       url(r.alias ? `${SITE}/${r.alias}` : `${SITE}/p/${r.id}/${slugify(`${r.professional_name} ${r.title}`)}`, r.updated_at)
