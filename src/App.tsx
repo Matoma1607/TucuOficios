@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { lazyConReintento } from './lib/lazyConReintento';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Plus, LogIn, LogOut, MapPin, BadgeCheck, MessageCircle, Heart, ChevronDown, BarChart3, LocateFixed, Loader2, X, Instagram } from 'lucide-react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -21,18 +22,18 @@ import PedidoWhatsApp from './components/PedidoWhatsApp';
 import CerrosTucuman from './components/CerrosTucuman';
 
 // Se descargan recién cuando hacen falta: la página inicial carga menos código.
-const PostJobModal = lazy(() => import('./components/PostJobModal'));
-const EditJobModal = lazy(() => import('./components/EditJobModal'));
-const JobDetailModal = lazy(() => import('./components/JobDetailModal'));
-const GuidedTour = lazy(() => import('./components/GuidedTour'));
-const TucuAssistant = lazy(() => import('./components/AssistantChat'));
-const ProfilePage = lazy(() => import('./components/ProfilePage'));
-const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
-const NotFound = lazy(() => import('./components/NotFound'));
-const RubroZonaPage = lazy(() => import('./components/RubroZonaPage'));
-const EstadisticasPage = lazy(() => import('./components/EstadisticasPage'));
-const EntregaPage = lazy(() => import('./components/EntregaPage'));
-const TerminosPage = lazy(() => import('./components/TerminosPage'));
+const PostJobModal = lazyConReintento(() => import('./components/PostJobModal'));
+const EditJobModal = lazyConReintento(() => import('./components/EditJobModal'));
+const JobDetailModal = lazyConReintento(() => import('./components/JobDetailModal'));
+const GuidedTour = lazyConReintento(() => import('./components/GuidedTour'));
+const TucuAssistant = lazyConReintento(() => import('./components/AssistantChat'));
+const ProfilePage = lazyConReintento(() => import('./components/ProfilePage'));
+const PrivacyPolicy = lazyConReintento(() => import('./components/PrivacyPolicy'));
+const NotFound = lazyConReintento(() => import('./components/NotFound'));
+const RubroZonaPage = lazyConReintento(() => import('./components/RubroZonaPage'));
+const EstadisticasPage = lazyConReintento(() => import('./components/EstadisticasPage'));
+const EntregaPage = lazyConReintento(() => import('./components/EntregaPage'));
+const TerminosPage = lazyConReintento(() => import('./components/TerminosPage'));
 
 /** true en pantallas de 1024px o más (el breakpoint `lg` de Tailwind): ahí entra el texto largo del buscador. */
 function useIsWide() {
