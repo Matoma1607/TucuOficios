@@ -19,6 +19,11 @@ export default function CerrosTucuman({
     >
       {/* Sol */}
       <circle cx="1012" cy="74" r="18" fill="#FF7A1A" />
+      {/* Cordón lejano: más claro por la distancia, da profundidad */}
+      <path
+        fill="#B3BCDD"
+        d="M0 200V100C50 92 90 74 140 70C190 66 220 78 260 74C310 68 350 58 400 56C450 54 480 40 530 36C580 32 620 46 660 50C720 56 780 48 840 52C920 58 970 84 1015 94C1060 102 1100 70 1150 56C1190 46 1230 42 1270 50C1320 60 1380 74 1440 80V200Z"
+      />
       {/* Aconquija: un macizo ancho con la cumbre irregular */}
       <path
         fill="#46558C"
