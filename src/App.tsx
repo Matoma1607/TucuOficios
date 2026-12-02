@@ -764,7 +764,8 @@ function HomePage() {
           />
 
           {/* Los cerros de Tucumán: el pie de página arranca en las yungas */}
-          <CerrosTucuman className="mt-4 h-20 sm:h-auto sm:max-h-56" />
+          <CerrosTucuman className="mt-4 h-[108px] sm:hidden" viewBox="445 24 880 176" />
+          <CerrosTucuman className="mt-4 hidden sm:block sm:h-auto sm:max-h-56" />
           <footer className="bg-white">
             {/* En el celular el pie completo no se muestra: todo está en "Más" del menú de abajo */}
             <div className="hidden sm:grid max-w-6xl mx-auto px-4 pt-10 pb-10 gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
