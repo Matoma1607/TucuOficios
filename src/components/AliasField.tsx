@@ -102,7 +102,7 @@ export default function AliasField({ id, value, onChange, nombre, negocio = '', 
         <button
           type="button"
           onClick={() => setEditando(true)}
-          className="ml-auto text-sm font-semibold text-gray-900 underline underline-offset-2 hover:text-brand-strong"
+          className="ml-auto text-sm font-semibold text-gray-900 underline underline-offset-2 hover:text-orange-700"
         >
           Cambiar
         </button>

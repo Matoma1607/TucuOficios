@@ -18,7 +18,7 @@ export default function NotFound() {
       <Link to="/" className="text-2xl font-extrabold tracking-tight text-gray-900 mb-10" translate="no">
         <Logo />
       </Link>
-      <p className="text-sm font-semibold text-brand-strong">Error 404</p>
+      <p className="text-sm font-semibold text-orange-700">Error 404</p>
       <h1 className="mt-2 text-3xl font-bold text-gray-900">No encontramos esta página</h1>
       <p className="mt-3 text-gray-500 max-w-sm">
         Puede que el link esté mal escrito o que la publicación ya no exista.

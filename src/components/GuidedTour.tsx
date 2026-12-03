@@ -174,7 +174,7 @@ export default function GuidedTour({ isOpen, onClose }: GuidedTourProps) {
         className="absolute bg-white rounded-2xl shadow-xl p-5"
         style={{ top: cardTop, left: cardLeft, width: cardWidth }}
       >
-        <p className="text-xs font-semibold text-brand-strong" aria-live="polite">
+        <p className="text-xs font-semibold text-orange-700" aria-live="polite">
           Paso {index + 1} de {STEPS.length}
         </p>
         <h2 id="tour-title" className="mt-1 text-lg font-bold text-gray-900">{step.title}</h2>
