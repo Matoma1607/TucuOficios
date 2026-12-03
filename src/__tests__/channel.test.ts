@@ -6,7 +6,7 @@ const job = (over: Partial<Job> = {}) => ({
   id: '1', ownerId: 'o', title: 'Ventas de ollas Essen', category: 'Cocina y Hogar', zone: 'Famaillá',
   professionalName: 'Noelia Lazarte', whatsapp: '5493810000000', instagram: null, description: 'Cuotas sin interés',
   imagePath: null, imageUrl: '', thumbUrl: '', cardUrl: '', photoPaths: [], photoUrls: [], estado: 'aprobado',
-  verificado: false, createdAt: '2026-11-18T00:00:00Z', ...over,
+  verificado: false, recomendaciones: 0, createdAt: '2026-11-18T00:00:00Z', ...over,
 }) as Job;
 
 describe('texto para el canal', () => {

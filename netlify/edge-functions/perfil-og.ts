@@ -77,7 +77,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALIAS = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 // Páginas propias del sitio (no son perfiles)
 const SITE = 'https://tucuoficios.net.ar';
-const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros']);
+const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion']);
+const SIN_GOOGLE = new Set(['estadisticas', 'revisar-recomendacion']);
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -110,7 +111,7 @@ export default async (request: Request, context: Context) => {
     if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
     // Estadísticas es el panel del admin: no se ofrece a Google
     const etiqueta =
-      partes[0] === 'estadisticas'
+      SIN_GOOGLE.has(partes[0])
         ? '<meta name="robots" content="noindex" />'
         : `<link rel="canonical" href="${SITE}${url.pathname === '/' ? '/' : `/${partes[0]}`}" />`;
     const html = (await response.text()).replace('</head>', `    ${etiqueta}\n  </head>`);
