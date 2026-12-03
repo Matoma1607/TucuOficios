@@ -55,6 +55,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
   const sections = Array.from(new Set(CATEGORIES_CONFIG.map(c => c.section)));
 
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [acepta, setAcepta] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
@@ -126,6 +127,10 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !validate()) return;
+    if (!acepta) {
+      setErrors({ submit: 'Para publicar tenés que aceptar los Términos de uso y la Política de privacidad.' });
+      return;
+    }
 
     setIsSubmitting(true);
     setErrors({});
@@ -497,11 +502,20 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
 
                 {errors.submit && <p className="text-red-700 text-sm font-medium text-center bg-red-50 py-3 rounded-lg">{errors.submit}</p>}
 
-                <p className="text-xs text-gray-500 text-center">
-                  Al publicar aceptás los{' '}
-                  <Link to="/terminos" target="_blank" className="underline text-gray-700">Términos de uso</Link> y la{' '}
-                  <Link to="/privacidad" target="_blank" className="underline text-gray-700">Política de privacidad</Link>.
-                </p>
+                <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acepta}
+                    onChange={(e) => setAcepta(e.target.checked)}
+                    className="mt-0.5 w-5 h-5 flex-none accent-brand-dark"
+                  />
+                  <span>
+                    Leí y acepto los{' '}
+                    <Link to="/terminos" target="_blank" className="underline text-gray-800">Términos de uso</Link> y la{' '}
+                    <Link to="/privacidad" target="_blank" className="underline text-gray-800">Política de privacidad</Link>, y doy mi
+                    consentimiento para que se publiquen los datos de mi aviso.
+                  </span>
+                </label>
 
                 <button 
                   disabled={isSubmitting}
