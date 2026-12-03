@@ -258,13 +258,23 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <SaveButton jobId={job.id} name={job.professionalName} className="absolute top-2.5 right-2.5 z-10 w-9 h-9 bg-white/85 hover:bg-white shadow-sm" />
           )}
           {hasImage ? (
-            <img
-              src={job.cardUrl || job.imageUrl}
-              alt={`Trabajo de ${job.professionalName}: ${categoryLabel}`}
-              loading="lazy"
-              onError={() => setImgError(true)}
-              className="w-full h-full object-contain"
-            />
+            <>
+              {/* Misma foto, agrandada y difuminada, para rellenar los costados sin recortar la original */}
+              <img
+                src={job.cardUrl || job.imageUrl}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-50 saturate-150"
+              />
+              <img
+                src={job.cardUrl || job.imageUrl}
+                alt={`Trabajo de ${job.professionalName}: ${categoryLabel}`}
+                loading="lazy"
+                onError={() => setImgError(true)}
+                className="relative w-full h-full object-contain"
+              />
+            </>
           ) : (
             <CategoryIcon className="w-10 h-10" style={{ color: section.ink }} aria-label="Sin foto" />
           )}
@@ -280,7 +290,10 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <span className="line-clamp-2">{nombreVisible(job)}</span>
             {job.verificado && <BadgeCheck className="w-4 h-4 mt-0.5 flex-none text-sky-600" aria-label="Verificado" />}
           </p>
-          <h3 className="mt-1 text-sm text-gray-700">{categoryLabel}{masRubros && <span className="text-gray-500">{masRubros}</span>}</h3>
+          {job.title && job.title.trim().toLowerCase() !== nombreVisible(job).trim().toLowerCase() && (
+            <p className="mt-1 text-sm text-gray-700 truncate" title={job.title}>{job.title}</p>
+          )}
+          <h3 className="mt-1 text-sm text-gray-500">{categoryLabel}{masRubros && <span>{masRubros}</span>}</h3>
           <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-500 min-w-0">
             <MapPin className="w-3.5 h-3.5 flex-none" aria-hidden="true" />
             <span className="truncate">{job.zone}</span>

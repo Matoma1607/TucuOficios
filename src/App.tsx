@@ -407,7 +407,7 @@ function HomePage() {
                   (document.activeElement as HTMLElement | null)?.blur();
                   document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className="max-w-3xl mx-auto mt-3 sm:mt-5 md:mt-8 flex flex-col sm:flex-row sm:items-stretch gap-2 sm:gap-0 sm:bg-white sm:border sm:border-gray-300 sm:rounded-xl sm:p-1.5 sm:focus-within:border-gray-900 transition-colors text-left"
+                className="max-w-3xl lg:max-w-4xl mx-auto mt-3 sm:mt-5 md:mt-8 flex flex-col sm:flex-row sm:items-stretch gap-2 sm:gap-0 sm:bg-white sm:border sm:border-gray-300 sm:rounded-xl sm:p-1.5 sm:focus-within:border-gray-900 transition-colors text-left"
               >
                 <label className="relative flex-1 min-w-0">
                   <span className="sr-only">¿Qué necesitás?</span>
