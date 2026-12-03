@@ -58,8 +58,9 @@ export default function NosotrosPage() {
         <div className="space-y-12">
           <Bloque titulo="Quién está atrás">
             <p>
-              Soy Matías, de San Miguel de Tucumán. Trabajo en soporte técnico y desarrollo web, y armé TucuOficios porque encontrar a alguien de
-              confianza casi siempre termina en preguntar en un grupo. Y al revés, mucha gente que trabaja muy bien no tiene dónde mostrarse.
+              Soy Matías, de San Miguel de Tucumán. Trabajo en sistemas y estudio programación en la UTN. Armé TucuOficios porque
+              encontrar a alguien de confianza casi siempre termina en preguntar en un grupo. Y al revés, mucha gente que trabaja muy bien no
+              tiene dónde mostrarse.
             </p>
             <p>
               El sitio lo mantengo yo, y cada publicación la reviso a mano antes de que salga. Si ves algo raro, avisame y lo reviso.
