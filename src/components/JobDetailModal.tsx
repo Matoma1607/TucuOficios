@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { jobPath } from '../lib/slug';
 import { iconoRubro } from '../lib/iconosRubro';
 import { nombreVisible } from '../types';
+import Recomendaciones from './Recomendaciones';
 
 interface JobDetailModalProps {
   job: Job | null;
@@ -92,6 +93,7 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
             <div className="md:w-1/2 flex flex-col min-h-0">
               <div className="p-6 md:p-8 overflow-y-auto flex-1">
                 <JobInfo job={job} titleId="job-detail-title" />
+                <Recomendaciones job={job} enVentana />
               </div>
 
               <div className="p-6 md:p-8 pt-4 border-t border-gray-100 flex gap-2">
