@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { ArrowLeft, ScrollText } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Logo from './Logo';
 
 const WA_OFICIAL = 'https://wa.me/5493813217398';
 
@@ -26,7 +27,7 @@ export default function TerminosPage() {
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
             Volver
           </Link>
-          <span className="text-lg font-extrabold tracking-tight text-gray-900" translate="no">Tucu<span className="text-brand-strong">Oficios</span></span>
+          <span className="text-lg font-extrabold tracking-tight text-gray-900" translate="no"><Logo /></span>
         </div>
       </nav>
 

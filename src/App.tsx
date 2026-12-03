@@ -19,6 +19,7 @@ import { rubrosEn, zonaEn } from './lib/buscarChat';
 import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
 import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
+import Logo from './components/Logo';
 import CerrosTucuman from './components/CerrosTucuman';
 
 // Se descargan recién cuando hacen falta: la página inicial carga menos código.
@@ -326,8 +327,8 @@ function HomePage() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10">
           <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
             <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-              <a href="/" className="text-xl md:text-2xl font-extrabold tracking-tight text-gray-900" translate="no">
-                Tucu<span className="text-brand-strong">Oficios</span>
+              <a href="/" aria-label="TucuOficios, inicio" className="text-[22px] md:text-[26px]">
+                <Logo />
               </a>
 
 
@@ -780,7 +781,7 @@ function HomePage() {
             <div className="hidden sm:grid max-w-6xl mx-auto px-4 pt-10 pb-10 gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <div>
                 <p className="text-lg font-extrabold tracking-tight text-gray-900" translate="no">
-                  Tucu<span className="text-brand-strong">Oficios</span>
+                  <Logo curva={false} />
                 </p>
                 <p className="mt-2 text-sm text-gray-500 max-w-xs leading-relaxed">
                   Profesionales y emprendedores de Tucumán, con contacto directo por WhatsApp. Cada aviso se revisa antes de publicarse.
