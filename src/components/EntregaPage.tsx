@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { verEntrega, reclamarEntrega, type EntregaInfo } from '../lib/entregas';
 import { publicImageUrl } from '../services/jobs';
 import { CATEGORIES_CONFIG } from '../types';
+import Logo from './Logo';
 
 /** La persona abre el link que le mandó el admin y se queda con su publicación */
 export default function EntregaPage() {
@@ -41,7 +42,7 @@ export default function EntregaPage() {
     <main className="min-h-screen bg-brand-bg flex items-start sm:items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link to="/" className="block text-center text-2xl font-extrabold tracking-tight text-brand-dark mb-6">
-          Tucu<span className="text-brand-strong">Oficios</span>
+          <Logo />
         </Link>
 
         <div className="bg-white rounded-2xl border border-gray-200 p-6">

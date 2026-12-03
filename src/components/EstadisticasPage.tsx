@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, SearchX } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { traerEstadisticas, traerBusquedasVacias, type Estadisticas, type FilaBusquedaVacia } from '../lib/contador';
+import Logo from './Logo';
 
 const PERIODOS = [
   { dias: 7, label: '7 días' },
@@ -85,7 +86,7 @@ export default function EstadisticasPage() {
             Volver al sitio
           </Link>
           <span className="text-lg font-extrabold text-gray-900">
-            Tucu<span className="text-brand-strong">Oficios</span>
+            <Logo />
           </span>
         </div>
       </header>

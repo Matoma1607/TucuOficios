@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { TEXTO_POR_QUE_GRATIS } from './PorQueGratis';
 import { INSTAGRAM_OFICIAL, INSTAGRAM_OFICIAL_URL } from '../lib/alias';
 import CerrosTucuman from './CerrosTucuman';
+import Logo from './Logo';
 
 const WA_OFICIAL = 'https://wa.me/5493813217398';
 const MAIL = 'contacto@tucuoficios.net.ar';
@@ -36,7 +37,7 @@ export default function NosotrosPage() {
             Volver
           </Link>
           <span className="text-lg font-extrabold tracking-tight text-gray-900" translate="no">
-            Tucu<span className="text-brand-strong">Oficios</span>
+            <Logo />
           </span>
         </div>
       </nav>
