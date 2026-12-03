@@ -130,7 +130,16 @@ export default function PrivacyPolicy() {
               <li><b className="text-gray-800">Google:</b> el inicio de sesión.</li>
               <li><b className="text-gray-800">Cloudinary:</b> algunas fotos.</li>
               <li><b className="text-gray-800">Telegram:</b> avisos internos al administrador cuando hay publicaciones nuevas o cambios.</li>
+              <li><b className="text-gray-800">Google Drive:</b> una copia de seguridad semanal de los datos del sitio, privada y solo accesible para el administrador.</li>
             </ul>
+            <p>
+              Como algunos de estos servicios guardan los datos fuera de Argentina, al publicar o recomendar aceptás que tus datos se transfieran
+              a esos servidores, solo para que el sitio funcione.
+            </p>
+            <p>
+              Si el sitio falla en tu dispositivo, guardamos un registro técnico del error (el mensaje, la pantalla, el navegador y la versión del
+              sitio), sin tu nombre ni datos de contacto, para poder arreglarlo.
+            </p>
             <p>La conexión al sitio va cifrada (HTTPS) y cada cuenta solo puede modificar sus propias publicaciones.</p>
           </Seccion>
 
@@ -146,8 +155,11 @@ export default function PrivacyPolicy() {
               dentro de los plazos de la ley: 10 días corridos para darte acceso y 5 días hábiles para corregir o borrar.
             </p>
             <p className="text-sm">
-              La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y reclamos por
-              incumplimiento de las normas de protección de datos personales.
+              El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no
+              inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la
+              Ley Nº 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley Nº 25.326, tiene la
+              atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las
+              normas vigentes en materia de protección de datos personales.
             </p>
           </Seccion>
 
