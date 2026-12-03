@@ -7,6 +7,7 @@ import { fetchJob, fetchJobByAlias } from '../services/jobs';
 import { jobPath } from '../lib/slug';
 import { whatsappLink, shareUrl } from './JobCard';
 import { JobInfo } from './JobDetailModal';
+import Recomendaciones from './Recomendaciones';
 import Gallery from './Gallery';
 import { contar } from '../lib/contador';
 import { useToast } from './Toast';
@@ -157,6 +158,7 @@ export default function ProfilePage() {
             </div>
           </article>
         )}
+        {status === 'ok' && job && <Recomendaciones job={job} />}
       </main>
     </div>
   );

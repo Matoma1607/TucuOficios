@@ -1,7 +1,7 @@
 import React, { useState, Suspense } from 'react';
 import { lazyConReintento } from '../lib/lazyConReintento';
 import { motion, AnimatePresence } from 'motion/react';
-import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake } from 'lucide-react';
+import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake, ThumbsUp } from 'lucide-react';
 import { Job, CATEGORIES_CONFIG, sectionOf, rubrosDe } from '../types';
 import { instagramUrl } from '../lib/instagram';
 import { channelText } from '../lib/channel';
@@ -39,6 +39,12 @@ export function whatsappLink(job: Job) {
 
 export function shareUrl(job: Job) {
   return `${window.location.origin}${jobPath(job)}`;
+}
+
+function pedirRecomendacionLink(job: Job) {
+  const link = `https://tucuoficios.net.ar/${job.alias ? job.alias : `p/${job.id}`}?recomendar=1`;
+  const texto = `¡Hola! Gracias por elegirme 🙌 Si te gustó el trabajo, ¿me dejás una recomendación en TucuOficios? Me ayuda un montón: ${link}`;
+  return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
 
 export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro }: JobCardProps) {
@@ -215,6 +221,12 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <span className="truncate">{job.zone}</span>
             {statusBadge}
           </p>
+          {job.recomendaciones > 0 && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-emerald-800">
+              <ThumbsUp className="w-3.5 h-3.5 flex-none" aria-hidden="true" />
+              Recomendado por {job.recomendaciones}
+            </p>
+          )}
         </div>
         {job.estado === 'aprobado' && (
           <SaveButton jobId={job.id} name={job.professionalName} className="flex-none -mx-1 w-9 h-9 active:bg-gray-100" />
@@ -273,6 +285,12 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <MapPin className="w-3.5 h-3.5 flex-none" aria-hidden="true" />
             <span className="truncate">{job.zone}</span>
           </p>
+          {job.recomendaciones > 0 && (
+            <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-800">
+              <ThumbsUp className="w-3.5 h-3.5 flex-none" aria-hidden="true" />
+              Recomendado por {job.recomendaciones} {job.recomendaciones === 1 ? 'vecino' : 'vecinos'}
+            </p>
+          )}
 
           <div className="mt-auto pt-4 flex items-center gap-2">
             <a
@@ -368,6 +386,17 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             >
               <ImageIcon className="w-3.5 h-3.5" /> Historia
             </button>
+          )}
+          {job.estado === 'aprobado' && (
+            <a
+              href={pedirRecomendacionLink(job)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-emerald-800 hover:bg-emerald-50 font-medium"
+            >
+              <ThumbsUp className="w-3.5 h-3.5" /> Pedir recomendación
+            </a>
           )}
           {isAdmin && esMia && job.estado === 'aprobado' && (
             <button

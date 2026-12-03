@@ -87,6 +87,15 @@ export default function PrivacyPolicy() {
                 palabra, sin números) y la zona, para saber qué oficios faltan. Se borran a los 6 meses.
               </li>
               <li>
+                <b className="text-gray-800">Recomendaciones:</b> si recomendás a un profesional, se publica tu nombre con la inicial del apellido
+                (por ejemplo "Laura G."), la zona, la fecha y tu comentario. Tu cuenta de Google queda asociada solo para evitar duplicados y no se
+                muestra. Podés pedir que la borremos cuando quieras.
+              </li>
+              <li>
+                <b className="text-gray-800">Recordatorio para recomendar:</b> cuando tocás WhatsApp en una publicación, tu navegador recuerda a
+                quién le escribiste, para preguntarte unos días después si querés recomendarlo. Queda solo en tu dispositivo.
+              </li>
+              <li>
                 <b className="text-gray-800">Chat de ayuda:</b> no guardamos tus conversaciones.
               </li>
               <li>
@@ -154,7 +163,7 @@ export default function PrivacyPolicy() {
             <Link to="/" className="inline-flex justify-center items-center px-5 py-3 rounded-xl bg-brand-dark text-white font-semibold hover:opacity-95">
               Entendido, volver al inicio
             </Link>
-            <div className="text-xs text-gray-500">Última actualización: noviembre de 2026 · Tucumán, Argentina</div>
+            <div className="text-xs text-gray-500">Última actualización: diciembre de 2026 · Tucumán, Argentina</div>
           </div>
         </motion.div>
       </main>

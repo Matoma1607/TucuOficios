@@ -1,3 +1,4 @@
+import { anotarContacto } from './contactos';
 import { supabase } from './supabase';
 
 // Contador de visitas propio: guarda en Supabase visitas, perfiles vistos y
@@ -53,6 +54,7 @@ function seCuenta(): boolean {
 
 /** Registra un evento sin frenar nada: si falla, no pasa nada. */
 export function contar(tipo: Tipo, jobId?: string) {
+  if (tipo === 'whatsapp' && jobId) anotarContacto(jobId);
   if (!seCuenta()) return;
   const p_visitante = visitante();
   const p_dispositivo = dispositivo();
