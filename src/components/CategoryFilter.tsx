@@ -3,6 +3,7 @@ import { Category, CATEGORIES_CONFIG, SECTIONS } from '../types';
 import { Icons } from '../lib/icons';
 import { iconoRubro, iconoSeccion, IconoTodo } from '../lib/iconosRubro';
 import { motion, AnimatePresence } from 'motion/react';
+import FilaDesplazable from './FilaDesplazable';
 
 interface CategoryFilterProps {
   selectedCategory: Category | 'All';
@@ -49,7 +50,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
     <div className="w-full py-2 space-y-4">
       {/* Nivel 1: Secciones Principales + Buscador */}
       <div className="flex items-center">
-        <div className="flex overflow-x-auto no-scrollbar gap-2 flex-grow min-w-0 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]">
+        <FilaDesplazable className="py-0.5">
           <button
             onClick={() => {
               onSelectCategory('All');
@@ -93,7 +94,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
               </button>
             );
           })}
-        </div>
+        </FilaDesplazable>
         
         {/* Toggle Buscador de Categorías */}
         <button 
@@ -132,7 +133,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
               </div>
             )}
             
-            <div className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 py-1">
+            <FilaDesplazable className="py-1">
               {filteredSubCats.map((cat) => {
                 const isActive = selectedCategory === cat.id;
                 const IconComponent = iconoRubro(cat.id);
@@ -158,7 +159,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
               {filteredSubCats.length === 0 && (
                 <p className="text-sm text-gray-500 px-4 py-2">No se encontraron categorías</p>
               )}
-            </div>
+            </FilaDesplazable>
           </motion.div>
         )}
       </AnimatePresence>
