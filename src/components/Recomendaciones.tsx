@@ -20,7 +20,7 @@ function hace(fecha: string): string {
   return 'hace más de un año';
 }
 
-export default function Recomendaciones({ job }: { job: Job }) {
+export default function Recomendaciones({ job, enVentana = false }: { job: Job; enVentana?: boolean }) {
   const { user, signInWithGoogle } = useAuth();
   const [lista, setLista] = useState<Recomendacion[] | null>(null);
   const [abierto, setAbierto] = useState(false);
@@ -54,6 +54,11 @@ export default function Recomendaciones({ job }: { job: Job }) {
 
   const empezar = () => {
     if (user) return setAbierto(true);
+    // Desde la ventana del listado: pasa al perfil, así al volver de Google se abre ahí
+    if (enVentana) {
+      location.assign(`${job.alias ? `/${job.alias}` : `/p/${job.id}`}?recomendar=1`);
+      return;
+    }
     sessionStorage.setItem(QUIERE_RECOMENDAR, job.id);
     signInWithGoogle();
   };
@@ -66,7 +71,7 @@ export default function Recomendaciones({ job }: { job: Job }) {
   const total = lista?.length ?? job.recomendaciones;
 
   return (
-    <section className="mt-6 bg-white rounded-2xl border border-gray-200 p-6 md:p-8" aria-labelledby="reco-titulo">
+    <section className={enVentana ? 'mt-8 pt-6 border-t border-gray-100' : 'mt-6 bg-white rounded-2xl border border-gray-200 p-6 md:p-8'} aria-labelledby="reco-titulo">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="reco-titulo" className="text-lg font-bold text-gray-900">Recomendaciones</h2>
@@ -209,7 +214,7 @@ function RecomendarModal({ job, nombre, onClose }: { job: Job; nombre: string; o
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[200] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
