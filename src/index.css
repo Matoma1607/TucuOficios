@@ -87,3 +87,10 @@ footer .text-brand-strong { color: #FF7A1A; }
 @media (prefers-reduced-motion: reduce) { .onda-publicar, .latido-publicar { animation: none; } .onda-publicar { display: none; } }
 
 .font-logo { font-weight: 900; letter-spacing: -0.035em; }
+
+/* Navegación con teclado: anillo visible y parejo (no aparece al tocar con el mouse o el dedo) */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid #1E2A5A;
+  outline-offset: 2px;
+}
+footer :where(a, button):focus-visible { outline-color: #FFFFFF; }
