@@ -42,7 +42,7 @@ export default function ProfilePage() {
         // Lleva siempre a la URL canónica (el link corto si tiene)
         const canonical = jobPath(found);
         const actual = alias ? `/${alias}` : `/p/${id}/${slug ?? ''}`;
-        if (actual !== canonical) navigate(canonical, { replace: true });
+        if (actual !== canonical) navigate(canonical + window.location.search, { replace: true });
       })
       .catch(() => !cancelled && setStatus('error'));
     return () => { cancelled = true; };
