@@ -13,6 +13,19 @@ export default function Gallery({ urls, alt, className = '' }: GalleryProps) {
 
   useEffect(() => setIndex(0), [urls]);
 
+  // Compu: las flechas del teclado pasan de foto (si no se está escribiendo en un campo)
+  useEffect(() => {
+    if (urls.length < 2) return;
+    const tecla = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % urls.length);
+      if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + urls.length) % urls.length);
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [urls]);
+
   if (urls.length === 0) {
     return (
       <div className={`bg-gray-100 flex items-center justify-center ${className}`}>
