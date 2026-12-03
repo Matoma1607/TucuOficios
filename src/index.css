@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-logo: "Montserrat", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   
   --breakpoint-xs: 350px;
   
@@ -84,3 +85,5 @@ footer .text-brand-strong { color: #FF7A1A; }
 .onda-publicar { animation: onda-publicar 1.6s ease-out 2.5s 3 both; z-index: -1; }
 .latido-publicar { animation: latido-publicar 1.6s ease-in-out 2.5s 3; }
 @media (prefers-reduced-motion: reduce) { .onda-publicar, .latido-publicar { animation: none; } .onda-publicar { display: none; } }
+
+.font-logo { font-weight: 900; letter-spacing: -0.035em; }

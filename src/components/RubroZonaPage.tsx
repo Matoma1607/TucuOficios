@@ -12,6 +12,7 @@ import {
   deRubro, enZona, introRubro, rubroDeSlug, rubrosParecidos, rutaRubro,
   tituloRubro, zonaDeSlug, zonasConGente,
 } from '../lib/rubrosZonas';
+import Logo from './Logo';
 
 const DEFAULT_TITLE = 'TucuOficios | Profesionales de confianza en Tucumán';
 
@@ -69,7 +70,7 @@ export default function RubroZonaPage() {
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="text-xl font-extrabold tracking-tight text-gray-900" translate="no">
-            Tucu<span className="text-brand-strong">Oficios</span>
+            <Logo />
           </Link>
           <Link to="/" className="text-sm font-semibold text-gray-600 hover:text-gray-900">Ver todo</Link>
         </div>
