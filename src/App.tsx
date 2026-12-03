@@ -75,6 +75,21 @@ function HomePage() {
   const { user, isAdmin, signingIn, signInWithGoogle, signOut } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  // Compu: la tecla "/" lleva al buscador (si no se está escribiendo en otro campo)
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      const b = document.getElementById('buscador') as HTMLInputElement | null;
+      if (!b) return;
+      e.preventDefault();
+      b.focus();
+      b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, []);
   const [selectedZone, setSelectedZone] = useState('');
   // "Cerca tuyo": la ubicación solo se usa acá, en el navegador
   const [cerca, setCerca] = useState<Ubicacion | null>(null);
@@ -386,8 +401,8 @@ function HomePage() {
 
           <main className="pb-16">
             {/* Zona de búsqueda en blanco; los resultados van sobre el fondo cálido */}
-            <div className="bg-white border-b border-gray-200">
-            <div className="max-w-6xl mx-auto px-4 pb-4">
+            <div className="bg-brand-bg">
+            <div className="max-w-6xl mx-auto px-4">
             {/* Bienvenida + buscador */}
             <section className="pt-4 pb-3 sm:pt-6 sm:pb-5 md:pt-14 md:pb-10 sm:text-center">
               <h1 className="text-xl leading-tight sm:text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 text-balance">
@@ -517,14 +532,18 @@ function HomePage() {
               </div>
             )}
 
-            <div data-tour="categorias">
-              <CategoryFilter 
-                selectedCategory={selectedCategory} 
-                onSelectCategory={setSelectedCategory} 
-                counts={categoryCounts}
-              />
             </div>
             </div>
+
+            {/* Categorías: en compu quedan pegadas debajo del encabezado al bajar por la lista */}
+            <div className="bg-white border-b border-gray-200 md:sticky md:top-16 md:z-40 md:backdrop-blur">
+              <div data-tour="categorias" className="max-w-6xl mx-auto px-4 pb-4 md:pb-2">
+                <CategoryFilter 
+                  selectedCategory={selectedCategory} 
+                  onSelectCategory={setSelectedCategory} 
+                  counts={categoryCounts}
+                />
+              </div>
             </div>
 
             <div className="max-w-6xl mx-auto px-4">

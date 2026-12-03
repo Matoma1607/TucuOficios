@@ -155,7 +155,15 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       onClick={onClick}
-      className="group relative flex flex-col bg-white/60 rounded-xl border border-white/75 shadow-[0_6px_24px_rgb(16_24_40/0.08)] p-3 sm:p-0 sm:overflow-hidden cursor-pointer transition-colors hover:bg-white/75"
+      tabIndex={0}
+      aria-label={`Ver la publicación de ${nombreVisible(job)}`}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
+      className="group relative flex flex-col bg-white/60 rounded-xl border border-white/75 shadow-[0_6px_24px_rgb(16_24_40/0.08)] p-3 sm:p-0 sm:overflow-hidden cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-white/75 sm:hover:bg-white sm:hover:border-gray-300 sm:hover:shadow-[0_10px_30px_rgb(16_24_40/0.14)]"
     >
       {/* Confirmación de borrado */}
       <AnimatePresence>
@@ -290,7 +298,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <span className="line-clamp-2">{nombreVisible(job)}</span>
             {job.verificado && <BadgeCheck className="w-4 h-4 mt-0.5 flex-none text-sky-600" aria-label="Verificado" />}
           </p>
-          {job.title && job.title.trim().toLowerCase() !== nombreVisible(job).trim().toLowerCase() && (
+          {job.title && ![nombreVisible(job), categoryLabel].some((t) => t.trim().toLowerCase() === job.title.trim().toLowerCase()) && (
             <p className="mt-1 text-sm text-gray-700 truncate" title={job.title}>{job.title}</p>
           )}
           <h3 className="mt-1 text-sm text-gray-500">{categoryLabel}{masRubros && <span>{masRubros}</span>}</h3>
