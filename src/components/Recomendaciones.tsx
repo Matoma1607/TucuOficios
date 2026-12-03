@@ -70,6 +70,29 @@ export default function Recomendaciones({ job, enVentana = false }: { job: Job; 
 
   const total = lista?.length ?? job.recomendaciones;
 
+  // Sin recomendaciones: solo una línea chica (un bloque vacío en cada perfil desanima)
+  if (total === 0 && !(lista === null && job.recomendaciones > 0)) {
+    if (lista === null) return null;
+    return (
+      <div className={enVentana ? 'mt-6' : 'mt-6 bg-white rounded-2xl border border-gray-200 px-6 py-4 md:px-8'}>
+        {esDuenio ? (
+          <p className="text-sm text-gray-500">
+            Todavía no tenés recomendaciones. Pedile una a tu último cliente desde «Pedir recomendación» en Mis publicaciones.
+          </p>
+        ) : (
+          <button type="button" onClick={empezar} className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:underline">
+            <ThumbsUp className="w-4 h-4" aria-hidden="true" />
+            ¿Lo contrataste? Recomendalo
+          </button>
+        )}
+        {abierto && user && (
+          <RecomendarModal job={job} nombre={nombreCorto(user.user_metadata?.full_name || user.user_metadata?.name)} onClose={() => setAbierto(false)} />
+        )}
+        <span id="reco-titulo" className="sr-only">Recomendaciones</span>
+      </div>
+    );
+  }
+
   return (
     <section className={enVentana ? 'mt-8 pt-6 border-t border-gray-100' : 'mt-6 bg-white rounded-2xl border border-gray-200 p-6 md:p-8'} aria-labelledby="reco-titulo">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -88,7 +111,7 @@ export default function Recomendaciones({ job, enVentana = false }: { job: Job; 
             className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold px-4 py-2.5 text-sm"
           >
             <ThumbsUp className="w-4 h-4" aria-hidden="true" />
-            {total > 0 ? 'Recomendar' : 'Ser el primero en recomendar'}
+            Recomendar
           </button>
         )}
       </div>
