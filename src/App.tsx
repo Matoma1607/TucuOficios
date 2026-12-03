@@ -20,6 +20,7 @@ import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
 import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
 import Logo from './components/Logo';
+import AvisoRecomendar from './components/AvisoRecomendar';
 import CerrosTucuman from './components/CerrosTucuman';
 
 // Se descargan recién cuando hacen falta: la página inicial carga menos código.
@@ -36,6 +37,7 @@ const EstadisticasPage = lazyConReintento(() => import('./components/Estadistica
 const EntregaPage = lazyConReintento(() => import('./components/EntregaPage'));
 const TerminosPage = lazyConReintento(() => import('./components/TerminosPage'));
 const NosotrosPage = lazyConReintento(() => import('./components/NosotrosPage'));
+const RevisarRecomendacion = lazyConReintento(() => import('./components/RevisarRecomendacion'));
 
 /** true en pantallas de 1024px o más (el breakpoint `lg` de Tailwind): ahí entra el texto largo del buscador. */
 function useIsWide() {
@@ -534,6 +536,15 @@ function HomePage() {
               </div>
             )}
 
+            {!isLoading && view === 'all' && <AvisoRecomendar jobs={jobs} />}
+
+            {!isLoading && view === 'mine' && listedJobs.some((j) => j.estado === 'aprobado') && (
+              <p className="mt-6 rounded-xl bg-white border border-gray-200 p-4 text-sm text-gray-600">
+                <span className="font-semibold text-gray-900">Pedí recomendaciones a tus clientes.</span> Cuando termines un trabajo,
+                tocá «Pedir recomendación» en tu publicación y mandale el link. Las recomendaciones de vecinos reales generan confianza.
+              </p>
+            )}
+
             {!isLoading && (
               <div id="resultados" className="scroll-mt-20 mt-6 sm:mt-10 flex items-baseline justify-between gap-3">
                 <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-gray-900">
@@ -857,6 +868,7 @@ export default function App() {
         <Route path="/privacidad" element={<PrivacyPolicy />} />
         <Route path="/terminos" element={<TerminosPage />} />
         <Route path="/nosotros" element={<NosotrosPage />} />
+        <Route path="/revisar-recomendacion" element={<RevisarRecomendacion />} />
         <Route path="/estadisticas" element={<EstadisticasPage />} />
         <Route path="/entregar/:codigo" element={<EntregaPage />} />
         <Route path="/rubros/:rubro/:zona?" element={<RubroZonaPage />} />

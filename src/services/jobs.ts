@@ -22,6 +22,7 @@ interface JobRow {
   gallery: string[] | null;
   estado: Job['estado'];
   verificado: boolean | null;
+  recomendaciones?: number | null;
   created_at: string;
 }
 
@@ -97,6 +98,7 @@ const toJob = (r: JobRow): Job => {
     photoUrls: paths.map(publicImageUrl),
     estado: r.estado,
     verificado: r.verificado === true,
+    recomendaciones: r.recomendaciones ?? 0,
     createdAt: r.created_at,
   };
 };
@@ -135,7 +137,7 @@ export async function fetchJobs(): Promise<Job[]> {
   // RLS ya filtra: aprobadas para todos + las propias + todo si sos admin.
   const { data, error } = await supabase
     .from('jobs')
-    .select('*')
+    .select('*, recomendaciones:total_recomendaciones')
     .order('created_at', { ascending: false });
 
   if (error) throw friendlyError(error);
@@ -145,7 +147,7 @@ export async function fetchJobs(): Promise<Job[]> {
 /** Una sola publicación (para la página del profesional). null si no existe o no es visible. */
 export async function fetchJob(id: string): Promise<Job | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data, error } = await supabase.from('jobs').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('jobs').select('*, recomendaciones:total_recomendaciones').eq('id', id).maybeSingle();
   if (error) throw friendlyError(error);
   return data ? toJob(data as JobRow) : null;
 }
@@ -154,7 +156,7 @@ export async function fetchJob(id: string): Promise<Job | null> {
 export async function fetchJobByAlias(alias: string): Promise<Job | null> {
   const a = alias.toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(a)) return null;
-  const { data, error } = await supabase.from('jobs').select('*').eq('alias', a).maybeSingle();
+  const { data, error } = await supabase.from('jobs').select('*, recomendaciones:total_recomendaciones').eq('alias', a).maybeSingle();
   if (error) throw friendlyError(error);
   return data ? toJob(data as JobRow) : null;
 }

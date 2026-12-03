@@ -96,14 +96,23 @@ export default function TerminosPage() {
             </p>
           </Punto>
 
-          <Punto titulo="7. Cambios">
+          <Punto titulo="7. Recomendaciones">
+            <p>
+              Cualquier persona con cuenta de Google puede recomendar a un profesional que la atendió, una vez por publicación. Tiene que ser una
+              experiencia real y propia: no se permiten recomendaciones a uno mismo, de familiares presentadas como clientes, a cambio de algo ni
+              con insultos o datos de terceros. Las revisamos antes de publicarlas y podemos sacar las que no cumplan. El profesional puede
+              responder una vez. Cualquiera puede reportar una recomendación desde la banderita.
+            </p>
+          </Punto>
+
+          <Punto titulo="8. Cambios">
             <p>
               El servicio es gratuito y puede cambiar, pausarse o dejar de funcionar. Si cambiamos estos términos de forma importante, lo avisamos en
               el sitio. Se rigen por las leyes de la República Argentina.
             </p>
           </Punto>
 
-          <Punto titulo="8. Contacto">
+          <Punto titulo="9. Contacto">
             <p>
               Para consultas, reclamos o pedir que bajemos una publicación, escribinos a{' '}
               <a href="mailto:contacto@tucuoficios.net.ar" className="underline text-gray-900">contacto@tucuoficios.net.ar</a> o por WhatsApp al{' '}
@@ -115,7 +124,7 @@ export default function TerminosPage() {
             <Link to="/" className="inline-flex justify-center items-center px-5 py-3 rounded-xl bg-brand-dark text-white font-semibold hover:opacity-95">
               Volver al inicio
             </Link>
-            <div className="text-xs text-gray-500">Última actualización: noviembre de 2026 · Tucumán, Argentina</div>
+            <div className="text-xs text-gray-500">Última actualización: diciembre de 2026 · Tucumán, Argentina</div>
           </div>
         </div>
       </main>

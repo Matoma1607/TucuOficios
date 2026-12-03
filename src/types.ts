@@ -19,6 +19,7 @@ export interface Job {
   createdAt: string;
   estado: 'pendiente' | 'aprobado' | 'rechazado';
   verificado: boolean;       // lo marca el admin después de comprobar los datos
+  recomendaciones: number;   // recomendaciones aprobadas de clientes
   description: string;
 }
 
