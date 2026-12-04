@@ -80,6 +80,9 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Vidriería', label: 'Vidriería', section: 'Hogar', iconName: 'AppWindow' },
   { id: 'Tapicería', label: 'Tapicería', section: 'Hogar', iconName: 'Sofa' },
   { id: 'Fletes y Mudanzas', label: 'Fletes y mudanzas', section: 'Hogar', iconName: 'Truck' },
+  { id: 'Mantenimiento General', label: 'Mantenimiento general', section: 'Hogar', iconName: 'Wrench' },
+  { id: 'Lavandería', label: 'Lavandería y planchado', section: 'Hogar', iconName: 'WashingMachine' },
+  { id: 'Tanques y Bombas', label: 'Tanques y bombas de agua', section: 'Hogar', iconName: 'Droplets' },
 
   // Construcción
   { id: 'Albañilería', label: 'Albañilería', section: 'Construcción', iconName: 'BrickWall' },
@@ -88,11 +91,15 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Soldadura', label: 'Soldadura', section: 'Construcción', iconName: 'Flame' },
   { id: 'Techos', label: 'Techos e impermeabilización', section: 'Construcción', iconName: 'House' },
   { id: 'Durlock', label: 'Durlock y yesería', section: 'Construcción', iconName: 'PanelsTopLeft' },
+  { id: 'Pisos y Revestimientos', label: 'Pisos y revestimientos', section: 'Construcción', iconName: 'BrickWall' },
+  { id: 'Aberturas', label: 'Aberturas de aluminio y PVC', section: 'Construcción', iconName: 'AppWindow' },
+  { id: 'Energía Solar', label: 'Energía solar', section: 'Construcción', iconName: 'Zap' },
   { id: 'Ferretería y Materiales', label: 'Ferretería y materiales', section: 'Construcción', iconName: 'Wrench' },
 
   // Tecnología
   { id: 'Soporte Técnico', label: 'Soporte técnico', section: 'Tecnología', iconName: 'Monitor' },
   { id: 'Servicio de Celulares', label: 'Reparación de celulares', section: 'Tecnología', iconName: 'Smartphone' },
+  { id: 'Electrónica y TV', label: 'Reparación de TV y electrónica', section: 'Tecnología', iconName: 'Monitor' },
   { id: 'Cámaras y Alarmas', label: 'Cámaras y alarmas', section: 'Tecnología', iconName: 'Cctv' },
   { id: 'Desarrollo Web', label: 'Desarrollo web', section: 'Tecnología', iconName: 'Code' },
   { id: 'Diseño y Marketing', label: 'Diseño y marketing', section: 'Tecnología', iconName: 'Palette' },
@@ -106,15 +113,22 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Lavadero de Autos', label: 'Lavadero de autos', section: 'Vehículos', iconName: 'Droplet' },
   { id: 'Motos', label: 'Motos', section: 'Vehículos', iconName: 'Motorbike' },
   { id: 'Bicicletas', label: 'Bicicletas', section: 'Vehículos', iconName: 'Bike' },
+  { id: 'Grúa y Auxilio', label: 'Grúa y auxilio mecánico', section: 'Vehículos', iconName: 'Truck' },
+  { id: 'Traslados', label: 'Traslados y remises', section: 'Vehículos', iconName: 'Car' },
 
   // Salud y Cuidado
   { id: 'Enfermería', label: 'Enfermería', section: 'Salud y Cuidado', iconName: 'Stethoscope' },
+  { id: 'Odontología', label: 'Odontología', section: 'Salud y Cuidado', iconName: 'Stethoscope' },
+  { id: 'Podología', label: 'Podología', section: 'Salud y Cuidado', iconName: 'Footprints' },
+  { id: 'Fonoaudiología', label: 'Fonoaudiología', section: 'Salud y Cuidado', iconName: 'Activity' },
   { id: 'Cuidado de Personas', label: 'Cuidado de personas', section: 'Salud y Cuidado', iconName: 'Heart' },
   { id: 'Niñera', label: 'Niñera', section: 'Salud y Cuidado', iconName: 'Baby' },
   { id: 'Masajes', label: 'Masajes', section: 'Salud y Cuidado', iconName: 'HandHeart' },
   { id: 'Kinesiología', label: 'Kinesiología', section: 'Salud y Cuidado', iconName: 'Activity' },
   { id: 'Nutrición', label: 'Nutrición', section: 'Salud y Cuidado', iconName: 'Apple' },
   { id: 'Psicología', label: 'Psicología', section: 'Salud y Cuidado', iconName: 'Brain' },
+  { id: 'Psicopedagogía', label: 'Psicopedagogía', section: 'Salud y Cuidado', iconName: 'Brain' },
+  { id: 'Acompañante Terapéutico', label: 'Acompañante terapéutico', section: 'Salud y Cuidado', iconName: 'HandHeart' },
   { id: 'Estética', label: 'Estética', section: 'Salud y Cuidado', iconName: 'Sparkles' },
   { id: 'Peluquería', label: 'Peluquería', section: 'Salud y Cuidado', iconName: 'Scissors' },
   { id: 'Barbería', label: 'Barbería', section: 'Salud y Cuidado', iconName: 'Scissors' },
@@ -125,6 +139,9 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Apoyo Escolar', label: 'Apoyo escolar', section: 'Educación', iconName: 'GraduationCap' },
   { id: 'Idiomas', label: 'Idiomas', section: 'Educación', iconName: 'Languages' },
   { id: 'Música', label: 'Clases de música', section: 'Educación', iconName: 'Music' },
+  { id: 'Danza', label: 'Clases de danza', section: 'Educación', iconName: 'Music' },
+  { id: 'Computación', label: 'Clases de computación', section: 'Educación', iconName: 'Monitor' },
+  { id: 'Arte y Manualidades', label: 'Arte y manualidades', section: 'Educación', iconName: 'Palette' },
   { id: 'Entrenamiento Personal', label: 'Entrenamiento', section: 'Educación', iconName: 'Dumbbell' },
 
   // Gastronomía
@@ -139,18 +156,26 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Animación', label: 'Animación infantil', section: 'Eventos', iconName: 'PartyPopper' },
   { id: 'Decoración de Eventos', label: 'Decoración de eventos', section: 'Eventos', iconName: 'Flower2' },
   { id: 'Alquiler para Eventos', label: 'Alquiler de vajilla y mobiliario', section: 'Eventos', iconName: 'Armchair' },
+  { id: 'Salones de Fiestas', label: 'Salones de fiestas', section: 'Eventos', iconName: 'PartyPopper' },
+  { id: 'Barra de Tragos', label: 'Barra de tragos', section: 'Eventos', iconName: 'Coffee' },
+  { id: 'Inflables y Juegos', label: 'Inflables y juegos', section: 'Eventos', iconName: 'PartyPopper' },
 
   // Mascotas
   { id: 'Peluquería Canina', label: 'Peluquería canina', section: 'Mascotas', iconName: 'Dog' },
   { id: 'Veterinaria / Paseadores', label: 'Veterinaria', section: 'Mascotas', iconName: 'PawPrint' },
   { id: 'Paseo de Perros', label: 'Paseo de perros', section: 'Mascotas', iconName: 'Footprints' },
   { id: 'Guardería de Mascotas', label: 'Guardería de mascotas', section: 'Mascotas', iconName: 'HouseHeart' },
+  { id: 'Adiestramiento Canino', label: 'Adiestramiento canino', section: 'Mascotas', iconName: 'Dog' },
 
   // Servicios profesionales
   { id: 'Contabilidad', label: 'Contabilidad', section: 'Servicios Profesionales', iconName: 'Calculator' },
   { id: 'Gestoría', label: 'Gestoría y trámites', section: 'Servicios Profesionales', iconName: 'FileText' },
   { id: 'Abogacía', label: 'Abogacía', section: 'Servicios Profesionales', iconName: 'Gavel' },
+  { id: 'Escribanía', label: 'Escribanía', section: 'Servicios Profesionales', iconName: 'FileText' },
+  { id: 'Seguros', label: 'Seguros', section: 'Servicios Profesionales', iconName: 'Briefcase' },
   { id: 'Arquitectura', label: 'Arquitectura', section: 'Servicios Profesionales', iconName: 'DraftingCompass' },
+  { id: 'Agrimensura', label: 'Agrimensura', section: 'Servicios Profesionales', iconName: 'DraftingCompass' },
+  { id: 'Traducciones', label: 'Traducciones', section: 'Servicios Profesionales', iconName: 'Languages' },
   { id: 'Fotocopias e Impresiones', label: 'Fotocopias e impresiones', section: 'Servicios Profesionales', iconName: 'Copy' },
   { id: 'Imprenta y Gráfica', label: 'Imprenta y gráfica', section: 'Servicios Profesionales', iconName: 'Printer' },
 
@@ -166,6 +191,8 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Costura', label: 'Costura y arreglos', section: 'Varios', iconName: 'Shirt' },
   { id: 'Sastrería', label: 'Sastrería', section: 'Varios', iconName: 'Shirt' },
   { id: 'Reparación de Calzado', label: 'Reparación de calzado', section: 'Varios', iconName: 'Hammer' },
+  { id: 'Relojería', label: 'Relojería', section: 'Varios', iconName: 'CircleDot' },
+  { id: 'Afilado', label: 'Afilado de cuchillos y herramientas', section: 'Varios', iconName: 'Scissors' },
   { id: 'Tatuajes', label: 'Tatuajes', section: 'Varios', iconName: 'PenTool' },
   { id: 'Otros', label: 'Otros servicios', section: 'Varios', iconName: 'Ellipsis' },
 ];
