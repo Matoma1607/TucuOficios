@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import type { Job } from '../types';
 
 /** Números de una publicación para su dueño */
 export interface Numeros {
@@ -13,4 +14,36 @@ export async function misNumeros(): Promise<Record<string, Numeros>> {
   const { data, error } = await supabase.rpc('mis_estadisticas');
   if (error || !data) return {};
   return data as Record<string, Numeros>;
+}
+
+/** Números de todas las publicaciones aprobadas (solo admin). Si falla, vacío. */
+export async function numerosAdmin(): Promise<Record<string, Pick<Numeros, 'vistas' | 'contactos'>>> {
+  const { data, error } = await supabase.rpc('numeros_admin');
+  if (error || !data) return {};
+  return data as Record<string, Pick<Numeros, 'vistas' | 'contactos'>>;
+}
+
+/** Mensaje del resumen mensual para mandarle al profesional por WhatsApp */
+export function mensajeResumen(job: Job, n: Pick<Numeros, 'vistas' | 'contactos'>): string {
+  const partes = job.professionalName.trim().split(/\s+/);
+  const nombre = partes[0] && partes[0].length > 2 ? partes[0] : job.professionalName.trim();
+  const link = `tucuoficios.net.ar/${job.alias ? job.alias : `p/${job.id}`}`;
+  const lineas = [
+    `¡Hola ${nombre}! 👋 Te paso cómo le fue a tu publicación en TucuOficios en los últimos 30 días:`,
+    '',
+    `👀 ${n.vistas} ${n.vistas === 1 ? 'persona vio' : 'personas vieron'} tu perfil`,
+  ];
+  if (n.contactos > 0) {
+    lineas.push(
+      `💬 ${n.contactos} ${n.contactos === 1 ? 'abrió' : 'abrieron'} tu WhatsApp desde la página`,
+      '',
+      'Algunos escriben más tarde y otros no terminan escribiendo. Los que vienen del sitio arrancan con "vi tu publicación en TucuOficios", así los reconocés.'
+    );
+  }
+  lineas.push('', `Para que te encuentren más, compartí tu link en tus estados: ${link}`);
+  if (!job.recomendaciones) {
+    lineas.push('', `Y si tenés clientes contentos, pediles que te recomienden desde acá: ${link}?recomendar=1`);
+  }
+  lineas.push('', '¡Gracias por estar en TucuOficios! 🙌');
+  return lineas.join('\n');
 }
