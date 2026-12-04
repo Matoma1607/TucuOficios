@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { lazyConReintento } from './lib/lazyConReintento';
-import { misNumeros, type Numeros } from './lib/misNumeros';
+import { misNumeros, numerosAdmin, type Numeros } from './lib/misNumeros';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Plus, LogIn, LogOut, MapPin, BadgeCheck, MessageCircle, Heart, ChevronDown, BarChart3, LocateFixed, Loader2, X, Instagram } from 'lucide-react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -241,6 +241,15 @@ function HomePage() {
     misNumeros().then((n) => { if (vivo) setNumeros(n); });
     return () => { vivo = false; };
   }, [view, user]);
+
+  // Admin: números de todas las publicaciones, para mandarle a cada uno su resumen
+  const [resumenes, setResumenes] = useState<Record<string, Pick<Numeros, 'vistas' | 'contactos'>>>({});
+  useEffect(() => {
+    if (!isAdmin) return;
+    let vivo = true;
+    numerosAdmin().then((n) => { if (vivo) setResumenes(n); });
+    return () => { vivo = false; };
+  }, [isAdmin]);
 
   const mineCount = useMemo(() => jobs.filter(j => j.ownerId === user?.id).length, [jobs, user?.id]);
   // Solo cuentan los guardados que siguen publicados (si alguien borró su aviso, no suma)
@@ -653,6 +662,7 @@ function HomePage() {
                       canManage={isAdmin || job.ownerId === user?.id}
                       esMia={job.ownerId === user?.id}
                       numeros={view === 'mine' ? numeros[job.id] : undefined}
+                      resumen={isAdmin ? resumenes[job.id] : undefined}
                       onEdit={(j) => setEditingJob(j)}
                       onDeleted={(id) => setJobs(prev => prev.filter(j => j.id !== id))}
                       onStatusChanged={(id, estado) => setJobs(prev => prev.map(j => j.id === id ? { ...j, estado } : j))}

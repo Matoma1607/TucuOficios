@@ -1,8 +1,8 @@
 import React, { useState, Suspense } from 'react';
 import { lazyConReintento } from '../lib/lazyConReintento';
 import { motion, AnimatePresence } from 'motion/react';
-import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake, ThumbsUp, Eye } from 'lucide-react';
-import type { Numeros } from '../lib/misNumeros';
+import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake, ThumbsUp, Eye, BarChart3 } from 'lucide-react';
+import { mensajeResumen, type Numeros } from '../lib/misNumeros';
 import { Job, CATEGORIES_CONFIG, sectionOf, rubrosDe } from '../types';
 import { instagramUrl } from '../lib/instagram';
 import { channelText } from '../lib/channel';
@@ -32,6 +32,8 @@ interface JobCardProps {
   rubro?: string;
   /** Números de la publicación (solo en "Mis publicaciones") */
   numeros?: Numeros;
+  /** Números de los últimos 30 días para el resumen que manda el admin */
+  resumen?: Pick<Numeros, 'vistas' | 'contactos'>;
 }
 
 export function whatsappLink(job: Job) {
@@ -50,7 +52,7 @@ function pedirRecomendacionLink(job: Job) {
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
 
-export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro, numeros }: JobCardProps) {
+export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro, numeros, resumen }: JobCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -458,6 +460,24 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             >
               <Handshake className="w-3.5 h-3.5" /> Entregar
             </button>
+          )}
+          {isAdmin && resumen && job.estado === 'aprobado' && (
+            resumen.vistas > 0 ? (
+              <a
+                href={`https://wa.me/${job.whatsapp}?text=${encodeURIComponent(mensajeResumen(job, resumen))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                title={`Mandarle su resumen: ${resumen.vistas} vieron el perfil y ${resumen.contactos} abrieron WhatsApp (30 días)`}
+                className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-gray-600 hover:bg-gray-100"
+              >
+                <BarChart3 className="w-3.5 h-3.5" /> Resumen <span className="text-gray-400 tabular-nums">{resumen.vistas}</span>
+              </a>
+            ) : (
+              <span title="Sin visitas en los últimos 30 días" className="inline-flex items-center gap-1.5 px-2 py-1.5 text-gray-400">
+                <BarChart3 className="w-3.5 h-3.5" /> Sin visitas
+              </span>
+            )
           )}
           {isAdmin && (
             <button
