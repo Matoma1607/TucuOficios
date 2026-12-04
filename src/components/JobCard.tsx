@@ -1,7 +1,8 @@
 import React, { useState, Suspense } from 'react';
 import { lazyConReintento } from '../lib/lazyConReintento';
 import { motion, AnimatePresence } from 'motion/react';
-import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake, ThumbsUp } from 'lucide-react';
+import { BadgeCheck, Instagram, MapPin, Trash2, Pencil, Share2, Check, Megaphone, AlertCircle, MessageCircle, X, Loader2, QrCode, Image as ImageIcon, Handshake, ThumbsUp, Eye } from 'lucide-react';
+import type { Numeros } from '../lib/misNumeros';
 import { Job, CATEGORIES_CONFIG, sectionOf, rubrosDe } from '../types';
 import { instagramUrl } from '../lib/instagram';
 import { channelText } from '../lib/channel';
@@ -29,6 +30,8 @@ interface JobCardProps {
   onClick?: () => void;
   /** Rubro a mostrar (cuando se filtra por uno de sus rubros extra) */
   rubro?: string;
+  /** Números de la publicación (solo en "Mis publicaciones") */
+  numeros?: Numeros;
 }
 
 export function whatsappLink(job: Job) {
@@ -47,7 +50,7 @@ function pedirRecomendacionLink(job: Job) {
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
 
-export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro }: JobCardProps) {
+export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro, numeros }: JobCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -374,6 +377,34 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <span className="inline-flex items-center justify-center text-xs text-red-700">Rechazada</span>
           )}
           {statusError && <p className="col-span-2 text-xs text-red-600">{statusError}</p>}
+        </div>
+      )}
+
+      {/* Números de la publicación, para su dueño */}
+      {numeros && job.estado === 'aprobado' && (
+        <div className="mt-3 sm:mt-0 sm:mx-3 sm:mb-3 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
+          <p className="text-xs font-medium text-gray-500">Últimos 30 días</p>
+          <div className="mt-1.5 grid grid-cols-2 gap-2">
+            <p className="flex items-center gap-2 min-w-0">
+              <Eye className="w-4 h-4 flex-none text-gray-500" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block text-lg font-bold leading-none text-gray-900 tabular-nums">{numeros.vistas}</span>
+                <span className="block text-xs text-gray-600 leading-tight mt-0.5">{numeros.vistas === 1 ? 'vio tu perfil' : 'vieron tu perfil'}</span>
+              </span>
+            </p>
+            <p className="flex items-center gap-2 min-w-0">
+              <MessageCircle className="w-4 h-4 flex-none text-emerald-700" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block text-lg font-bold leading-none text-gray-900 tabular-nums">{numeros.contactos}</span>
+                <span className="block text-xs text-gray-600 leading-tight mt-0.5">{numeros.contactos === 1 ? 'tocó tu WhatsApp' : 'tocaron tu WhatsApp'}</span>
+              </span>
+            </p>
+          </div>
+          {numeros.vistas_total > numeros.vistas && (
+            <p className="mt-2 text-xs text-gray-500">
+              Desde que publicaste: {numeros.vistas_total} visitas y {numeros.contactos_total} toques a WhatsApp.
+            </p>
+          )}
         </div>
       )}
 

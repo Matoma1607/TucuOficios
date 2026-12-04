@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { lazyConReintento } from './lib/lazyConReintento';
+import { misNumeros, type Numeros } from './lib/misNumeros';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Plus, LogIn, LogOut, MapPin, BadgeCheck, MessageCircle, Heart, ChevronDown, BarChart3, LocateFixed, Loader2, X, Instagram } from 'lucide-react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -232,6 +233,15 @@ function HomePage() {
   }, [jobs, view, user?.id, favorites.ids]);
 
   const pendingCount = useMemo(() => jobs.filter(j => j.estado === 'pendiente').length, [jobs]);
+  // Números de mis publicaciones: se piden al abrir "Mis publicaciones"
+  const [numeros, setNumeros] = useState<Record<string, Numeros>>({});
+  useEffect(() => {
+    if (view !== 'mine' || !user) return;
+    let vivo = true;
+    misNumeros().then((n) => { if (vivo) setNumeros(n); });
+    return () => { vivo = false; };
+  }, [view, user]);
+
   const mineCount = useMemo(() => jobs.filter(j => j.ownerId === user?.id).length, [jobs, user?.id]);
   // Solo cuentan los guardados que siguen publicados (si alguien borró su aviso, no suma)
   const savedCount = useMemo(() => jobs.filter(j => j.estado === 'aprobado' && favorites.ids.includes(j.id)).length, [jobs, favorites.ids]);
@@ -642,6 +652,7 @@ function HomePage() {
                       isAdmin={isAdmin} 
                       canManage={isAdmin || job.ownerId === user?.id}
                       esMia={job.ownerId === user?.id}
+                      numeros={view === 'mine' ? numeros[job.id] : undefined}
                       onEdit={(j) => setEditingJob(j)}
                       onDeleted={(id) => setJobs(prev => prev.filter(j => j.id !== id))}
                       onStatusChanged={(id, estado) => setJobs(prev => prev.map(j => j.id === id ? { ...j, estado } : j))}
