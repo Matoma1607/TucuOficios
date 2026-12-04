@@ -20,6 +20,7 @@ import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
 import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
 import Logo from './components/Logo';
+import { MenuCuenta, MenuAyuda } from './components/MenuEscritorio';
 import AvisoRecomendar from './components/AvisoRecomendar';
 import CerrosTucuman from './components/CerrosTucuman';
 
@@ -351,41 +352,31 @@ function HomePage() {
 
               <div className="hidden sm:flex items-center gap-2 sm:gap-3">
                 {!user ? (
-                  <button
-                    onClick={signInWithGoogle}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
-                  >
-                    <LogIn className="w-4 h-4" />
-                    <span className="hidden sm:inline">Entrar</span>
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    {user.user_metadata?.avatar_url && (
-                      <img
-                        src={user.user_metadata.avatar_url}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        className="w-8 h-8 rounded-full border border-gray-200"
-                      />
-                    )}
-                    {isAdmin && (
-                      <Link
-                        to="/estadisticas"
-                        className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
-                      >
-                        <BarChart3 className="w-4 h-4" aria-hidden="true" />
-                        Estadísticas
-                      </Link>
-                    )}
+                  <>
+                    <MenuAyuda onHowItWorks={() => { window.scrollTo({ top: 0 }); setShowOnboarding(true); }} onFaq={() => setAssistantOpen(true)} />
                     <button
-                      onClick={handleLogout}
-                      aria-label="Cerrar sesión"
-                      title="Cerrar sesión"
-                      className="p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                      onClick={signInWithGoogle}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
                     >
-                      <LogOut className="w-4 h-4" />
+                      <LogIn className="w-4 h-4" />
+                      <span>Entrar</span>
                     </button>
-                  </div>
+                  </>
+                ) : (
+                  <MenuCuenta
+                    nombre={user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'Tu cuenta'}
+                    email={user.email}
+                    avatar={user.user_metadata?.avatar_url}
+                    isAdmin={isAdmin}
+                    mineCount={mineCount}
+                    pendingCount={pendingCount}
+                    onMine={() => { setView('mine'); setSelectedCategory('All'); setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}
+                    onSaved={() => { setView('saved'); setSelectedCategory('All'); setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}
+                    onPending={() => { setView('pending'); setSelectedCategory('All'); setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}
+                    onHowItWorks={() => { window.scrollTo({ top: 0 }); setShowOnboarding(true); }}
+                    onFaq={() => setAssistantOpen(true)}
+                    onSignOut={handleLogout}
+                  />
                 )}
                 <button
                   onClick={() => setIsModalOpen(true)}
