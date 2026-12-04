@@ -159,6 +159,21 @@ export default function ProfilePage() {
           </article>
         )}
         {status === 'ok' && job && <Recomendaciones job={job} />}
+        {status === 'ok' && job && (
+          <p className="mt-8 text-center text-xs text-gray-500">
+            ¿Es tu perfil y querés cambiar algo o que lo quitemos?{' '}
+            <a
+              href={`https://wa.me/5493813217398?text=${encodeURIComponent(
+                `Hola TucuOficios, soy ${job.professionalName}. Quiero cambiar o quitar mi perfil: https://tucuoficios.net.ar${jobPath(job)}`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900"
+            >
+              Escribinos
+            </a>
+          </p>
+        )}
       </main>
     </div>
   );
