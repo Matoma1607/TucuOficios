@@ -12,6 +12,12 @@ describe('buscador del chat', () => {
   it('reconoce oficios por cómo los dice la gente', () => {
     expect(rubrosEn('necesito un plomero urgente')).toContain('Plomería');
     expect(rubrosEn('alguien que haga tortas?')).toContain('Repostería');
+    expect(rubrosEn('profe de inglés en Yerba Buena')).toEqual(['Idiomas']);
+    expect(rubrosEn('profesora de guitarra')).toEqual(['Música']);
+    expect(rubrosEn('profe particular de matemática')).toContain('Apoyo Escolar');
+    expect(rubrosEn('apoyo escolar y clases de inglés')).toContain('Apoyo Escolar');
+    expect(rubrosEn('necesito un profe para matemáticas')).toEqual(['Apoyo Escolar']);
+    expect(rubrosEn('tutor de inglés para el final')).toEqual(['Idiomas']);
     expect(rubrosEn('busco electricista')).toContain('Electricidad');
     expect(rubrosEn('me hago las uñas')).toContain('Uñas');
   });
