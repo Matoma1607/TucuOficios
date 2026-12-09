@@ -420,7 +420,7 @@ function HomePage() {
                 <span className="hidden sm:inline">Profesionales de confianza en <span className="text-[#E8650A]">Tucumán</span></span>
               </h1>
               <p className="hidden sm:block mt-2 md:mt-4 text-base md:text-lg text-gray-500 max-w-xl mx-auto">
-                Plomeros, electricistas, profes y más. Escribiles directo por WhatsApp, sin intermediarios.
+                Plomeros, mecánicos, profes y más. Escribiles directo por WhatsApp, sin intermediarios.
               </p>
 
               {/* Buscador: qué + zona + botón. El filtrado es en vivo; el botón lleva a los resultados. */}
@@ -440,7 +440,7 @@ function HomePage() {
                   <input
                     type="search"
                     id="buscador"
-                    placeholder={isWide ? '¿Qué necesitás? Plomero, electricista, clases…' : 'Plomero, electricista, clases…'}
+                    placeholder={isWide ? '¿Qué necesitás? Plomero, mecánico, clases…' : 'Plomero, mecánico, clases…'}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full h-12 bg-white border border-gray-300 sm:border-0 rounded-xl sm:rounded-lg pl-12 pr-3 outline-none focus:border-gray-900 text-gray-900 placeholder:text-gray-400"
