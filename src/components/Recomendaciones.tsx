@@ -100,7 +100,7 @@ export default function Recomendaciones({ job, enVentana = false }: { job: Job; 
           <h2 id="reco-titulo" className="text-lg font-bold text-gray-900">Recomendaciones</h2>
           <p className="text-sm text-gray-500">
             {total > 0
-              ? `${total} ${total === 1 ? 'vecino lo recomienda' : 'vecinos lo recomiendan'}`
+              ? `${total} ${total === 1 ? 'vecino recomienda esta publicación' : 'vecinos recomiendan esta publicación'}`
               : 'Todavía no tiene recomendaciones.'}
           </p>
         </div>

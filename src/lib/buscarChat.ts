@@ -84,7 +84,7 @@ const SINONIMOS: Record<string, string[]> = {
   'Barbería': ['barber', 'barba'],
   'Uñas': ['uña', 'uñas', 'manicur', 'esmaltado'],
   'Maquillaje': ['maquill', 'makeup'],
-  'Apoyo Escolar': ['apoyo escolar', 'maestra', 'particular', 'profe', 'profesor', 'clases de matematica', 'tarea', 'tareas'],
+  'Apoyo Escolar': ['apoyo escolar', 'maestra', 'particular', 'profe', 'profesor', 'clases de matematica', 'matematica', 'fisica', 'quimica', 'tutor', 'tutora', 'ingreso', 'universitari', 'tarea', 'tareas'],
   'Idiomas': ['ingles', 'idioma', 'frances', 'portugues', 'italiano'],
   'Música': ['musica', 'guitarra', 'piano', 'canto'],
   'Entrenamiento Personal': ['entrenador', 'personal trainer', 'gimnasio', 'entrenamiento'],
@@ -136,6 +136,13 @@ export function rubrosEn(texto: string): string[] {
     if (cat.id === 'Otros' || cat.id === 'Otros Productos') continue;
     const terminos = [normalizar(cat.label), ...(SINONIMOS[cat.id] ?? []).map(normalizar)];
     if (terminos.some((x) => x && empiezaPalabra(t, x))) hallados.push(cat.id);
+  }
+  // "profe de inglés": "profe" es genérico; si además nombra otro rubro, manda ese
+  const genericas = ['profe', 'profesor', 'profesora', 'particular', 'particulares', 'maestra', 'clases', 'tutor', 'tutora'];
+  const soloGenerico = !['apoyo escolar', 'matematica', 'fisica', 'quimica', 'ingreso', 'universitari', 'tarea', 'tareas'].some((x) => empiezaPalabra(t, x))
+    && genericas.some((x) => empiezaPalabra(t, x));
+  if (hallados.length > 1 && hallados.includes('Apoyo Escolar') && soloGenerico) {
+    return hallados.filter((r) => r !== 'Apoyo Escolar');
   }
   return hallados;
 }

@@ -56,7 +56,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
     setTimeout(() => {
       const u = userMessage;
       const tiene = (...ps: string[]) => ps.some((x) => u.includes(x));
-      let response = "No encontré una respuesta para eso. Probá escribiendo lo que necesitás, por ejemplo 'plomero en Yerba Buena' o 'tortas'. Si preferís, hablá con una persona por WhatsApp con el botón de abajo.";
+      let response = "No encontré una respuesta para eso. Probá escribiendo lo que necesitás, por ejemplo 'plomero en Yerba Buena' o 'masajes'. Si preferís, hablá con una persona por WhatsApp con el botón de abajo.";
       let resultados: Job[] | undefined;
       let extra: string | undefined;
 
@@ -101,12 +101,12 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
         } else {
           response = rubro
             ? `Todavía no tenemos publicaciones${que}${donde}. Contanos qué necesitás por WhatsApp con el botón verde de abajo y te ayudamos a encontrar a alguien.`
-            : `No encontré publicaciones con eso${donde}. Probá con otra palabra, por ejemplo el oficio ('electricista', 'tortas', 'uñas'), o contanos qué necesitás por WhatsApp con el botón verde de abajo.`;
+            : `No encontré publicaciones con eso${donde}. Probá con otra palabra, por ejemplo el oficio ('plomero', 'masajes', 'imprenta'), o contanos qué necesitás por WhatsApp con el botón verde de abajo.`;
         }
       } else if (tiene('mi zona', 'cerca', 'zona')) {
-        response = "Escribime el oficio y la zona, por ejemplo 'electricista en Yerba Buena', y te muestro quiénes hay. También podés elegir la zona en el buscador de arriba o tocar 'Ver primero los más cercanos a mí'.";
+        response = "Escribime el oficio y la zona, por ejemplo 'mecánico en Yerba Buena', y te muestro quiénes hay. También podés elegir la zona en el buscador de arriba o tocar 'Ver primero los más cercanos a mí'.";
       } else if (tiene('como busco', 'buscar')) {
-        response = "Escribime acá lo que necesitás, por ejemplo 'electricista en Tafí Viejo', y te muestro quiénes hay. También podés usar el buscador de arriba o 'Cerca tuyo' para ver primero a los de tu zona.";
+        response = "Escribime acá lo que necesitás, por ejemplo 'plomero en Tafí Viejo', y te muestro quiénes hay. También podés usar el buscador de arriba o 'Cerca tuyo' para ver primero a los de tu zona.";
       } else if (tiene('contacto', 'whatsapp', 'llamar', 'hablar')) {
         response = "Para hablar con un profesional, buscá su tarjeta y tocá el botón verde de WhatsApp. Te abre directamente su WhatsApp para que acuerden el trabajo.";
       } else if (tiene('categoria', 'rubro', 'oficio')) {
@@ -116,7 +116,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
       } else if (tiene('matias', 'administrador', 'dueño', 'dueno')) {
         response = "Matias es quien administra el sitio. Podés contactarlo si tenés dudas técnicas o querés sugerir una mejora para la página.";
       } else if (tiene('busco', 'necesito', 'donde hay', 'alguien que')) {
-        response = "Contame qué oficio o producto buscás (por ejemplo 'plomero', 'tortas' o 'clases de inglés') y, si querés, en qué zona. Te muestro quiénes hay.";
+        response = "Contame qué oficio o producto buscás (por ejemplo 'plomero', 'masajes' o 'clases de inglés') y, si querés, en qué zona. Te muestro quiénes hay.";
       }
 
       setMessages(prev => [...prev, { role: 'assistant', content: response }, ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados }] : [])]);
