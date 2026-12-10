@@ -5,9 +5,9 @@ import Logo from './Logo';
 
 const WA_OFICIAL = 'https://wa.me/5493813217398';
 
-function Punto({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Punto({ titulo, children, id }: { titulo: string; children: ReactNode; id?: string }) {
   return (
-    <section className="space-y-3">
+    <section id={id} className="space-y-3 scroll-mt-24">
       <h2 className="text-lg font-semibold text-gray-900">{titulo}</h2>
       <div className="text-gray-600 leading-relaxed space-y-3">{children}</div>
     </section>
@@ -17,6 +17,8 @@ function Punto({ titulo, children }: { titulo: string; children: ReactNode }) {
 export default function TerminosPage() {
   useEffect(() => {
     document.title = 'Términos de uso | TucuOficios';
+    // Si se llega con #que-no-se-puede-publicar, ir directo a esa sección
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);
 
   return (
@@ -60,7 +62,7 @@ export default function TerminosPage() {
             </ul>
           </Punto>
 
-          <Punto titulo="3. Qué no se puede publicar">
+          <Punto titulo="3. Qué no se puede publicar" id="que-no-se-puede-publicar">
             <ul className="space-y-2 list-disc list-inside">
               <li>Servicios o productos ilegales, peligrosos o que requieran una habilitación que no tenés.</li>
               <li>Datos falsos o engañosos: experiencia, matrículas, precios o trabajos que no son tuyos.</li>
@@ -68,6 +70,19 @@ export default function TerminosPage() {
               <li>Contenido ofensivo, discriminatorio, sexual o violento.</li>
               <li>Spam, links a otros sitios o publicaciones repetidas.</li>
             </ul>
+            <p>
+              Además, TucuOficios es para oficios y servicios concretos, cuyo trabajo se pueda ver y recomendar. Por eso tampoco publicamos:
+            </p>
+            <ul className="space-y-2 list-disc list-inside">
+              <li>Servicios esotéricos: tarot, videncia, amarres, limpiezas energéticas y similares.</li>
+              <li>Préstamos, inversiones, criptomonedas o propuestas para “ganar plata desde tu casa”.</li>
+              <li>Venta de medicamentos o de productos que prometen curar enfermedades.</li>
+              <li>Apuestas, juegos de azar o armas.</li>
+              <li>Publicaciones que no ofrecen un servicio real, como promocionar solo una página, una red social o un grupo.</li>
+            </ul>
+            <p>
+              Podemos rechazar las publicaciones que no encajen con el objetivo del sitio. Si ofrecés otro servicio, podés publicarlo sin problema.
+            </p>
           </Punto>
 
           <Punto titulo="4. Moderación">
