@@ -52,6 +52,12 @@ function pedirRecomendacionLink(job: Job) {
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
 
+// Mensaje neutro para avisar un rechazo; la regla está publicada en Términos
+function mensajeRechazo(job: Job): string {
+  const nombre = (job.professionalName || '').split(' ')[0];
+  return `Hola${nombre ? ' ' + nombre : ''}, ¿cómo estás? Te escribo de TucuOficios por tu publicación "${job.title}". No la pudimos aprobar porque este tipo de servicio no está dentro de lo que publicamos en el sitio (lo explicamos en https://tucuoficios.net.ar/terminos#que-no-se-puede-publicar). Si ofrecés otro servicio, podés publicarlo sin problema. ¡Gracias!`;
+}
+
 export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro, numeros, resumen }: JobCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -376,7 +382,16 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
               Rechazar
             </button>
           ) : (
-            <span className="inline-flex items-center justify-center text-xs text-red-700">Rechazada</span>
+            <a
+              href={`https://wa.me/${job.whatsapp}?text=${encodeURIComponent(mensajeRechazo(job))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-sm font-medium"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Avisar rechazo
+            </a>
           )}
           {statusError && <p className="col-span-2 text-xs text-red-600">{statusError}</p>}
         </div>
