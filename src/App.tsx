@@ -40,6 +40,8 @@ const EntregaPage = lazyConReintento(() => import('./components/EntregaPage'));
 const TerminosPage = lazyConReintento(() => import('./components/TerminosPage'));
 const NosotrosPage = lazyConReintento(() => import('./components/NosotrosPage'));
 const RevisarRecomendacion = lazyConReintento(() => import('./components/RevisarRecomendacion'));
+const PedidosPage = lazyConReintento(() => import('./components/PedidosPage'));
+const RevisarPedido = lazyConReintento(() => import('./components/RevisarPedido'));
 
 /** true en pantallas de 1024px o más (el breakpoint `lg` de Tailwind): ahí entra el texto largo del buscador. */
 function useIsWide() {
@@ -632,6 +634,7 @@ function HomePage() {
                           (selectedCategory !== 'All' ? `algo de ${String(selectedCategory).toLowerCase()}` : null))
                       }
                       zona={selectedZone || null}
+                      rubro={selectedCategory !== 'All' ? String(selectedCategory) : null}
                     />
                   )}
                   <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
@@ -844,6 +847,7 @@ function HomePage() {
                 <p className="font-semibold text-gray-900">Para profesionales</p>
                 <ul className="mt-3 space-y-2 text-gray-600">
                   <li><button type="button" onClick={() => setIsModalOpen(true)} className="hover:text-gray-900">Publicar mi oficio</button></li>
+                  <li><Link to="/pedidos" className="hover:text-gray-900">Pedidos de vecinos</Link></li>
                   {!user && <li><button type="button" onClick={signInWithGoogle} className="hover:text-gray-900">Entrar a mi cuenta</button></li>}
                 </ul>
               </nav>
@@ -900,6 +904,8 @@ export default function App() {
         <Route path="/terminos" element={<TerminosPage />} />
         <Route path="/nosotros" element={<NosotrosPage />} />
         <Route path="/revisar-recomendacion" element={<RevisarRecomendacion />} />
+        <Route path="/pedidos" element={<PedidosPage />} />
+        <Route path="/revisar-pedido" element={<RevisarPedido />} />
         <Route path="/estadisticas" element={<EstadisticasPage />} />
         <Route path="/entregar/:codigo" element={<EntregaPage />} />
         <Route path="/rubros/:rubro/:zona?" element={<RubroZonaPage />} />

@@ -136,7 +136,7 @@ export default function RubroZonaPage() {
         {datos && !zonaNombre && datos.lista.length === 0 && (
           <>
             <p className="mt-6 text-gray-600">Todavía no hay nadie publicado en este rubro.</p>
-            <PedidoWhatsApp que={cat.label.toLowerCase()} />
+            <PedidoWhatsApp que={cat.label.toLowerCase()} rubro={cat.id} zona={zonaNombre} />
           </>
         )}
 

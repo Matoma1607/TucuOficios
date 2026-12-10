@@ -122,6 +122,16 @@ export default function PrivacyPolicy() {
             </p>
           </Seccion>
 
+          <Seccion icono={<Smartphone className="w-4 h-4" />} titulo="Pedidos de vecinos">
+            <p>
+              Si dejás un pedido, guardamos lo que escribiste, el rubro, tu zona, tu nombre y tu WhatsApp. En el sitio se muestra solo lo que
+              necesitás, tu primer nombre y tu zona, durante 7 días. Tu WhatsApp no aparece en la página: se lo damos únicamente a personas con
+              cuenta que tocan "Escribirle" para ofrecerte el trabajo. A los 30 días de vencido, el pedido se borra solo. Si querés que lo
+              saquemos antes, avisanos por WhatsApp al{' '}
+              <a href={WA_OFICIAL} target="_blank" rel="noopener noreferrer" className="underline text-gray-900">381 321-7398</a>.
+            </p>
+          </Seccion>
+
           <Seccion icono={<Server className="w-4 h-4" />} titulo="Dónde se guardan los datos">
             <p>Usamos servicios de terceros que cumplen estándares de seguridad, y algunos tienen sus servidores fuera de Argentina:</p>
             <ul className="space-y-2 list-disc list-inside">

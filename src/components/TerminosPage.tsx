@@ -120,14 +120,23 @@ export default function TerminosPage() {
             </p>
           </Punto>
 
-          <Punto titulo="8. Cambios">
+          <Punto titulo="8. Pedidos de vecinos">
+            <p>
+              Cualquier persona puede dejar un pedido contando qué necesita, con su nombre, su zona y su WhatsApp. Lo revisamos antes de publicarlo
+              y se ve durante 7 días en la sección Pedidos, con el primer nombre y la zona. El WhatsApp no se muestra en el sitio: solo lo ven las
+              personas con cuenta que quieran ofrecer su servicio. Rigen las mismas reglas de "Qué no se puede publicar". Quien escribe a partir
+              de un pedido tiene que hacerlo solo para ofrecer ese trabajo, nunca para otra cosa.
+            </p>
+          </Punto>
+
+          <Punto titulo="9. Cambios">
             <p>
               El servicio es gratuito y puede cambiar, pausarse o dejar de funcionar. Si cambiamos estos términos de forma importante, lo avisamos en
               el sitio. Se rigen por las leyes de la República Argentina.
             </p>
           </Punto>
 
-          <Punto titulo="9. Contacto">
+          <Punto titulo="10. Contacto">
             <p>
               Para consultas, reclamos o pedir que bajemos una publicación, escribinos a{' '}
               <a href="mailto:contacto@tucuoficios.net.ar" className="underline text-gray-900">contacto@tucuoficios.net.ar</a> o por WhatsApp al{' '}
