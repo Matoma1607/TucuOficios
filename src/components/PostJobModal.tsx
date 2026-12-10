@@ -502,6 +502,11 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
 
                 {errors.submit && <p className="text-red-700 text-sm font-medium text-center bg-red-50 py-3 rounded-lg">{errors.submit}</p>}
 
+                <p className="text-xs text-gray-500">
+                  TucuOficios es para oficios y servicios concretos. Antes de publicar, mirá{' '}
+                  <Link to="/terminos#que-no-se-puede-publicar" target="_blank" className="underline text-gray-700">qué no se puede publicar</Link>.
+                </p>
+
                 <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
                   <input
                     type="checkbox"
