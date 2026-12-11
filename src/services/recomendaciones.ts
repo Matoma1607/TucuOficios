@@ -87,3 +87,24 @@ export async function moderar(id: string, token: string, aprobar: boolean): Prom
   if (error) throw error;
   return data as string;
 }
+
+export interface UltimaRecomendacion {
+  jobId: string;
+  nombre: string;
+  zona: string;
+  comentario: string;
+  createdAt: string;
+}
+
+/** La recomendación aprobada más nueva de todo el sitio (para el inicio). */
+export async function ultimaRecomendacion(): Promise<UltimaRecomendacion | null> {
+  const { data, error } = await supabase
+    .from('recomendaciones')
+    .select('job_id, nombre_mostrado, zona, comentario, created_at')
+    .eq('estado', 'aprobada')
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (error || !data?.length) return null;
+  const r = data[0] as { job_id: string; nombre_mostrado: string; zona: string; comentario: string; created_at: string };
+  return { jobId: r.job_id, nombre: r.nombre_mostrado, zona: r.zona, comentario: r.comentario, createdAt: r.created_at };
+}
