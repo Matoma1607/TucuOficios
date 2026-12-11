@@ -47,7 +47,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
   }, []);
 
   const mes = new Date().getMonth();
-  const temporada = useMemo(() => TEMPORADA[mes].filter((id) => (counts[id] ?? 0) > 0).slice(0, 6), [mes, counts]);
+  const temporada = useMemo(() => TEMPORADA[mes].filter((id) => (counts[id] ?? 0) >= 2).slice(0, 6), [mes, counts]);
 
   // Los 8 más nuevos (uno por profesional)
   const nuevos = useMemo(() => {
@@ -61,13 +61,13 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
   const jobReco = reco ? jobs.find((j) => j.id === reco.jobId) : undefined;
 
   return (
-    <div className="mt-6 sm:mt-10 space-y-6 sm:space-y-8">
+    <div className="mt-6 sm:mt-10 space-y-5 sm:space-y-8">
       {temporada.length >= 2 && (
         <section aria-labelledby="temporada">
           <h2 id="temporada" className="text-base sm:text-lg font-bold text-gray-900">
             Para estos días de {MESES[mes]}
           </h2>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <FilaDesplazable className="mt-2.5 py-0.5">
             {temporada.map((id) => {
               const s = sectionOf(id);
               return (
@@ -75,19 +75,30 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                   key={id}
                   type="button"
                   onClick={() => onSelectCategory(id)}
-                  className="px-3.5 py-2 rounded-full text-sm font-medium border border-transparent hover:border-gray-300 transition-colors"
+                  className="flex-none px-3.5 py-2 rounded-full text-sm font-medium border border-transparent hover:border-gray-300 transition-colors whitespace-nowrap"
                   style={{ background: s.tint, color: s.ink }}
                 >
                   {label(id)}
                 </button>
               );
             })}
-          </div>
+          </FilaDesplazable>
         </section>
       )}
 
-      <div className={`grid gap-3 sm:gap-4 ${reco && jobReco ? 'md:grid-cols-2' : ''}`}>
-        {/* Pedidos de vecinos */}
+      {pedidos && pedidos.length === 0 && (
+        <p className="text-sm text-gray-600">
+          ¿No encontrás lo que buscás?{' '}
+          <Link to="/pedidos" className="font-semibold text-brand-dark hover:underline inline-flex items-center gap-1">
+            Dejá tu pedido y te escriben <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </p>
+      )}
+
+      {((pedidos && pedidos.length > 0) || (reco && jobReco)) && (
+      <div className={`grid gap-3 sm:gap-4 ${pedidos && pedidos.length > 0 && reco && jobReco ? 'md:grid-cols-2' : ''}`}>
+        {/* Pedidos de vecinos (solo si hay) */}
+        {pedidos && pedidos.length > 0 && (
         <section aria-labelledby="piden" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="piden" className="inline-flex items-center gap-2 font-bold text-gray-900">
@@ -98,26 +109,20 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
               Ver todos <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
-          {pedidos && pedidos.length > 0 ? (
-            <ul className="mt-3 divide-y divide-gray-100">
-              {pedidos.map((p) => (
-                <li key={p.id} className="py-2.5">
-                  <Link to="/pedidos" className="block group">
-                    <p className="text-sm text-gray-900 line-clamp-2 group-hover:underline">“{p.texto}”</p>
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      {p.nombre} · {p.zona}{p.rubro ? ` · ${label(p.rubro)}` : ''} · {hace(p.createdAt)}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm text-gray-600">
-              ¿No encontrás lo que buscás? Dejá tu pedido y los profesionales te escriben por WhatsApp.{' '}
-              <Link to="/pedidos" className="font-semibold text-brand-dark hover:underline">Dejar un pedido</Link>
-            </p>
-          )}
+          <ul className="mt-3 divide-y divide-gray-100">
+            {pedidos.map((p) => (
+              <li key={p.id} className="py-2.5">
+                <Link to="/pedidos" className="block group">
+                  <p className="text-sm text-gray-900 line-clamp-2 group-hover:underline">“{p.texto}”</p>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {p.nombre} · {p.zona}{p.rubro ? ` · ${label(p.rubro)}` : ''} · {hace(p.createdAt)}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
+        )}
 
         {/* Última recomendación (solo si hay alguna) */}
         {reco && jobReco && (
@@ -138,6 +143,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
           </section>
         )}
       </div>
+      )}
 
       {nuevos.length > 0 && (
         <section aria-labelledby="nuevos">
@@ -151,11 +157,11 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                 key={j.id}
                 type="button"
                 onClick={() => onOpenJob(j)}
-                className="flex-none w-40 sm:w-48 rounded-xl bg-white border border-gray-200 overflow-hidden text-left hover:border-gray-400 transition-colors"
+                className="flex-none w-32 sm:w-48 rounded-xl bg-white border border-gray-200 overflow-hidden text-left hover:border-gray-400 transition-colors"
               >
-                <img src={j.thumbUrl || j.imageUrl} alt="" loading="lazy" className="w-full h-24 sm:h-28 object-cover bg-gray-100" />
-                <div className="p-2.5">
-                  <p className="text-sm font-semibold text-gray-900 truncate">{nombreVisible(j)}</p>
+                <img src={j.thumbUrl || j.imageUrl} alt="" loading="lazy" className="w-full h-20 sm:h-28 object-cover bg-gray-100" />
+                <div className="p-2 sm:p-2.5">
+                  <p className="text-[13px] sm:text-sm font-semibold text-gray-900 truncate">{nombreVisible(j)}</p>
                   <p className="text-xs text-gray-500 truncate">{label(j.category)} · {j.zone}</p>
                   <p className="mt-0.5 text-[11px] text-gray-400">{hace(j.createdAt).replace('hace', 'Se sumó hace')}</p>
                 </div>
