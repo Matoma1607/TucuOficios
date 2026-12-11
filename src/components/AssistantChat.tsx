@@ -90,7 +90,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       } else if (tiene('pedido', 'pedidos', 'dejar un pedido', 'pedir algo', 'como pido')) {
         response = "Si no encontrás a quien buscás, dejá un pedido: contás qué necesitás y en qué zona, lo revisamos y se publica en 'Pedidos de vecinos' por 7 días. Los profesionales que puedan hacerlo te escriben a tu WhatsApp. Es gratis.";
         pedido = { texto: '', rubro: null, zona: null };
-      } else if (tiene('recomend', 'reseña', 'resena', 'opinion', 'calificar', 'puntuar')) {
+      } else if (tiene('recomend', 'recomiend', 'reseña', 'resena', 'opinion', 'calificar', 'puntuar')) {
         response = "Para recomendar a alguien, abrí su publicación y tocá 'Recomendar'. Contás en pocas palabras cómo te fue; la revisamos y aparece en su perfil. A los demás vecinos les sirve mucho.";
       } else if (tiene('persona', 'humano', 'soporte', 'equipo')) {
         response = "Claro. Tocá 'Hablar con una persona por WhatsApp' acá abajo y te responde alguien del equipo de TucuOficios.";
