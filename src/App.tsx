@@ -22,6 +22,7 @@ import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
 import Logo from './components/Logo';
 import { MenuCuenta, MenuAyuda } from './components/MenuEscritorio';
+import NovedadesInicio from './components/NovedadesInicio';
 import AvisoRecomendar from './components/AvisoRecomendar';
 import CerrosTucuman from './components/CerrosTucuman';
 
@@ -303,11 +304,14 @@ function HomePage() {
     const base = cerca && view === 'all' ? ordenarPorCercania(filteredJobs, cerca.punto) : filteredJobs;
     if (view !== 'all' || selectedCategory !== 'All' || searchQuery.trim()) return base;
     const vistos = new Set<string>();
-    return base.filter(j => {
+    // Sin búsqueda ni cercanía, el orden cambia cada día (igual para todos ese día), así el inicio no
+    // muestra siempre a los mismos primeros. Los más nuevos ya tienen su propia fila arriba.
+    const ordenada = cerca || selectedZone ? base : rotarDelDia(base);
+    return ordenada.filter(j => {
       const clave = `${j.whatsapp}|${sectionOf(j.category).id}`;
       return vistos.has(clave) ? false : (vistos.add(clave), true);
     });
-  }, [filteredJobs, view, selectedCategory, searchQuery, cerca]);
+  }, [filteredJobs, view, selectedCategory, searchQuery, cerca, selectedZone]);
 
   // Búsquedas sin resultado: si alguien busca y no aparece nadie, se anota el rubro (o la palabra) y la zona
   // para saber qué oficios faltan y dónde. Espera a que deje de escribir.
@@ -569,6 +573,18 @@ function HomePage() {
 
             {!isLoading && view === 'all' && <AvisoRecomendar jobs={jobs} />}
 
+            {!isLoading && view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca && (
+              <NovedadesInicio
+                jobs={jobs.filter((j) => j.estado === 'aprobado')}
+                counts={categoryCounts}
+                onSelectCategory={(id) => {
+                  setSelectedCategory(id);
+                  setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+                }}
+                onOpenJob={(j) => setSelectedJobDetail(j)}
+              />
+            )}
+
             {!isLoading && view === 'mine' && listedJobs.some((j) => j.estado === 'aprobado') && (
               <p className="mt-6 rounded-xl bg-white border border-gray-200 p-4 text-sm text-gray-600">
                 <span className="font-semibold text-gray-900">Pedí recomendaciones a tus clientes.</span> Cuando termines un trabajo,
@@ -589,7 +605,7 @@ function HomePage() {
                         ? 'Resultados'
                         : cerca
                           ? 'Cerca tuyo'
-                          : 'Publicados recientemente'}
+                          : 'Todos los profesionales'}
                 </h2>
                 <p className="text-sm text-gray-600 text-right">
                   {view === 'all'
@@ -914,4 +930,15 @@ export default function App() {
       </Routes>
     </Suspense>
   );
+}
+
+/** Mezcla estable por día: misma fecha, mismo orden para todos; cambia a medianoche. */
+function rotarDelDia<T extends { id: string }>(lista: T[]): T[] {
+  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Tucuman' });
+  const hash = (t: string) => {
+    let h = 2166136261;
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  };
+  return [...lista].sort((a, b) => hash(hoy + a.id) - hash(hoy + b.id));
 }
