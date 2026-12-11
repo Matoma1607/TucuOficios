@@ -78,7 +78,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                   className="px-3.5 py-2 rounded-full text-sm font-medium border border-transparent hover:border-gray-300 transition-colors"
                   style={{ background: s.tint, color: s.ink }}
                 >
-                  {label(id)} <span className="opacity-70">· {counts[id]}</span>
+                  {label(id)}
                 </button>
               );
             })}
@@ -86,15 +86,15 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
         </section>
       )}
 
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+      <div className={`grid gap-3 sm:gap-4 ${reco && jobReco ? 'md:grid-cols-2' : ''}`}>
         {/* Pedidos de vecinos */}
         <section aria-labelledby="piden" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="piden" className="inline-flex items-center gap-2 font-bold text-gray-900">
               <Megaphone className="w-4.5 h-4.5 text-[#E8650A]" aria-hidden="true" />
-              Lo que piden los vecinos
+              Pedidos de vecinos
             </h2>
-            <Link to="/pedidos" className="text-sm font-semibold text-brand-dark hover:underline inline-flex items-center gap-1">
+            <Link to="/pedidos" className="flex-none whitespace-nowrap text-sm font-semibold text-brand-dark hover:underline inline-flex items-center gap-1">
               Ver todos <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
@@ -119,13 +119,13 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
           )}
         </section>
 
-        {/* Última recomendación */}
-        <section aria-labelledby="reco" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
-          <h2 id="reco" className="inline-flex items-center gap-2 font-bold text-gray-900">
-            <MessageSquareQuote className="w-4.5 h-4.5 text-emerald-600" aria-hidden="true" />
-            Recomendado por vecinos
-          </h2>
-          {reco && jobReco ? (
+        {/* Última recomendación (solo si hay alguna) */}
+        {reco && jobReco && (
+          <section aria-labelledby="reco" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
+            <h2 id="reco" className="inline-flex items-center gap-2 font-bold text-gray-900">
+              <MessageSquareQuote className="w-4.5 h-4.5 text-emerald-600" aria-hidden="true" />
+              Recomendado por vecinos
+            </h2>
             <button type="button" onClick={() => onOpenJob(jobReco)} className="mt-3 block w-full text-left group">
               <p className="text-gray-900 line-clamp-3 group-hover:underline">“{reco.comentario}”</p>
               <p className="mt-1.5 text-xs text-gray-500">
@@ -135,12 +135,8 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                 Ver a {nombreVisible(jobReco)} <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </p>
             </button>
-          ) : (
-            <p className="mt-3 text-sm text-gray-600">
-              ¿Te ayudó alguien que encontraste acá? Dejale una recomendación desde su perfil: a los demás vecinos les sirve.
-            </p>
-          )}
-        </section>
+          </section>
+        )}
       </div>
 
       {nuevos.length > 0 && (
