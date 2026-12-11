@@ -79,6 +79,25 @@ const ALIAS = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 const SITE = 'https://tucuoficios.net.ar';
 const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion', 'pedidos', 'revisar-pedido']);
 const SIN_GOOGLE = new Set(['estadisticas', 'revisar-recomendacion', 'revisar-pedido']);
+// Título y descripción propios de cada página fija (lo que muestran Google y los links compartidos)
+const META_PAGINAS: Record<string, { title: string; description: string }> = {
+  pedidos: {
+    title: 'Pedidos de vecinos en Tucumán | TucuOficios',
+    description: 'Vecinos de Tucumán cuentan qué necesitan y en qué zona, y los profesionales les escriben por WhatsApp. Dejá tu pedido gratis.',
+  },
+  nosotros: {
+    title: 'Quiénes somos | TucuOficios',
+    description: 'TucuOficios es un directorio gratuito de oficios y servicios de Tucumán, hecho en Tucumán.',
+  },
+  terminos: {
+    title: 'Términos de uso | TucuOficios',
+    description: 'Las reglas para publicar y usar TucuOficios.',
+  },
+  privacidad: {
+    title: 'Política de privacidad | TucuOficios',
+    description: 'Qué datos guarda TucuOficios, para qué y cómo pedir que se borren.',
+  },
+};
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -114,7 +133,17 @@ export default async (request: Request, context: Context) => {
       SIN_GOOGLE.has(partes[0])
         ? '<meta name="robots" content="noindex" />'
         : `<link rel="canonical" href="${SITE}${url.pathname === '/' ? '/' : `/${partes[0]}`}" />`;
-    const html = (await response.text()).replace('</head>', `    ${etiqueta}\n  </head>`);
+    let html = (await response.text()).replace('</head>', `    ${etiqueta}\n  </head>`);
+    const meta = META_PAGINAS[partes[0] ?? ''];
+    if (meta) {
+      const t = escapeHtml(meta.title);
+      const d = escapeHtml(meta.description);
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`);
+      html = setMeta(html, 'name', 'description', d);
+      html = setMeta(html, 'property', 'og:title', t);
+      html = setMeta(html, 'property', 'og:description', d);
+      html = setMeta(html, 'property', 'og:url', `${SITE}/${partes[0]}`);
+    }
     const headers = new Headers(response.headers);
     headers.delete('content-length');
     return new Response(html, { status: response.status, headers });
