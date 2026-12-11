@@ -5,6 +5,7 @@ import { CATEGORIES_CONFIG, type Job, nombreVisible, sectionOf } from '../types'
 import { listarPedidos, hace, type Pedido } from '../services/pedidos';
 import { ultimaRecomendacion, type UltimaRecomendacion } from '../services/recomendaciones';
 import FilaDesplazable from './FilaDesplazable';
+import { esTemporadaFiestas } from '../lib/fiestas';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -23,6 +24,9 @@ const TEMPORADA: string[][] = [
   /* nov */ ['Aires', 'Piletas', 'Control de Plagas', 'Fotografía', 'Catering', 'Decoración de Eventos'],
   /* dic */ ['Aires', 'Piletas', 'Repostería', 'Catering', 'Fletes y Mudanzas', 'Apoyo Escolar', 'Jardinería', 'Fotografía'],
 ];
+
+// En las fiestas se suman primero estos rubros
+const FIESTAS = ['Repostería', 'Catering', 'Decoración de Eventos', 'DJ y Sonido'];
 
 const label = (id: string | null) => (id ? CATEGORIES_CONFIG.find((c) => c.id === id)?.label ?? id : null);
 
@@ -47,7 +51,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
   }, []);
 
   const mes = new Date().getMonth();
-  const temporada = useMemo(() => TEMPORADA[mes].filter((id) => (counts[id] ?? 0) >= 2).slice(0, 6), [mes, counts]);
+  const temporada = useMemo(() => [...new Set([...(esTemporadaFiestas() ? FIESTAS : []), ...TEMPORADA[mes]])].filter((id) => (counts[id] ?? 0) >= 2).slice(0, 6), [mes, counts]);
 
   // Los 8 más nuevos (uno por profesional)
   const nuevos = useMemo(() => {
@@ -65,7 +69,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
       {temporada.length >= 2 && (
         <section aria-labelledby="temporada">
           <h2 id="temporada" className="text-base sm:text-lg font-bold text-gray-900">
-            Para estos días de {MESES[mes]}
+            {esTemporadaFiestas() ? 'Para las fiestas' : `Para estos días de ${MESES[mes]}`}
           </h2>
           <FilaDesplazable className="mt-2.5 py-0.5">
             {temporada.map((id) => {
@@ -163,7 +167,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                 <div className="p-2 sm:p-2.5">
                   <p className="text-[13px] sm:text-sm font-semibold text-gray-900 truncate">{nombreVisible(j)}</p>
                   <p className="text-xs text-gray-500 truncate">{label(j.category)} · {j.zone}</p>
-                  <p className="mt-0.5 text-[11px] text-gray-400">{hace(j.createdAt).replace('hace', 'Se sumó hace')}</p>
+                  <p className="mt-0.5 text-[11px] text-gray-400">{hace(j.createdAt).replace('hace', 'Hace')}</p>
                 </div>
               </button>
             ))}
