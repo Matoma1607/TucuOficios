@@ -22,6 +22,7 @@ import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
 import Logo from './components/Logo';
 import { MenuCuenta, MenuAyuda } from './components/MenuEscritorio';
+import { esTemporadaFiestas } from './lib/fiestas';
 import NovedadesInicio from './components/NovedadesInicio';
 import AvisoRecomendar from './components/AvisoRecomendar';
 import CerrosTucuman from './components/CerrosTucuman';
@@ -421,6 +422,11 @@ function HomePage() {
             <div className="max-w-6xl mx-auto px-4">
             {/* Bienvenida + buscador */}
             <section className="pt-4 pb-3 sm:pt-6 sm:pb-5 md:pt-14 md:pb-10 sm:text-center">
+              {esTemporadaFiestas() && (
+                <p className="mb-2 sm:mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gray-200 text-xs sm:text-sm font-medium text-brand-dark">
+                  <span aria-hidden="true">🎄</span> Felices fiestas, Tucumán
+                </p>
+              )}
               <h1 className="text-xl leading-tight sm:text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 text-balance">
                 <span className="sm:hidden">¿Qué profesional necesitás?</span>
                 <span className="hidden sm:inline">Profesionales de confianza en <span className="text-[#E8650A]">Tucumán</span></span>
