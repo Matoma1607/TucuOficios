@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, SearchX } from 'lucide-react';
+import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, SearchX, Bot } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { traerEstadisticas, traerBusquedasVacias, type Estadisticas, type FilaBusquedaVacia } from '../lib/contador';
+import { traerEstadisticas, traerBusquedasVacias, traerEstadisticasChat, type Estadisticas, type EstadisticasChat, type FilaBusquedaVacia } from '../lib/contador';
 import Logo from './Logo';
 
 const PERIODOS = [
@@ -32,6 +32,7 @@ export default function EstadisticasPage() {
   const [cargando, setCargando] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [vacias, setVacias] = useState<FilaBusquedaVacia[] | null>(null);
+  const [chat, setChat] = useState<EstadisticasChat | null>(null);
 
   const cargar = () => {
     setCargando(true);
@@ -42,6 +43,7 @@ export default function EstadisticasPage() {
       .finally(() => setCargando(false));
     // Si esto falla (por ejemplo, antes de crear la función) el resto del panel se ve igual
     traerBusquedasVacias(dias).then(setVacias, () => setVacias(null));
+    traerEstadisticasChat(dias).then(setChat, () => setChat(null));
   };
 
   useEffect(() => {
@@ -169,6 +171,35 @@ export default function EstadisticasPage() {
                 )}
               </div>
             </section>
+
+            {/* Asistente (chat de ayuda): solo cantidades, nunca lo que escriben */}
+            {chat && (
+              <section className="mt-4 rounded-2xl bg-white border border-gray-200 p-4 sm:p-6">
+                <h2 className="text-lg font-extrabold text-gray-900 inline-flex items-center gap-2">
+                  <Bot className="w-5 h-5 text-gray-500" aria-hidden="true" />
+                  Asistente
+                </h2>
+                {!chat.abierto ? (
+                  <p className="mt-2 text-sm text-gray-500">Todavía nadie lo abrió en este período (se cuenta desde el 11/12).</p>
+                ) : (
+                  <dl className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
+                    {([
+                      ['abierto', 'Veces abierto'],
+                      ['pregunta', 'Preguntas'],
+                      ['con_resultados', 'Mostró profesionales'],
+                      ['sin_resultados', 'Sin respuesta útil'],
+                      ['whatsapp', 'WhatsApp desde el chat'],
+                      ['pedido', 'Fueron a dejar pedido'],
+                    ] as const).map(([k, l]) => (
+                      <div key={k} className="rounded-xl bg-gray-50 px-3 py-2.5">
+                        <dt className="text-gray-500">{l}</dt>
+                        <dd className="mt-0.5 text-xl font-extrabold text-gray-900">{fmt(chat[k] ?? 0)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </section>
+            )}
 
             {/* Personas por día */}
             <section className="mt-4 rounded-2xl bg-white border border-gray-200 p-4 sm:p-6">
