@@ -20,6 +20,7 @@ import { rubrosEn, zonaEn } from './lib/buscarChat';
 import { deRubro, rutaRubro, tituloRubro } from './lib/rubrosZonas';
 import { RUBROS_SIN_GOOGLE } from './lib/rubrosTextos';
 import PedidoWhatsApp from './components/PedidoWhatsApp';
+import PedidoModal from './components/PedidoModal';
 import Logo from './components/Logo';
 import { MenuCuenta, MenuAyuda } from './components/MenuEscritorio';
 import NovedadesInicio from './components/NovedadesInicio';
@@ -190,6 +191,7 @@ function HomePage() {
     return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); };
   }, []);
 
+  const [pedidoChat, setPedidoChat] = useState<{ texto: string; zona: string | null; rubro: string | null } | null>(null);
   const anyModalOpen = isModalOpen || !!editingJob || !!selectedJobDetail || showOnboarding;
   const [assistantOpen, setAssistantOpen] = useState(false);
   const installApp = useInstallApp();
@@ -730,8 +732,26 @@ function HomePage() {
 
           {mountAssistant && (
             <Suspense fallback={null}>
-              <TucuAssistant open={assistantOpen && !anyModalOpen} onClose={() => setAssistantOpen(false)} jobs={jobs} onOpenJob={(j) => setSelectedJobDetail(j)} />
+              <TucuAssistant
+                open={assistantOpen && !anyModalOpen && !pedidoChat}
+                onClose={() => setAssistantOpen(false)}
+                jobs={jobs}
+                onOpenJob={(j) => setSelectedJobDetail(j)}
+                onPedir={(p) => { setAssistantOpen(false); setPedidoChat(p); }}
+                onVerEnSitio={(rubro, zona) => {
+                  setAssistantOpen(false);
+                  setView('all');
+                  setSearchQuery('');
+                  setSelectedCategory(rubro ?? 'All');
+                  setSelectedZone(zona ?? '');
+                  setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+                }}
+              />
             </Suspense>
+          )}
+
+          {pedidoChat && (
+            <PedidoModal texto={pedidoChat.texto} zona={pedidoChat.zona} rubro={pedidoChat.rubro} onClose={() => setPedidoChat(null)} />
           )}
 
           {mountDetail && (

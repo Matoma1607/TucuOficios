@@ -61,3 +61,13 @@ describe('buscador del chat', () => {
     expect(buscarEnSitio('hola', [job({})])).toBeNull();
   });
 });
+
+describe('palabras de búsquedas reales sin resultado', () => {
+  it('doméstica es Limpieza', () => expect(rubrosEn('busco doméstica')).toContain('Limpieza'));
+  it('psico es Psicología', () => expect(rubrosEn('psico')).toContain('Psicología'));
+  it('psicop es Psicopedagogía', () => expect(rubrosEn('psicop')).toContain('Psicopedagogía'));
+  it('fonoaudióloga es Fonoaudiología', () => expect(rubrosEn('fonoaudióloga')).toContain('Fonoaudiología'));
+  it('cocinera es Comidas', () => expect(rubrosEn('cocinera')).toContain('Comidas'));
+  it('service máquina de coser es Costura', () => expect(rubrosEn('service maquina de coser')).toContain('Costura'));
+  it('psicólogo no es Psicopedagogía', () => expect(rubrosEn('psicólogo')).not.toContain('Psicopedagogía'));
+});

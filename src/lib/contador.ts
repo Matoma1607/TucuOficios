@@ -139,3 +139,24 @@ export async function traerBusquedasVacias(dias: number): Promise<FilaBusquedaVa
   if (error) throw error;
   return (data ?? []) as FilaBusquedaVacia[];
 }
+
+/** Uso del asistente (solo cantidades por día; nunca se guarda lo que escriben). */
+export type TipoChat = 'abierto' | 'pregunta' | 'con_resultados' | 'sin_resultados' | 'whatsapp' | 'pedido';
+
+export function contarChat(tipo: TipoChat) {
+  if (!seCuenta()) return;
+  enCola(() => {
+    supabase.rpc('contar_chat', { p_tipo: tipo }).then(() => undefined, () => undefined);
+  });
+}
+
+export type EstadisticasChat = Partial<Record<TipoChat, number>>;
+
+/** Totales del asistente en los últimos días (solo admin). */
+export async function traerEstadisticasChat(dias: number): Promise<EstadisticasChat> {
+  const { data, error } = await supabase.rpc('estadisticas_chat', { p_dias: dias });
+  if (error) throw error;
+  const out: EstadisticasChat = {};
+  for (const f of (data ?? []) as { tipo: TipoChat; cantidad: number }[]) out[f.tipo] = Number(f.cantidad);
+  return out;
+}
