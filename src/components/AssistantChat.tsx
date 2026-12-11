@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Bot, Loader2, MessageCircle, MapPin, BadgeCheck } from 'lucide-react';
+import { X, Send, Bot, Loader2, MessageCircle, MapPin, BadgeCheck, Megaphone, ArrowRight } from 'lucide-react';
 import { CATEGORIES_CONFIG, Job } from '../types';
 import { buscarEnSitio } from '../lib/buscarChat';
 import { whatsappLink } from './JobCard';
-import { contar, contarBusquedaVacia } from '../lib/contador';
+import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
 import { nombreVisible } from '../types';
 
 interface Message {
@@ -12,7 +12,13 @@ interface Message {
   content: string;
   /** Resultados de búsqueda que se muestran como tarjetitas */
   jobs?: Job[];
+  /** Botón "Dejá tu pedido" con lo que buscó ya escrito */
+  pedido?: PedidoChat;
+  /** Botón "Ver todos en el sitio" con el rubro y la zona */
+  verTodos?: { rubro: string | null; zona: string | null };
 }
+
+export interface PedidoChat { texto: string; rubro: string | null; zona: string | null }
 
 interface TucuAssistantProps {
   open: boolean;
@@ -21,18 +27,31 @@ interface TucuAssistantProps {
   jobs: Job[];
   /** Abre el detalle de una publicación */
   onOpenJob: (job: Job) => void;
+  /** Abre el formulario de pedido (cierra el chat) */
+  onPedir: (p: PedidoChat) => void;
+  /** Filtra el listado del sitio por rubro y zona (cierra el chat) */
+  onVerEnSitio: (rubro: string | null, zona: string | null) => void;
 }
+
+// Verificados primero, después los más recomendados; el resto queda como venía
+const mejoresPrimero = (lista: Job[]) =>
+  [...lista].sort((a, b) => Number(b.verificado) - Number(a.verificado) || (b.recomendaciones ?? 0) - (a.recomendaciones ?? 0));
 
 const etiqueta = (id: string) => CATEGORIES_CONFIG.find((c) => c.id === id)?.label ?? id;
 
 /** Ventana de ayuda con respuestas a preguntas frecuentes. Se abre desde "¿Necesitás ayuda?" en el pie. */
-const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistantProps) => {
+const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerEnSitio }: TucuAssistantProps) => {
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: '¡Hola! Soy el asistente de TucuOficios. Escribime lo que necesitás, por ejemplo "plomero en Yerba Buena", y te muestro quiénes hay. O tocá una pregunta de abajo.' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Se cuenta cada vez que se abre (sin guardar nada de lo que se escribe)
+  useEffect(() => {
+    if (isOpen) contarChat('abierto');
+  }, [isOpen]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -51,6 +70,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: textToSend.trim() }]);
     setIsLoading(true);
+    contarChat('pregunta');
 
     // Un pequeño retraso para que se sienta como una respuesta
     setTimeout(() => {
@@ -59,10 +79,20 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
       let response = "No encontré una respuesta para eso. Probá escribiendo lo que necesitás, por ejemplo 'plomero en Yerba Buena' o 'masajes'. Si preferís, hablá con una persona por WhatsApp con el botón de abajo.";
       let resultados: Job[] | undefined;
       let extra: string | undefined;
+      let pedido: PedidoChat | undefined;
+      let verTodos: Message['verTodos'];
+      const urgente = tiene('urgente', 'urgencia', 'emergencia', 'hoy', ' ya', 'ahora', 'domingo', 'feriado', '24 hs', '24 horas', 'esta noche');
 
       const busqueda = buscarEnSitio(textToSend, jobs);
 
-      if (tiene('persona', 'humano', 'soporte', 'equipo')) {
+      if (tiene('busco trabajo', 'busco empleo', 'empleo', 'curriculum', 'me postulo', 'postular', 'operario', 'atencion al cliente', 'vacante')) {
+        response = "TucuOficios no es una bolsa de trabajo: acá la gente busca profesionales y emprendedores. Si ofrecés un servicio o un oficio, publicate gratis con 'Publicar oficio', y en 'Pedidos de vecinos' podés ver qué está necesitando la gente y escribirles.";
+      } else if (tiene('pedido', 'pedidos', 'dejar un pedido', 'pedir algo', 'como pido')) {
+        response = "Si no encontrás a quien buscás, dejá un pedido: contás qué necesitás y en qué zona, lo revisamos y se publica en 'Pedidos de vecinos' por 7 días. Los profesionales que puedan hacerlo te escriben a tu WhatsApp. Es gratis.";
+        pedido = { texto: '', rubro: null, zona: null };
+      } else if (tiene('recomend', 'recomiend', 'reseña', 'resena', 'opinion', 'calificar', 'puntuar')) {
+        response = "Para recomendar a alguien, abrí su publicación y tocá 'Recomendar'. Contás en pocas palabras cómo te fue; la revisamos y aparece en su perfil. A los demás vecinos les sirve mucho.";
+      } else if (tiene('persona', 'humano', 'soporte', 'equipo')) {
         response = "Claro. Tocá 'Hablar con una persona por WhatsApp' acá abajo y te responde alguien del equipo de TucuOficios.";
       } else if (tiene('no aparece', 'no veo', 'no encuentro mi', 'no sale', 'no figura')) {
         response = "Si la publicaste hace poco, puede estar en revisión: la aprobamos en el día. Podés ver en qué estado está en 'Mis publicaciones'. Si ya pasó más de un día, escribinos por WhatsApp con el botón de abajo.";
@@ -83,25 +113,32 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
       } else if (tiene('gratis', 'precio', 'costo', 'pagar', 'cobran')) {
         response = "Hoy publicar en TucuOficios es gratis: no te pedimos tarjeta, no cobramos comisión y los clientes te escriben directo a tu WhatsApp, sin intermediarios. Buscar y contactar profesionales tampoco tiene costo. Si en el futuro sumamos opciones pagas, van a ser opcionales y avisadas antes.";
       } else if (busqueda) {
-        const rubro = busqueda.rubros.length ? etiqueta(busqueda.rubros[0]) : null;
+        const rubroId = busqueda.rubros[0] ?? null;
+        const rubro = rubroId ? etiqueta(rubroId) : null;
         const que = rubro ? ` de ${rubro.toLowerCase()}` : '';
         const donde = busqueda.zona ? ` en ${busqueda.zona}` : '';
+        const textoPedido = `Busco ${rubro ? rubro.toLowerCase() : textToSend.trim()}${donde}. `;
         // Del chat no se guarda lo escrito: solo el rubro y la zona que se reconocieron
         if (!busqueda.jobs.length && rubro) contarBusquedaVacia({ rubro, zona: busqueda.zona, origen: 'chat' });
+        contarChat(busqueda.jobs.length || busqueda.otrasZonas.length ? 'con_resultados' : 'sin_resultados');
         if (busqueda.jobs.length) {
           const n = busqueda.jobs.length;
           response = n === 1 ? `Encontré 1 opción${que}${donde}:` : `Encontré ${n} opciones${que}${donde}:`;
-          resultados = busqueda.jobs.slice(0, 4);
-          if (n > 4) extra = `Y ${n - 4} más. Para verlas todas usá el buscador del sitio.`;
-          else extra = 'Tocá una para ver sus trabajos, o el botón verde para escribirle.';
+          resultados = mejoresPrimero(busqueda.jobs).slice(0, 4);
+          extra = urgente
+            ? 'Como es urgente, escribile a 2 o 3 y preguntá quién puede hoy.'
+            : 'Tocá una para ver sus trabajos, o el botón verde para escribirle.';
+          if (n > 4 && rubroId) verTodos = { rubro: rubroId, zona: busqueda.zona };
         } else if (busqueda.otrasZonas.length) {
           response = `${busqueda.zona ? `En ${busqueda.zona}` : 'En esa zona'} todavía no hay nadie${que}, pero sí en otras zonas:`;
-          resultados = busqueda.otrasZonas.slice(0, 4);
+          resultados = mejoresPrimero(busqueda.otrasZonas).slice(0, 4);
           extra = 'Muchos se mueven por toda la provincia: preguntales si llegan hasta tu zona.';
+          pedido = { texto: textoPedido, rubro: rubroId, zona: busqueda.zona };
         } else {
           response = rubro
-            ? `Todavía no tenemos publicaciones${que}${donde}. Contanos qué necesitás por WhatsApp con el botón verde de abajo y te ayudamos a encontrar a alguien.`
-            : `No encontré publicaciones con eso${donde}. Probá con otra palabra, por ejemplo el oficio ('plomero', 'masajes', 'imprenta'), o contanos qué necesitás por WhatsApp con el botón verde de abajo.`;
+            ? `Todavía no tenemos publicaciones${que}${donde}. Dejá tu pedido y los profesionales que puedan hacerlo te escriben a tu WhatsApp.`
+            : `No encontré publicaciones con eso${donde}. Probá con el oficio ('plomero', 'masajes', 'imprenta') o dejá tu pedido y te escriben.`;
+          pedido = { texto: textoPedido, rubro: rubroId, zona: busqueda.zona };
         }
       } else if (tiene('mi zona', 'cerca', 'zona')) {
         response = "Escribime el oficio y la zona, por ejemplo 'mecánico en Yerba Buena', y te muestro quiénes hay. También podés elegir la zona en el buscador de arriba o tocar 'Ver primero los más cercanos a mí'.";
@@ -119,7 +156,12 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
         response = "Contame qué oficio o producto buscás (por ejemplo 'plomero', 'masajes' o 'clases de inglés') y, si querés, en qué zona. Te muestro quiénes hay.";
       }
 
-      setMessages(prev => [...prev, { role: 'assistant', content: response }, ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados }] : [])]);
+      if (!busqueda && response.startsWith('No encontré una respuesta')) contarChat('sin_resultados');
+      setMessages(prev => [
+        ...prev,
+        { role: 'assistant', content: response, ...(!resultados && pedido ? { pedido } : {}) },
+        ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados, verTodos, pedido }] : []),
+      ]);
       setIsLoading(false);
     }, 700);
   };
@@ -214,7 +256,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
                             href={whatsappLink(j)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() => contar('whatsapp', j.id)}
+                            onClick={() => { contar('whatsapp', j.id); contarChat('whatsapp'); }}
                             aria-label={`Escribirle por WhatsApp a ${j.professionalName}`}
                             className="flex-none w-10 h-10 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 inline-flex items-center justify-center"
                           >
@@ -223,6 +265,16 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
                         </div>
                       ))}
                       {m.content && <p className="text-xs text-gray-500 px-1">{m.content}</p>}
+                      {m.verTodos && (
+                        <button
+                          type="button"
+                          onClick={() => onVerEnSitio(m.verTodos!.rubro, m.verTodos!.zona)}
+                          className="mx-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-dark hover:underline"
+                        >
+                          Ver todos en el sitio <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      {m.pedido && <BotonPedido onClick={() => { contarChat('pedido'); onPedir(m.pedido!); }} />}
                     </div>
                   ) : (
                   <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
@@ -231,6 +283,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
                       : 'bg-white text-gray-700 border border-gray-200 rounded-bl-md'
                   }`}>
                     {m.content}
+                    {m.pedido && <div className="mt-2"><BotonPedido onClick={() => { contarChat('pedido'); onPedir(m.pedido!); }} /></div>}
                   </div>
                   )}
                 </motion.div>
@@ -248,7 +301,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
             {/* Suggestions */}
             <div className="p-2 border-t border-gray-100 bg-white">
               <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
-                {['¿Cómo busco?', '¿Cómo publico?', '¿Es gratis?'].map((s, i) => (
+                {['¿Cómo busco?', '¿Cómo dejo un pedido?', '¿Cómo publico?', '¿Es gratis?'].map((s, i) => (
                   <button
                     key={i}
                     onClick={() => handleSend(s)}
@@ -301,5 +354,18 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob }: TucuAssistant
     </>
   );
 };
+
+function BotonPedido({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+    >
+      <Megaphone className="w-3.5 h-3.5" aria-hidden="true" />
+      Dejá tu pedido
+    </button>
+  );
+}
 
 export default TucuAssistant;
