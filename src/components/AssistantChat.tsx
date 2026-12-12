@@ -7,11 +7,21 @@ import { whatsappLink } from './JobCard';
 import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
 import { nombreVisible, etiquetaRubro } from '../types';
 
+/** Si apareció por un rubro extra (pidió gasista y su rubro principal es Techos), se muestra primero ese */
+function rubroTarjeta(j: Job, pedidos?: string[]): string {
+  const principal = etiquetaRubro(j.category, j);
+  if (!pedidos?.length || pedidos.includes(j.category)) return principal;
+  const extra = pedidos.find((r) => j.extraCategories.includes(r));
+  return extra ? `${etiquetaRubro(extra)} · ${principal}` : principal;
+}
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
   /** Resultados de búsqueda que se muestran como tarjetitas */
   jobs?: Job[];
+  /** Rubros que pidió, para mostrar en la tarjeta el que coincidió */
+  rubros?: string[];
   /** Botón "Dejá tu pedido" con lo que buscó ya escrito */
   pedido?: PedidoChat;
   /** Botón "Ver todos en el sitio" con el rubro y la zona */
@@ -81,6 +91,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       let extra: string | undefined;
       let pedido: PedidoChat | undefined;
       let verTodos: Message['verTodos'];
+      let rubrosPedidos: string[] = [];
       const urgente = tiene('urgente', 'urgencia', 'emergencia', 'hoy', ' ya', 'ahora', 'domingo', 'feriado', '24 hs', '24 horas', 'esta noche');
 
       const busqueda = buscarEnSitio(textToSend, jobs);
@@ -113,6 +124,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       } else if (tiene('gratis', 'precio', 'costo', 'pagar', 'cobran')) {
         response = "Hoy publicar en TucuOficios es gratis: no te pedimos tarjeta, no cobramos comisión y los clientes te escriben directo a tu WhatsApp, sin intermediarios. Buscar y contactar profesionales tampoco tiene costo. Si en el futuro sumamos opciones pagas, van a ser opcionales y avisadas antes.";
       } else if (busqueda) {
+        rubrosPedidos = busqueda.rubros;
         const rubroId = busqueda.rubros[0] ?? null;
         const rubro = rubroId ? etiqueta(rubroId) : null;
         const que = rubro ? ` de ${rubro.toLowerCase()}` : '';
@@ -160,7 +172,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       setMessages(prev => [
         ...prev,
         { role: 'assistant', content: response, ...(!resultados && pedido ? { pedido } : {}) },
-        ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados, verTodos, pedido }] : []),
+        ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados, rubros: rubrosPedidos, verTodos, pedido }] : []),
       ]);
       setIsLoading(false);
     }, 700);
@@ -248,7 +260,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
                                 {nombreVisible(j)}
                                 {j.verificado && <BadgeCheck className="w-3.5 h-3.5 flex-none text-sky-600" aria-label="Verificado" />}
                               </p>
-                              <p className="text-xs text-gray-500 truncate">{etiquetaRubro(j.category, j)}</p>
+                              <p className="text-xs text-gray-500 truncate">{rubroTarjeta(j, m.rubros)}</p>
                               <p className="text-xs text-gray-500 truncate flex items-center gap-1"><MapPin className="w-3 h-3 flex-none" aria-hidden="true" />{j.zone}</p>
                             </div>
                           </button>
