@@ -7,7 +7,6 @@ export const MAX_PHOTOS = 3; // portada + 2 de galería (el plan gratis tiene 1 
 
 interface JobRow {
   id: string;
-  owner_id: string;
   title: string;
   category: string;
   categorias_extra: string[] | null;
@@ -81,7 +80,7 @@ const toJob = (r: JobRow): Job => {
   const paths = [r.image_path, ...(r.gallery ?? [])].filter((p): p is string => Boolean(p));
   return {
     id: r.id,
-    ownerId: r.owner_id,
+    ownerId: '', // lo completa marcarPropias (owner_id no se expone a otros usuarios)
     title: r.title,
     category: r.category,
     extraCategories: (r.categorias_extra ?? []).filter((c) => c !== r.category),
@@ -137,32 +136,52 @@ function friendlyError(error: { message: string; code?: string }): Error {
 
 export { normalizeWhatsapp, formatWhatsappForInput } from '../lib/whatsapp';
 
+// Columnas públicas: owner_id no se pide (la base no lo deja leer). Las propias salen de mis_publicaciones().
+const COLUMNAS = 'id, title, category, categorias_extra, rubro_otro, zone, professional_name, negocio, alias, whatsapp, instagram, description, image_path, gallery, estado, verificado, created_at';
+
+/** Marca cuáles son de quien está logueado y suma las recomendaciones aprobadas. */
+async function completar(jobs: Job[]): Promise<Job[]> {
+  if (!jobs.length) return jobs;
+  const { data: { session } } = await supabase.auth.getSession();
+  const [propias, totales] = await Promise.all([
+    session ? supabase.rpc('mis_publicaciones').then((r) => (r.data ?? []) as string[]) : Promise.resolve([] as string[]),
+    supabase.rpc('totales_recomendaciones').then((r) => (r.data ?? []) as { job_id: string; total: number }[]),
+  ]);
+  const mias = new Set(propias);
+  const reco = new Map(totales.map((t) => [t.job_id, t.total]));
+  return jobs.map((j) => ({
+    ...j,
+    ownerId: session && mias.has(j.id) ? session.user.id : '',
+    recomendaciones: reco.get(j.id) ?? 0,
+  }));
+}
+
 export async function fetchJobs(): Promise<Job[]> {
   // RLS ya filtra: aprobadas para todos + las propias + todo si sos admin.
   const { data, error } = await supabase
     .from('jobs')
-    .select('*, recomendaciones:total_recomendaciones')
+    .select(COLUMNAS)
     .order('created_at', { ascending: false });
 
   if (error) throw friendlyError(error);
-  return (data as JobRow[]).map(toJob);
+  return completar((data as JobRow[]).map(toJob));
 }
 
 /** Una sola publicación (para la página del profesional). null si no existe o no es visible. */
 export async function fetchJob(id: string): Promise<Job | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data, error } = await supabase.from('jobs').select('*, recomendaciones:total_recomendaciones').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('jobs').select(COLUMNAS).eq('id', id).maybeSingle();
   if (error) throw friendlyError(error);
-  return data ? toJob(data as JobRow) : null;
+  return data ? (await completar([toJob(data as JobRow)]))[0] : null;
 }
 
 /** Publicación por su link corto (tucuoficios.net.ar/<alias>). */
 export async function fetchJobByAlias(alias: string): Promise<Job | null> {
   const a = alias.toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(a)) return null;
-  const { data, error } = await supabase.from('jobs').select('*, recomendaciones:total_recomendaciones').eq('alias', a).maybeSingle();
+  const { data, error } = await supabase.from('jobs').select(COLUMNAS).eq('alias', a).maybeSingle();
   if (error) throw friendlyError(error);
-  return data ? toJob(data as JobRow) : null;
+  return data ? (await completar([toJob(data as JobRow)]))[0] : null;
 }
 
 /** Comprime la foto, sube la versión grande y una miniatura. Devuelve la ruta de la grande. */
@@ -191,7 +210,7 @@ export async function createJob(input: JobInput, photoPaths: string[]): Promise<
   const { data, error } = await supabase
     .from('jobs')
     .insert({ ...toRow(input), image_path: cover, gallery })
-    .select()
+    .select(COLUMNAS)
     .single();
 
   if (error) {
@@ -199,7 +218,7 @@ export async function createJob(input: JobInput, photoPaths: string[]): Promise<
     await removeImages(photoPaths);
     throw friendlyError(error);
   }
-  return toJob(data as JobRow);
+  return (await completar([toJob(data as JobRow)]))[0];
 }
 
 export async function updateJob(

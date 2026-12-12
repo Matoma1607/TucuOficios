@@ -26,7 +26,8 @@ const TEMPORADA: string[][] = [
 ];
 
 // En las fiestas se suman primero estos rubros
-const FIESTAS = ['Repostería', 'Catering', 'Decoración de Eventos', 'DJ y Sonido'];
+// (preparativos, arreglo personal para las fiestas y regalos)
+const FIESTAS = ['Repostería', 'Catering', 'Decoración de Eventos', 'DJ y Sonido', 'Peluquería', 'Belleza y Cosmética', 'Barbería', 'Imprenta y Gráfica', 'Ropa y Accesorios', 'Mates y Accesorios'];
 
 const label = (id: string | null) => (id ? CATEGORIES_CONFIG.find((c) => c.id === id)?.label ?? id : null);
 
