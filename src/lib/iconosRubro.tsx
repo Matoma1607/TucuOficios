@@ -218,6 +218,7 @@ const POR_RUBRO: Record<string, IconoRubro> = {
   'Celulares y Electrónica': DeviceMobile,
   'Belleza y Cosmética': Sparkle,
   'Mates y Accesorios': Mate,
+  'Suplementos': Barbell,
   'Otros Productos': ShoppingBag,
   'Costura': Needle,
   'Sastrería': Ruler,

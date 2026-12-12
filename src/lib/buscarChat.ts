@@ -110,6 +110,7 @@ const SINONIMOS: Record<string, string[]> = {
   'Ropa y Accesorios': ['ropa', 'accesorio', 'zapatilla', 'indumentaria'],
   'Cocina y Hogar': ['bazar', 'cocina y hogar'],
   // "yerba" sola no: chocaría con Yerba Buena
+  'Suplementos': ['suplemento', 'suplementos', 'proteina', 'proteinas', 'creatina', 'whey', 'nutricion deportiva'],
   'Mates y Accesorios': ['mate', 'mates', 'matero', 'materos', 'matera', 'materas', 'bombilla', 'termo', 'termos', 'yerbera', 'yerberas', 'azucarera'],
   'Celulares y Electrónica': ['funda', 'fundas', 'cargador', 'electronica', 'auricular'],
   'Belleza y Cosmética': ['cosmetic', 'perfume', 'crema', 'cremas', 'belleza'],
@@ -174,14 +175,17 @@ export function buscarEnSitio(texto: string, jobs: Job[]): ResultadoBusqueda | n
   const zona = zonaEn(texto);
 
   let candidatos: Job[];
+  // Lo que escribieron quienes eligieron "Otros" ("estética automotriz") también cuenta
+  const palabrasQ = normalizar(texto).split(' ').filter((p) => p.length >= 4 && !VACIAS.has(p));
+  const porRubroOtro = (j: Job) => !!j.rubroOtro && palabrasQ.some((p) => empiezaPalabra(normalizar(j.rubroOtro!), p));
   if (rubros.length) {
-    candidatos = aprobados.filter((j) => rubrosDe(j).some((r) => rubros.includes(r)));
+    candidatos = aprobados.filter((j) => rubrosDe(j).some((r) => rubros.includes(r)) || porRubroOtro(j));
   } else {
     // Sin rubro reconocido: probamos con las palabras sueltas en el título
     const palabras = normalizar(texto).split(' ').filter((p) => p.length >= 4 && !VACIAS.has(p));
     if (!palabras.length) return null;
     candidatos = aprobados.filter((j) => {
-      const t = normalizar(`${j.title} ${j.description}`);
+      const t = normalizar(`${j.title} ${j.rubroOtro ?? ''} ${j.description}`);
       return palabras.some((p) => empiezaPalabra(t, p));
     });
     if (!candidatos.length && !zona) return null;

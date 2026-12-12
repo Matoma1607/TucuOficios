@@ -20,6 +20,7 @@ export interface Job {
   estado: 'pendiente' | 'aprobado' | 'rechazado';
   verificado: boolean;       // lo marca el admin después de comprobar los datos
   recomendaciones: number;   // recomendaciones aprobadas de clientes
+  rubroOtro: string | null;  // qué hace, cuando eligió "Otros servicios" u "Otros productos"
   description: string;
 }
 
@@ -185,6 +186,7 @@ export const CATEGORIES_CONFIG: CategoryInfo[] = [
   { id: 'Celulares y Electrónica', label: 'Celulares y electrónica', section: 'Emprendimientos', iconName: 'Smartphone' },
   { id: 'Belleza y Cosmética', label: 'Belleza y cosmética', section: 'Emprendimientos', iconName: 'Sparkles' },
   { id: 'Mates y Accesorios', label: 'Mates y accesorios', section: 'Emprendimientos', iconName: 'Coffee' },
+  { id: 'Suplementos', label: 'Suplementos deportivos', section: 'Emprendimientos', iconName: 'Dumbbell' },
   { id: 'Otros Productos', label: 'Otros productos', section: 'Emprendimientos', iconName: 'ShoppingBag' },
 
   // Varios
@@ -226,4 +228,17 @@ export const MAX_RUBROS_EXTRA = 3;
 /** Todos los rubros de una publicación: el principal primero */
 export function rubrosDe(job: { category: string; extraCategories?: string[] }): string[] {
   return [job.category, ...(job.extraCategories ?? [])];
+}
+
+/** Rubros "comodín": quien los elige escribe qué hace */
+export const RUBROS_OTROS = ['Otros', 'Otros Productos'];
+
+/** ¿Hay que pedirle que escriba qué hace? (eligió "Otros" como principal o como extra) */
+export const pideRubroOtro = (category: string, extras: string[] = []) =>
+  [category, ...extras].some((r) => RUBROS_OTROS.includes(r));
+
+/** Nombre del rubro para mostrar: en "Otros" se ve lo que escribió la persona */
+export function etiquetaRubro(id: string, job?: { rubroOtro?: string | null }): string {
+  if (job?.rubroOtro && RUBROS_OTROS.includes(id)) return job.rubroOtro;
+  return CATEGORIES_CONFIG.find((c) => c.id === id)?.label ?? id;
 }

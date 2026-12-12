@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronRight, Loader2, PartyPopper, LogIn, Lightbulb, MapPin, MessageCircle, Instagram } from 'lucide-react';
 import { validarPublicacion } from '../lib/validarPublicacion';
 import type { User } from '@supabase/supabase-js';
-import { CATEGORIES_CONFIG, Category } from '../types';
+import { CATEGORIES_CONFIG, Category, pideRubroOtro, RUBROS_OTROS } from '../types';
 import OpcionesZona from './OpcionesZona';
 import { createJob, uploadJobImage, removeImages, normalizeWhatsapp } from '../services/jobs';
 import { normalizeInstagram } from '../lib/instagram';
@@ -11,6 +11,7 @@ import AliasField from './AliasField';
 import { INSTAGRAM_OFICIAL_URL } from '../lib/alias';
 import PorQueGratis from './PorQueGratis';
 import RubrosExtra from './RubrosExtra';
+import CampoRubroOtro, { errorRubroOtro } from './CampoRubroOtro';
 import PhotoPicker, { PhotoItem } from './PhotoPicker';
 import { iconoRubro } from '../lib/iconosRubro';
 import { Link } from 'react-router-dom';
@@ -37,6 +38,7 @@ const emptyForm = () => ({
   alias: '',
   aliasManual: false,
   extraCategories: [] as string[],
+  rubroOtro: '',
 });
 
 const loadDraft = () => {
@@ -94,10 +96,14 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
     const newErrors: Record<string, string> = { ...resto } as Record<string, string>;
     if (nombre) newErrors.professionalName = nombre;
     if (!aliasOk) newErrors.alias = 'Elegí otro link';
+    if (pideRubroOtro(formData.category, formData.extraCategories)) {
+      const e = errorRubroOtro(formData.rubroOtro ?? '');
+      if (e) newErrors.rubroOtro = e;
+    }
     setErrors(newErrors);
     // Lleva al primer dato a corregir (en el celular el error puede quedar fuera de la pantalla)
     const orden: [string, string][] = [
-      ['image', 'post-fotos'], ['title', 'post-titulo'], ['category', 'post-categoria'], ['zone', 'post-zona'],
+      ['image', 'post-fotos'], ['title', 'post-titulo'], ['category', 'post-categoria'], ['zone', 'post-zona'], ['rubroOtro', 'post-rubro-otro'],
       ['professionalName', 'post-nombre'], ['negocio', 'post-negocio'], ['whatsapp', 'post-whatsapp'],
       ['instagram', 'post-instagram'], ['alias', 'post-alias'], ['description', 'post-descripcion'],
     ];
@@ -149,6 +155,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
           title: formData.title,
           category: formData.category,
           extraCategories: formData.extraCategories,
+          rubroOtro: pideRubroOtro(formData.category, formData.extraCategories) ? formData.rubroOtro : null,
           zone: formData.zone,
           professionalName: formData.professionalName,
           negocio: formData.negocio,
@@ -324,7 +331,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                           </optgroup>
                         ))}
                       </select>
-                      <p className="mt-1.5 ml-1 text-xs text-gray-500">¿No está tu rubro? Elegí «Otros servicios», al final de la lista.</p>
+                      <p className="mt-1.5 ml-1 text-xs text-gray-500">¿No está tu rubro? Elegí «Otros servicios» (al final) y contanos qué hacés.</p>
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-2 ml-1">
@@ -344,6 +351,15 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                     </div>
                   </div>
 
+                  {RUBROS_OTROS.includes(formData.category) && (
+                    <CampoRubroOtro
+                      id="post-rubro-otro"
+                      value={formData.rubroOtro ?? ''}
+                      onChange={(v) => setFormData(f => ({ ...f, rubroOtro: v }))}
+                      error={errors.rubroOtro}
+                    />
+                  )}
+
                   <div>
                     <label htmlFor="post-rubros" className="block text-sm font-medium text-gray-700 mb-2 ml-1">¿Hacés algo más? <span className="font-normal text-gray-500">(opcional)</span></label>
                     <RubrosExtra
@@ -353,6 +369,15 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                       onChange={(r) => setFormData(f => ({ ...f, extraCategories: r }))}
                     />
                   </div>
+
+                  {!RUBROS_OTROS.includes(formData.category) && pideRubroOtro(formData.category, formData.extraCategories) && (
+                    <CampoRubroOtro
+                      id="post-rubro-otro"
+                      value={formData.rubroOtro ?? ''}
+                      onChange={(v) => setFormData(f => ({ ...f, rubroOtro: v }))}
+                      error={errors.rubroOtro}
+                    />
+                  )}
 
                   <div>
                     <div className="flex justify-between items-center mb-2 ml-1">
