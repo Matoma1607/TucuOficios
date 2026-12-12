@@ -268,7 +268,7 @@ function HomePage() {
     return tabJobs.filter(job => {
       const rubros = rubrosDe(job).flatMap(r => [r, CATEGORIES_CONFIG.find(c => c.id === r)?.label ?? '']);
       const matchesSearch = !q || rubrosDe(job).some(r => rubrosQ.includes(r)) ||
-        [job.title, job.zone, job.professionalName, job.negocio ?? '', ...rubros, job.description]
+        [job.title, job.zone, job.professionalName, job.negocio ?? '', job.rubroOtro ?? '', ...rubros, job.description]
         .some(field => norm(field || '').includes(q));
       const matchesZone = !selectedZone || job.zone === selectedZone || job.zone === 'Todo Tucumán';
       return matchesSearch && matchesZone;

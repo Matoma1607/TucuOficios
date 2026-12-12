@@ -13,7 +13,7 @@ import { whatsappLink, shareUrl } from './JobCard';
 import { Link } from 'react-router-dom';
 import { jobPath } from '../lib/slug';
 import { iconoRubro } from '../lib/iconosRubro';
-import { nombreVisible } from '../types';
+import { nombreVisible, etiquetaRubro } from '../types';
 import Recomendaciones from './Recomendaciones';
 
 interface JobDetailModalProps {
@@ -161,11 +161,11 @@ export function JobInfo({ job, titleId }: { job: Job; titleId?: string }) {
           <p className="text-lg font-semibold text-gray-900">{nombreVisible(job)}</p>
           {job.negocio && <p className="text-sm text-gray-600">a cargo de {job.professionalName}</p>}
           <p className="inline-flex items-center gap-1.5 text-sm text-gray-600">
-            <CategoryIcon className="w-4 h-4" aria-hidden="true" /> {categoryInfo?.label ?? job.category}
+            <CategoryIcon className="w-4 h-4" aria-hidden="true" /> {etiquetaRubro(job.category, job)}
           </p>
           {job.extraCategories?.length > 0 && (
             <p className="mt-0.5 text-sm text-gray-500">
-              También: {job.extraCategories.map(r => CATEGORIES_CONFIG.find(c => c.id === r)?.label ?? r).join(' · ')}
+              También: {job.extraCategories.map(r => etiquetaRubro(r, job)).join(' · ')}
             </p>
           )}
         </div>

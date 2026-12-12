@@ -5,7 +5,7 @@ import { Job } from '../types';
 const job = (p: Partial<Job>): Job => ({
   id: Math.random().toString(), ownerId: 'x', title: 'Trabajo', category: 'Plomería', extraCategories: [], zone: 'San Miguel de Tucumán',
   professionalName: 'Ana', negocio: null, alias: null, whatsapp: '549381' + Math.floor(Math.random() * 1e7), instagram: null, imageUrl: '', thumbUrl: '',
-  cardUrl: '', imagePath: null, photoUrls: [], photoPaths: [], createdAt: '', estado: 'aprobado', verificado: false, recomendaciones: 0, description: '', ...p,
+  cardUrl: '', imagePath: null, photoUrls: [], photoPaths: [], createdAt: '', estado: 'aprobado', verificado: false, recomendaciones: 0, rubroOtro: null, description: '', ...p,
 });
 
 describe('buscador del chat', () => {
@@ -70,4 +70,17 @@ describe('palabras de búsquedas reales sin resultado', () => {
   it('cocinera es Comidas', () => expect(rubrosEn('cocinera')).toContain('Comidas'));
   it('service máquina de coser es Costura', () => expect(rubrosEn('service maquina de coser')).toContain('Costura'));
   it('psicólogo no es Psicopedagogía', () => expect(rubrosEn('psicólogo')).not.toContain('Psicopedagogía'));
+});
+
+describe('rubro escrito en Otros', () => {
+  it('se muestra lo que escribió en lugar de "Otros"', async () => {
+    const { etiquetaRubro } = await import('../types');
+    expect(etiquetaRubro('Otros Productos', { rubroOtro: 'Estética automotriz' })).toBe('Estética automotriz');
+    expect(etiquetaRubro('Plomería', { rubroOtro: 'algo' })).toBe('Plomería');
+  });
+  it('el asistente encuentra por lo escrito', () => {
+    const r = buscarEnSitio('estetica automotriz', [job({ id: 'x', category: 'Otros Productos', rubroOtro: 'Estética automotriz' })]);
+    expect(r?.jobs.map((j) => j.id)).toEqual(['x']);
+  });
+  it('suplementos tiene rubro propio', () => expect(rubrosEn('proteínas y creatina')).toContain('Suplementos'));
 });

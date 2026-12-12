@@ -5,7 +5,7 @@ import { CATEGORIES_CONFIG, Job } from '../types';
 import { buscarEnSitio } from '../lib/buscarChat';
 import { whatsappLink } from './JobCard';
 import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
-import { nombreVisible } from '../types';
+import { nombreVisible, etiquetaRubro } from '../types';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -248,7 +248,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
                                 {nombreVisible(j)}
                                 {j.verificado && <BadgeCheck className="w-3.5 h-3.5 flex-none text-sky-600" aria-label="Verificado" />}
                               </p>
-                              <p className="text-xs text-gray-500 truncate">{etiqueta(j.category)}</p>
+                              <p className="text-xs text-gray-500 truncate">{etiquetaRubro(j.category, j)}</p>
                               <p className="text-xs text-gray-500 truncate flex items-center gap-1"><MapPin className="w-3 h-3 flex-none" aria-hidden="true" />{j.zone}</p>
                             </div>
                           </button>
