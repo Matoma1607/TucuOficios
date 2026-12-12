@@ -13,7 +13,7 @@ import { jobPath } from '../lib/slug';
 import SaveButton from './SaveButton';
 import { contar } from '../lib/contador';
 import { iconoRubro } from '../lib/iconosRubro';
-import { nombreVisible } from '../types';
+import { nombreVisible, etiquetaRubro } from '../types';
 
 const QrModal = lazyConReintento(() => import('./QrModal'));
 const EntregarModal = lazyConReintento(() => import('./EntregarModal'));
@@ -92,7 +92,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
   const categoryInfo = CATEGORIES_CONFIG.find(c => c.id === rubroVisible);
   const CategoryIcon = iconoRubro(rubroVisible);
   // En el listado se muestra el oficio (siempre prolijo); el título libre va en el perfil.
-  const categoryLabel = categoryInfo?.label ?? rubroVisible;
+  const categoryLabel = etiquetaRubro(rubroVisible, job);
   const otrosRubros = rubrosDe(job).length - 1;
   const masRubros = otrosRubros > 0 ? ` · +${otrosRubros} ${otrosRubros === 1 ? 'rubro' : 'rubros'}` : '';
   const section = sectionOf(rubroVisible);

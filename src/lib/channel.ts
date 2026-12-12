@@ -89,6 +89,7 @@ const EMOJI_BY_CATEGORY: Record<string, string> = {
   'Celulares y Electrónica': '📱',
   'Belleza y Cosmética': '💄',
   'Mates y Accesorios': '🧉',
+  'Suplementos': '💪',
   'Otros Productos': '🛍️',
   // Varios
   'Costura': '🧵',

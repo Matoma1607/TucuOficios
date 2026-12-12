@@ -11,6 +11,7 @@ interface JobRow {
   title: string;
   category: string;
   categorias_extra: string[] | null;
+  rubro_otro?: string | null;
   zone: string;
   professional_name: string;
   negocio: string | null;
@@ -30,6 +31,7 @@ export interface JobInput {
   title: string;
   category: string;
   extraCategories?: string[];
+  rubroOtro?: string | null; // qué hace, si eligió "Otros"
   zone: string;
   professionalName: string;
   negocio?: string | null; // '' o null = sin negocio
@@ -99,6 +101,7 @@ const toJob = (r: JobRow): Job => {
     estado: r.estado,
     verificado: r.verificado === true,
     recomendaciones: r.recomendaciones ?? 0,
+    rubroOtro: r.rubro_otro?.trim() || null,
     createdAt: r.created_at,
   };
 };
@@ -109,6 +112,7 @@ const toRow = (input: JobInput) => ({
   ...(input.extraCategories !== undefined
     ? { categorias_extra: [...new Set(input.extraCategories)].filter((c) => c !== input.category).slice(0, 3) }
     : {}),
+  ...(input.rubroOtro !== undefined ? { rubro_otro: input.rubroOtro?.trim() || null } : {}),
   zone: input.zone.trim(),
   professional_name: input.professionalName.trim(),
   ...(input.negocio !== undefined ? { negocio: input.negocio?.trim() || null } : {}),

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Check, Loader2 } from 'lucide-react';
-import { Job, CATEGORIES_CONFIG, Category, ZONES } from '../types';
+import { Job, CATEGORIES_CONFIG, Category, ZONES, pideRubroOtro, RUBROS_OTROS } from '../types';
+import CampoRubroOtro, { errorRubroOtro } from './CampoRubroOtro';
 import OpcionesZona from './OpcionesZona';
 import { updateJob, uploadJobImage, removeImages, normalizeWhatsapp, formatWhatsappForInput } from '../services/jobs';
 import { normalizeInstagram } from '../lib/instagram';
@@ -24,6 +25,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Category>(CATEGORIES_CONFIG[0].id);
   const [extras, setExtras] = useState<string[]>([]);
+  const [rubroOtro, setRubroOtro] = useState('');
   const [zone, setZone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [instagram, setInstagram] = useState('');
@@ -46,6 +48,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
       setTitle(job.title);
       setCategory(job.category as Category);
       setExtras(job.extraCategories ?? []);
+      setRubroOtro(job.rubroOtro ?? '');
       setZone(job.zone);
       setWhatsapp(formatWhatsappForInput(job.whatsapp || ''));
       setInstagram(job.instagram ?? '');
@@ -69,9 +72,13 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
     if (nombre) newErrors.profName = nombre;
     if (image) newErrors.image = 'Dejá al menos una foto.';
     if (!aliasOk) newErrors.alias = 'Elegí otro link';
+    if (pideRubroOtro(category, extras)) {
+      const e = errorRubroOtro(rubroOtro);
+      if (e) newErrors.rubroOtro = e;
+    }
     setErrors(newErrors);
     const orden: [string, string][] = [
-      ['image', 'edit-fotos'], ['title', 'edit-titulo'], ['category', 'edit-categoria'], ['zone', 'edit-zona'],
+      ['image', 'edit-fotos'], ['title', 'edit-titulo'], ['category', 'edit-categoria'], ['zone', 'edit-zona'], ['rubroOtro', 'edit-rubro-otro'],
       ['profName', 'edit-nombre'], ['negocio', 'edit-negocio'], ['whatsapp', 'edit-whatsapp'],
       ['instagram', 'edit-instagram'], ['alias', 'edit-alias'], ['description', 'edit-descripcion'],
     ];
@@ -111,6 +118,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
           title,
           category,
           extraCategories: extras,
+          rubroOtro: pideRubroOtro(category, extras) ? rubroOtro : null,
           zone,
           professionalName: profName,
           negocio,
@@ -231,10 +239,18 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                   </div>
                 </div>
 
+                {RUBROS_OTROS.includes(category) && (
+                  <CampoRubroOtro id="edit-rubro-otro" value={rubroOtro} onChange={setRubroOtro} error={errors.rubroOtro} />
+                )}
+
                 <div>
                   <label htmlFor="edit-rubros" className="block text-sm font-medium text-gray-700 mb-2 ml-1">¿Hacés algo más? <span className="font-normal text-gray-500">(opcional)</span></label>
                   <RubrosExtra id="edit-rubros" principal={category} value={extras} onChange={setExtras} />
                 </div>
+
+                {!RUBROS_OTROS.includes(category) && pideRubroOtro(category, extras) && (
+                  <CampoRubroOtro id="edit-rubro-otro" value={rubroOtro} onChange={setRubroOtro} error={errors.rubroOtro} />
+                )}
 
                 <div>
                   <div className="flex justify-between items-center mb-2 ml-1">

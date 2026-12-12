@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Megaphone, MessageSquareQuote, Sparkles } from 'lucide-react';
-import { CATEGORIES_CONFIG, type Job, nombreVisible, sectionOf } from '../types';
+import { CATEGORIES_CONFIG, type Job, nombreVisible, sectionOf, etiquetaRubro } from '../types';
 import { listarPedidos, hace, type Pedido } from '../services/pedidos';
 import { ultimaRecomendacion, type UltimaRecomendacion } from '../services/recomendaciones';
 import FilaDesplazable from './FilaDesplazable';
@@ -166,7 +166,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                 <img src={j.thumbUrl || j.imageUrl} alt="" loading="lazy" className="w-full h-20 sm:h-28 object-cover bg-gray-100" />
                 <div className="p-2 sm:p-2.5">
                   <p className="text-[13px] sm:text-sm font-semibold text-gray-900 truncate">{nombreVisible(j)}</p>
-                  <p className="text-xs text-gray-500 truncate">{label(j.category)} · {j.zone}</p>
+                  <p className="text-xs text-gray-500 truncate">{etiquetaRubro(j.category, j)} · {j.zone}</p>
                   <p className="mt-0.5 text-[11px] text-gray-400">{hace(j.createdAt).replace('hace', 'Hace')}</p>
                 </div>
               </button>
