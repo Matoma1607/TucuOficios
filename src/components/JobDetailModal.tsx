@@ -72,7 +72,7 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-            className="relative w-full max-w-4xl bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col md:flex-row max-h-[92vh]"
+            className="relative w-full max-w-4xl bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col md:flex-row max-h-[92vh] md:h-[min(640px,92vh)]"
           >
             <button
               onClick={onClose}
