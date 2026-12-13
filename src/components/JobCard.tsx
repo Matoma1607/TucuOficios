@@ -10,6 +10,7 @@ import { deleteJob, setJobStatus } from '../services/jobs';
 import Avatar from './Avatar';
 import { useToast } from './Toast';
 import { jobPath } from '../lib/slug';
+import IconoWhatsApp from './IconoWhatsApp';
 import SaveButton from './SaveButton';
 import { contar } from '../lib/contador';
 import { iconoRubro } from '../lib/iconosRubro';
@@ -257,10 +258,10 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
           onClick={(e) => { stop(e); contar('whatsapp', job.id); }}
           aria-label={`Contactar a ${job.professionalName} por WhatsApp`}
           data-tour="contacto"
-          className="flex-none w-16 py-2 inline-flex flex-col items-center justify-center gap-0.5 rounded-xl bg-emerald-50 text-emerald-800 active:bg-emerald-100"
+          title="Escribir por WhatsApp"
+          className="flex-none w-12 h-12 inline-flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 active:bg-emerald-100"
         >
-          <MessageCircle className="w-5 h-5" aria-hidden="true" />
-          <span className="text-[11px] font-medium leading-none">WhatsApp</span>
+          <IconoWhatsApp className="w-6 h-6" aria-hidden="true" />
         </a>
       </div>
 
@@ -332,10 +333,10 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
               onClick={(e) => { stop(e); contar('whatsapp', job.id); }}
               data-tour="contacto"
               aria-label={`Escribirle a ${job.professionalName} por WhatsApp`}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium py-2.5 transition-colors"
+              title="Escribir por WhatsApp"
+              className="flex-1 inline-flex items-center justify-center rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 transition-colors"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              WhatsApp
+              <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
             </a>
             {job.instagram && (
               <a
