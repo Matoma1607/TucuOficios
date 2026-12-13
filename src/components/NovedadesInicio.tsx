@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Megaphone, MessageSquareQuote, Sparkles } from 'lucide-react';
-import { CATEGORIES_CONFIG, type Job, nombreVisible, sectionOf, etiquetaRubro } from '../types';
+import { CATEGORIES_CONFIG, type Job, nombreVisible, etiquetaRubro } from '../types';
 import { listarPedidos, hace, type Pedido } from '../services/pedidos';
 import { ultimaRecomendacion, type UltimaRecomendacion } from '../services/recomendaciones';
 import FilaDesplazable from './FilaDesplazable';
+import { iconoRubro } from '../lib/iconosRubro';
 import { esTemporadaFiestas } from '../lib/fiestas';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -70,19 +71,19 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
       {temporada.length >= 2 && (
         <section aria-labelledby="temporada">
           <h2 id="temporada" className="text-base sm:text-lg font-bold text-gray-900">
-            {esTemporadaFiestas() ? 'Para las fiestas' : `Para estos días de ${MESES[mes]}`}
+            {esTemporadaFiestas() ? 'Para estos días' : `Para estos días de ${MESES[mes]}`}
           </h2>
           <FilaDesplazable className="mt-2.5 py-0.5">
             {temporada.map((id) => {
-              const s = sectionOf(id);
+              const Icono = iconoRubro(id);
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => onSelectCategory(id)}
-                  className="flex-none px-3.5 py-2 rounded-full text-sm font-medium border border-transparent hover:border-gray-300 transition-colors whitespace-nowrap"
-                  style={{ background: s.tint, color: s.ink }}
+                  className="flex-none flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border bg-white border-gray-200 text-gray-700 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 active:bg-orange-50 transition-colors whitespace-nowrap"
                 >
+                  <Icono className="w-[18px] h-[18px] text-brand-primary" aria-hidden="true" />
                   {label(id)}
                 </button>
               );
