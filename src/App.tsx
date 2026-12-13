@@ -10,6 +10,7 @@ import PorQueGratis from './components/PorQueGratis';
 import VolverArriba from './components/VolverArriba';
 import AyudaFlotante from './components/AyudaFlotante';
 import IconoAsistente from './components/IconoAsistente';
+import { esTemporadaFiestas } from './lib/fiestas';
 import { pedirUbicacion, ordenarPorCercania, type Ubicacion } from './lib/cercania';
 import { INSTAGRAM_OFICIAL_URL, INSTAGRAM_OFICIAL } from './lib/alias';
 import JobCardSkeleton from './components/JobCardSkeleton';
@@ -374,7 +375,12 @@ function HomePage() {
           <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
             <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
               <a href="/" aria-label="TucuOficios, inicio" className="text-[22px] md:text-[26px]">
-                <Logo />
+                {esTemporadaFiestas() ? (
+                  // Logo con gorrito navideño: solo del 8/12 al 6/1
+                  <img src="/logo-navidad.webp" alt="TucuOficios" width={560} height={128} className="block h-[31px] md:h-[38px] w-auto" />
+                ) : (
+                  <Logo />
+                )}
               </a>
 
 
