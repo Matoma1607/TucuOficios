@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bot } from 'lucide-react';
+import IconoAsistente from './IconoAsistente';
 
 const CLAVE_VISTO = 'tucu_ayuda_presentada';
 
@@ -40,7 +40,7 @@ export default function AyudaFlotante({ hidden = false, onOpen }: { hidden?: boo
         conTexto ? 'pl-3.5 pr-4 gap-2' : 'w-12'
       } ${hidden ? 'opacity-0 translate-y-2 pointer-events-none' : 'opacity-100 translate-y-0'}`}
     >
-      <Bot className="w-6 h-6 flex-none" aria-hidden="true" />
+      <IconoAsistente className="w-7 h-7 flex-none" aria-hidden="true" />
       {conTexto && <span className="text-sm font-semibold whitespace-nowrap">¿Dudas?</span>}
     </button>
   );
