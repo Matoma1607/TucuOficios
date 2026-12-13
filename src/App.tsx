@@ -9,6 +9,7 @@ import JobCard from './components/JobCard';
 import PorQueGratis from './components/PorQueGratis';
 import VolverArriba from './components/VolverArriba';
 import AyudaFlotante from './components/AyudaFlotante';
+import IconoAsistente from './components/IconoAsistente';
 import { pedirUbicacion, ordenarPorCercania, type Ubicacion } from './lib/cercania';
 import { INSTAGRAM_OFICIAL_URL, INSTAGRAM_OFICIAL } from './lib/alias';
 import JobCardSkeleton from './components/JobCardSkeleton';
@@ -376,6 +377,16 @@ function HomePage() {
                 <Logo />
               </a>
 
+
+              <button
+                type="button"
+                onClick={() => setAssistantOpen(true)}
+                aria-label="Ayuda: preguntas frecuentes"
+                className="sm:hidden inline-flex items-center gap-1.5 h-9 pl-1 pr-3 rounded-full bg-brand-dark text-white text-sm font-semibold active:bg-[#2A3870]"
+              >
+                <IconoAsistente className="w-7 h-7" aria-hidden="true" />
+                Ayuda
+              </button>
 
               <div className="hidden sm:flex items-center gap-2 sm:gap-3">
                 {!user ? (

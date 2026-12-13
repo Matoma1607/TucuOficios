@@ -274,14 +274,14 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                     <Lightbulb className="w-4 h-4" aria-hidden="true" /> Para que te escriban más
                   </p>
                   <ul className="mt-1.5 space-y-1 text-orange-900/80 list-disc pl-5">
-                    <li>Subí fotos de <strong>trabajos terminados</strong>, mejor que un logo o un flyer.</li>
+                    <li>Si tenés fotos de <strong>trabajos terminados</strong>, sumalas además del flyer: ayudan a que te elijan.</li>
                     <li>En el título, decí <strong>qué hacés</strong>: “Instalación de aires split”, no “Servicios”.</li>
                     <li>En la descripción contá experiencia, horarios y si tenés matrícula.</li>
                   </ul>
                 </div>
 
                 <div id="post-fotos">
-                  <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">Fotos de tu trabajo *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">Fotos (de tus trabajos o tu flyer) *</label>
                   <PhotoPicker
                     items={photos}
                     onChange={(items) => { setPhotos(items); setErrors(prev => ({ ...prev, image: '' })); }}
