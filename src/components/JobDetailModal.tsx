@@ -105,9 +105,10 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                   onClick={() => contar('whatsapp', job.id)}
                   aria-label={`Contactar a ${job.professionalName} por WhatsApp`}
                   title="Escribir por WhatsApp"
-                  className="flex-1 inline-flex items-center justify-center rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white py-3 transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 transition-colors"
                 >
-                  <IconoWhatsApp className="w-6 h-6" aria-hidden="true" />
+                  <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
+                  Escribir
                 </a>
                 {job.estado === 'aprobado' && (
                   <SaveButton jobId={job.id} name={job.professionalName} className="px-3 w-12 rounded-lg border border-gray-200 hover:bg-gray-50" />
@@ -134,11 +135,11 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                 </Link>
                 <button
                   onClick={handleCopyLink}
-                  aria-label="Copiar link"
-                  className="px-4 inline-flex items-center gap-2 rounded-lg border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
+                  aria-label={copied ? 'Link copiado' : 'Copiar link'}
+                  title={copied ? 'Copiado' : 'Copiar link'}
+                  className="px-3 inline-flex items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <LinkIcon className="w-4 h-4" />}
-                  <span className="hidden sm:inline">{copied ? 'Copiado' : 'Copiar link'}</span>
                 </button>
               </div>
             </div>
