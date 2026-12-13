@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, BadgeCheck, Instagram, MapPin, Calendar, Link as LinkIcon, Check, MessageCircle, ExternalLink } from 'lucide-react';
+import { X, BadgeCheck, Instagram, MapPin, Calendar, Link as LinkIcon, Check, ExternalLink } from 'lucide-react';
 import { Job, CATEGORIES_CONFIG } from '../types';
 import { prettyTitle, timeAgo } from '../lib/text';
 import { instagramUrl } from '../lib/instagram';
 import Avatar from './Avatar';
 import Gallery from './Gallery';
 import { useToast } from './Toast';
+import IconoWhatsApp from './IconoWhatsApp';
 import SaveButton from './SaveButton';
 import { contar } from '../lib/contador';
 import { whatsappLink, shareUrl } from './JobCard';
@@ -103,10 +104,10 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                   rel="noopener noreferrer"
                   onClick={() => contar('whatsapp', job.id)}
                   aria-label={`Contactar a ${job.professionalName} por WhatsApp`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium py-3 transition-colors"
+                  title="Escribir por WhatsApp"
+                  className="flex-1 inline-flex items-center justify-center rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white py-3 transition-colors"
                 >
-                  <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                  WhatsApp
+                  <IconoWhatsApp className="w-6 h-6" aria-hidden="true" />
                 </a>
                 {job.estado === 'aprobado' && (
                   <SaveButton jobId={job.id} name={job.professionalName} className="px-3 w-12 rounded-lg border border-gray-200 hover:bg-gray-50" />
