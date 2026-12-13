@@ -7,7 +7,8 @@ interface GalleryProps {
   className?: string;
 }
 
-/** Foto principal + miniaturas. Las fotos se ven completas (sin recortar). */
+/** Foto principal + miniaturas. Las fotos se ven completas (sin recortar).
+ *  El espacio de la foto no depende de la imagen: así la ventana no cambia de tamaño al pasar de foto. */
 export default function Gallery({ urls, alt, className = '' }: GalleryProps) {
   const [index, setIndex] = useState(0);
 
@@ -48,7 +49,7 @@ export default function Gallery({ urls, alt, className = '' }: GalleryProps) {
         <img
           src={urls[index]}
           alt={`${alt} (foto ${index + 1} de ${urls.length})`}
-          className="relative w-full h-full object-contain"
+          className="absolute inset-0 w-full h-full object-contain"
         />
         {urls.length > 1 && (
           <>
