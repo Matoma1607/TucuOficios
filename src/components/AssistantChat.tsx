@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Bot, Loader2, MessageCircle, MapPin, BadgeCheck, Megaphone, ArrowRight } from 'lucide-react';
+import { X, Send, Loader2, MessageCircle, MapPin, BadgeCheck, Megaphone, ArrowRight } from 'lucide-react';
 import { CATEGORIES_CONFIG, Job } from '../types';
 import { buscarEnSitio } from '../lib/buscarChat';
 import { whatsappLink } from './JobCard';
+import IconoAsistente from './IconoAsistente';
 import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
 import { nombreVisible, etiquetaRubro } from '../types';
 
@@ -216,7 +217,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
             <div className="px-5 py-4 bg-brand-dark">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 bg-brand-strong rounded-full flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-white" />
+                  <IconoAsistente auricular="#1E2A5A" className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-sm text-white">Ayuda</h3>
