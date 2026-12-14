@@ -45,6 +45,7 @@ const TerminosPage = lazyConReintento(() => import('./components/TerminosPage'))
 const NosotrosPage = lazyConReintento(() => import('./components/NosotrosPage'));
 const RevisarRecomendacion = lazyConReintento(() => import('./components/RevisarRecomendacion'));
 const PedidosPage = lazyConReintento(() => import('./components/PedidosPage'));
+const CatalogoPage = lazyConReintento(() => import('./components/CatalogoPage'));
 const RevisarPedido = lazyConReintento(() => import('./components/RevisarPedido'));
 
 /** true en pantallas de 1024px o más (el breakpoint `lg` de Tailwind): ahí entra el texto largo del buscador. */
@@ -958,6 +959,7 @@ export default function App() {
         <Route path="/nosotros" element={<NosotrosPage />} />
         <Route path="/revisar-recomendacion" element={<RevisarRecomendacion />} />
         <Route path="/pedidos" element={<PedidosPage />} />
+        <Route path="/catalogo" element={<CatalogoPage />} />
         <Route path="/revisar-pedido" element={<RevisarPedido />} />
         <Route path="/estadisticas" element={<EstadisticasPage />} />
         <Route path="/entregar/:codigo" element={<EntregaPage />} />
