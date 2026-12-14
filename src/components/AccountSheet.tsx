@@ -2,8 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X, LogIn, LogOut, FileText, Download, HelpCircle, MessageCircleQuestion, ShieldCheck, ScrollText,
-  ClipboardCheck, ChevronRight, BarChart3, Instagram, ExternalLink, UserRound, LifeBuoy, Scale, Settings2, Users, Megaphone,
-} from 'lucide-react';
+  ClipboardCheck, ChevronRight, BarChart3, Instagram, ExternalLink, UserRound, LifeBuoy, Scale, Settings2, Users, Megaphone, Store } from 'lucide-react';
 import { INSTAGRAM_OFICIAL, INSTAGRAM_OFICIAL_URL } from '../lib/alias';
 import { Link } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
@@ -142,6 +141,11 @@ export default function AccountSheet(p: Props) {
               <Link to="/pedidos" onClick={p.onClose} className={fila}>
                 <Megaphone className="w-5 h-5 text-gray-400" aria-hidden="true" />
                 <span className="flex-1">Pedidos de vecinos</span>
+                {flecha}
+              </Link>
+              <Link to="/catalogo" onClick={p.onClose} className={fila}>
+                <Store className="w-5 h-5 text-gray-400" aria-hidden="true" />
+                <span className="flex-1">Catálogo para emprendedores</span>
                 {flecha}
               </Link>
               <Link to="/nosotros" onClick={p.onClose} className={fila}>

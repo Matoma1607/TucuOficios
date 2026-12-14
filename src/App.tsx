@@ -68,6 +68,7 @@ function useOnceTrue(flag: boolean) {
   return seen || flag;
 }
 import { Job, Category, CATEGORIES_CONFIG, rubrosDe, sectionOf } from './types';
+import AvisoCatalogo, { vendeProductos } from './components/AvisoCatalogo';
 import OpcionesZona from './components/OpcionesZona';
 import { useAuth } from './hooks/useAuth';
 import { useInstallApp } from './hooks/useInstallApp';
@@ -605,6 +606,10 @@ function HomePage() {
               />
             )}
 
+            {!isLoading && view === 'mine' && listedJobs.some((j) => vendeProductos(rubrosDe(j))) && (
+              <AvisoCatalogo variante="mias" className="mt-6" />
+            )}
+
             {!isLoading && view === 'mine' && listedJobs.some((j) => j.estado === 'aprobado') && (
               <p className="mt-6 rounded-xl bg-white border border-gray-200 p-4 text-sm text-gray-600">
                 <span className="font-semibold text-gray-900">Pedí recomendaciones a tus clientes.</span> Cuando termines un trabajo,
@@ -902,6 +907,7 @@ function HomePage() {
                 <ul className="mt-3 space-y-2 text-gray-600">
                   <li><button type="button" onClick={() => setIsModalOpen(true)} className="hover:text-gray-900">Publicar mi oficio</button></li>
                   <li><Link to="/pedidos" className="hover:text-gray-900">Pedidos de vecinos</Link></li>
+                  <li><Link to="/catalogo" className="hover:text-gray-900">Catálogo para emprendedores</Link></li>
                   {!user && <li><button type="button" onClick={signInWithGoogle} className="hover:text-gray-900">Entrar a mi cuenta</button></li>}
                 </ul>
               </nav>
