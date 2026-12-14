@@ -4,6 +4,7 @@ import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, S
 import { useAuth } from '../hooks/useAuth';
 import { traerEstadisticas, traerBusquedasVacias, traerEstadisticasChat, type Estadisticas, type EstadisticasChat, type FilaBusquedaVacia } from '../lib/contador';
 import Logo from './Logo';
+import SolicitudesCatalogo from './SolicitudesCatalogo';
 
 const PERIODOS = [
   { dias: 7, label: '7 días' },
@@ -128,6 +129,8 @@ export default function EstadisticasPage() {
             </button>
           </div>
         </div>
+
+        <SolicitudesCatalogo />
 
         {error && (
           <p role="alert" className="mt-6 rounded-xl bg-red-50 text-red-800 px-4 py-3 text-sm">
