@@ -79,10 +79,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALIAS = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 // Páginas propias del sitio (no son perfiles)
 const SITE = 'https://tucuoficios.net.ar';
-const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion', 'pedidos', 'revisar-pedido']);
+const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion', 'pedidos', 'revisar-pedido', 'catalogo']);
 const SIN_GOOGLE = new Set(['estadisticas', 'revisar-recomendacion', 'revisar-pedido']);
 // Título y descripción propios de cada página fija (lo que muestran Google y los links compartidos)
 const META_PAGINAS: Record<string, { title: string; description: string }> = {
+  catalogo: {
+    title: 'Tu catálogo online con tu marca | TucuOficios',
+    description: 'Mostrá tus productos con fotos y precios y recibí los pedidos por WhatsApp. Un mes gratis, después $15.000 por mes.',
+  },
   pedidos: {
     title: 'Pedidos de vecinos en Tucumán | TucuOficios',
     description: 'Vecinos de Tucumán cuentan qué necesitan y en qué zona, y los profesionales les escriben por WhatsApp. Dejá tu pedido gratis.',
