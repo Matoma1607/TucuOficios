@@ -2,7 +2,7 @@
  * Achica y convierte la foto a WebP antes de subirla.
  * Una foto de celular de 4 MB queda en ~120-250 KB (1280px alcanza para verla nítida en celular y compu).
  */
-export async function compressImage(file: File, maxSize = 1280, quality = 0.78): Promise<Blob> {
+export async function compressImage(file: Blob, maxSize = 1280, quality = 0.78): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);

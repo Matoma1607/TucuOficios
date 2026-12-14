@@ -69,6 +69,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
   const [entregar, setEntregar] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
+  const [cardFailed, setCardFailed] = useState(false);
   const toast = useToast();
   const [statusBusy, setStatusBusy] = useState<Job['estado'] | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -281,17 +282,17 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
             <>
               {/* Misma foto, agrandada y difuminada, para rellenar los costados sin recortar la original */}
               <img
-                src={job.cardUrl || job.imageUrl}
+                src={job.thumbUrl || job.cardUrl || job.imageUrl}
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-50 saturate-150"
               />
               <img
-                src={job.cardUrl || job.imageUrl}
+                src={cardFailed ? job.imageUrl : job.cardUrl || job.imageUrl}
                 alt={`Trabajo de ${job.professionalName}: ${categoryLabel}`}
                 loading="lazy"
-                onError={() => setImgError(true)}
+                onError={() => (cardFailed || !job.cardUrl ? setImgError(true) : setCardFailed(true))}
                 className="relative w-full h-full object-contain"
               />
             </>

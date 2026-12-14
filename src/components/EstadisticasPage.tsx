@@ -4,6 +4,7 @@ import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, S
 import { useAuth } from '../hooks/useAuth';
 import { traerEstadisticas, traerBusquedasVacias, traerEstadisticasChat, type Estadisticas, type EstadisticasChat, type FilaBusquedaVacia } from '../lib/contador';
 import Logo from './Logo';
+import { fetchJobs, generarVersionesMedianas } from '../services/jobs';
 
 const PERIODOS = [
   { dias: 7, label: '7 días' },
@@ -171,6 +172,8 @@ export default function EstadisticasPage() {
                 )}
               </div>
             </section>
+
+            <MantenimientoFotos />
 
             {/* Asistente (chat de ayuda): solo cantidades, nunca lo que escriben */}
             {chat && (
@@ -348,5 +351,49 @@ function Tile({ icon, valor, label, detalle, destacado }: { icon: React.ReactNod
       <p className={`mt-2 text-3xl font-extrabold tabular-nums ${destacado ? 'text-emerald-800' : 'text-gray-900'}`}>{valor}</p>
       {detalle && <p className="mt-0.5 text-sm text-gray-500">{detalle}</p>}
     </div>
+  );
+}
+
+/** Solo se usa una vez: crea la versión mediana de las fotos viejas (las tarjetas en compu cargan menos). */
+function MantenimientoFotos() {
+  const [estado, setEstado] = useState<'listo' | 'trabajando' | 'terminado' | 'error'>('listo');
+  const [progreso, setProgreso] = useState({ hechas: 0, total: 0, creadas: 0 });
+
+  const correr = async () => {
+    setEstado('trabajando');
+    try {
+      const jobs = await fetchJobs();
+      const paths = jobs.flatMap((j) => j.photoPaths);
+      const creadas = await generarVersionesMedianas(paths, (hechas, total) => setProgreso((p) => ({ ...p, hechas, total })));
+      setProgreso((p) => ({ ...p, creadas }));
+      setEstado('terminado');
+    } catch {
+      setEstado('error');
+    }
+  };
+
+  return (
+    <section className="mt-4 rounded-2xl bg-white border border-gray-200 p-4 sm:p-6">
+      <h2 className="text-lg font-extrabold text-gray-900">Fotos más livianas</h2>
+      <p className="mt-1 text-sm text-gray-600">
+        Crea la versión mediana de las fotos subidas antes del 14/12 para que la lista en compu cargue menos. Se hace una sola vez; si se corta, se puede repetir.
+      </p>
+      {estado === 'listo' && (
+        <button type="button" onClick={correr} className="mt-3 px-4 py-2 rounded-lg bg-brand-strong text-sm font-semibold">
+          Generar versiones medianas
+        </button>
+      )}
+      {estado === 'trabajando' && (
+        <p className="mt-3 text-sm font-semibold text-gray-900" role="status">
+          Procesando {progreso.hechas} de {progreso.total || '…'} fotos. No cierres esta página.
+        </p>
+      )}
+      {estado === 'terminado' && (
+        <p className="mt-3 text-sm font-semibold text-emerald-700" role="status">
+          Listo: {progreso.creadas} versiones nuevas ({progreso.total - progreso.creadas} ya estaban o se saltearon).
+        </p>
+      )}
+      {estado === 'error' && <p className="mt-3 text-sm font-semibold text-red-700">No se pudo terminar. Recargá y probá de nuevo.</p>}
+    </section>
   );
 }
