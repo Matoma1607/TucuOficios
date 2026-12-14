@@ -58,7 +58,7 @@ export default function TerminosPage() {
             <ul className="space-y-2 list-disc list-inside">
               <li>Personas mayores de 18 años, con una cuenta de Google.</li>
               <li>Solo a tu nombre o al de tu negocio. No se puede publicar a nombre de otra persona sin su permiso.</li>
-              <li>Hasta 5 publicaciones por cuenta, con hasta 3 fotos cada una.</li>
+              <li>Hasta 5 publicaciones por cuenta, con hasta 5 fotos cada una.</li>
             </ul>
           </Punto>
 

@@ -100,7 +100,7 @@ export default function EntregaPage() {
               <div className="mt-5 rounded-xl bg-gray-50 border border-gray-200 p-4">
                 <p className="text-sm font-semibold text-gray-900">Tené en cuenta</p>
                 <ul className="mt-2 space-y-1.5 text-sm text-gray-700 list-disc pl-5">
-                  <li>Cada publicación puede tener hasta <b>3 fotos</b>. La primera es la portada.</li>
+                  <li>Cada publicación puede tener hasta <b>5 fotos</b>. La primera es la portada.</li>
                   <li>Podés tener hasta <b>5 publicaciones</b> por cuenta.</li>
                   <li>Si la editás, la revisamos antes de volver a mostrarla. Suele estar en el día.</li>
                   <li>Si en algún momento no querés aparecer más, estás en todo tu derecho: la borrás desde <b>Mis publicaciones</b>.</li>
