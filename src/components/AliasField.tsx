@@ -95,7 +95,7 @@ export default function AliasField({ id, value, onChange, nombre, negocio = '', 
             {SITIO}/<span className="font-semibold text-gray-900">{value}</span>
           </span>
         ) : (
-          <span className="text-gray-500">Se arma solo cuando pongas tu nombre</span>
+          <span className="text-gray-500">Se genera automáticamente al completar tu nombre.</span>
         )}
         {revisando && <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-400" aria-label="Revisando" />}
         {value && !revisando && res?.estado === 'libre' && <Check className="w-4 h-4 text-emerald-700" aria-label="Disponible" />}
@@ -112,7 +112,7 @@ export default function AliasField({ id, value, onChange, nombre, negocio = '', 
 
   const mensaje = (() => {
     if (revisando) return <span className="inline-flex items-center gap-1 text-gray-500"><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />Revisando…</span>;
-    if (!res) return <span className="text-gray-500">Solo letras, números y guiones. Ideal para la bio de Instagram o tu estado.</span>;
+    if (!res) return <span className="text-gray-500">Solo letras, números y guiones. Podés usarlo en tu bio de Instagram o en tus estados.</span>;
     if (res.estado === 'libre') return <span className="inline-flex items-center gap-1 text-emerald-700 font-medium"><Check className="w-3.5 h-3.5" aria-hidden="true" />Disponible</span>;
     return (
       <span className="inline-flex flex-wrap items-center gap-1 text-red-600 font-medium">

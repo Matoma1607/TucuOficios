@@ -271,12 +271,12 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
               <form noValidate onSubmit={handleSubmit} className="space-y-6">
                 <div className="rounded-xl bg-orange-50 px-4 py-3 text-sm text-orange-900">
                   <p className="flex items-center gap-1.5 font-semibold">
-                    <Lightbulb className="w-4 h-4" aria-hidden="true" /> Para que te escriban más
+                    <Lightbulb className="w-4 h-4" aria-hidden="true" /> Consejos para recibir más consultas
                   </p>
                   <ul className="mt-1.5 space-y-1 text-orange-900/80 list-disc pl-5">
-                    <li>Si tenés fotos de <strong>trabajos terminados</strong>, sumalas además del flyer: ayudan a que te elijan.</li>
-                    <li>En el título, decí <strong>qué hacés</strong>: “Instalación de aires split”, no “Servicios”.</li>
-                    <li>En la descripción contá experiencia, horarios y si tenés matrícula.</li>
+                    <li>Sumá fotos de <strong>trabajos terminados</strong> además del flyer: ayudan a que te elijan.</li>
+                    <li>En el título, indicá <strong>el servicio concreto</strong>: “Instalación de aires split”, no “Servicios”.</li>
+                    <li>En la descripción, incluí tu experiencia, horarios y matrícula (si tenés).</li>
                   </ul>
                 </div>
 
@@ -306,7 +306,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                         errors.title ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                       }`}
                     />
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Decí qué hacés en pocas palabras, como lo buscaría un cliente.</p>
+                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Describí tu servicio en pocas palabras, tal como lo buscaría un cliente.</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -331,7 +331,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                           </optgroup>
                         ))}
                       </select>
-                      <p className="mt-1.5 ml-1 text-xs text-gray-500">¿No está tu rubro? Elegí «Otros servicios» (al final) y contanos qué hacés.</p>
+                      <p className="mt-1.5 ml-1 text-xs text-gray-500">Si tu rubro no aparece, elegí «Otros servicios» (al final de la lista) y especificalo.</p>
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-2 ml-1">
@@ -410,7 +410,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                         errors.negocio ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                       }`}
                     />
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si tenés una marca o un local, ponelo acá y se va a ver como nombre principal. Si no, dejalo vacío.</p>
+                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si tenés una marca o un local, se mostrará como nombre principal. Es opcional.</p>
                   </div>
 
                   <div>
@@ -428,7 +428,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                         errors.whatsapp ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                       }`}
                     />
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Ahí te escriben los clientes. También te podemos escribir desde el WhatsApp oficial de TucuOficios para avisarte sobre tu publicación.</p>
+                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Es el número donde te contactarán los clientes. También lo usaremos para avisarte novedades sobre tu publicación.</p>
                   </div>
 
                   <div>
@@ -451,7 +451,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                         className="w-full bg-transparent py-3 pl-1 pr-4 outline-none"
                       />
                     </div>
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si mostrás tus trabajos ahí, los clientes te van a tener más confianza.</p>
+                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si mostrás tus trabajos en Instagram, ayuda a generar confianza.</p>
                   </div>
 
                   <div>
@@ -489,7 +489,7 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                       }`}
                     />
                     <div className="mt-1.5 ml-1 flex justify-between gap-3 text-xs text-gray-500">
-                      <span>Contá experiencia, horarios, si tenés matrícula y hasta dónde te movés.</span>
+                      <span>Incluí tu experiencia, horarios, matrícula (si tenés) y zona de cobertura.</span>
                       <span className="tabular-nums flex-none">{formData.description.trim().length}/600</span>
                     </div>
                   </div>
