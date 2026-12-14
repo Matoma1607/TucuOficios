@@ -55,7 +55,7 @@ export default function PrivacyPolicy() {
               <li>Tu nombre y, si querés, el nombre de tu emprendimiento o negocio.</li>
               <li>Qué ofrecés, el rubro, la descripción y la zona donde trabajás.</li>
               <li>Tu WhatsApp de contacto y, si querés, tu usuario de Instagram.</li>
-              <li>Hasta 3 fotos de tus trabajos.</li>
+              <li>Hasta 5 fotos de tus trabajos.</li>
               <li>Los datos básicos de tu cuenta de Google (nombre, email y foto), solo para identificarte. Tu email nunca se muestra en el sitio.</li>
             </ul>
             <p className="px-4 py-3 bg-gray-50 rounded-xl border border-dashed border-gray-200 text-sm">
