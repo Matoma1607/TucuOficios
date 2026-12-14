@@ -53,7 +53,7 @@ export default function RubrosExtra({ id, principal, value, onChange }: Props) {
           </optgroup>
         ))}
       </select>
-      <p className="mt-1.5 ml-1 text-xs text-gray-500">Si hacés varias cosas, sumalas acá en vez de publicar de nuevo: te encuentran en todos esos rubros.</p>
+      <p className="mt-1.5 ml-1 text-xs text-gray-500">Si ofrecés más de un servicio, agregalos acá. Tu publicación aparecerá en cada uno de esos rubros.</p>
     </div>
   );
 }

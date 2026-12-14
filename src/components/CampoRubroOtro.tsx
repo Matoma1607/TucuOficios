@@ -17,7 +17,7 @@ export default function CampoRubroOtro({ id, value, onChange, error }: { id: str
           error ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
         }`}
       />
-      <p className="mt-1.5 ml-1 text-xs text-gray-500">Se muestra en tu publicación en lugar de «Otros». Si se repite, lo sumamos como rubro.</p>
+      <p className="mt-1.5 ml-1 text-xs text-gray-500">Se mostrará en tu publicación en lugar de «Otros». Si otros profesionales lo usan, lo agregamos como rubro.</p>
     </div>
   );
 }

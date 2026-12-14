@@ -198,7 +198,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                       errors.title ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                     }`}
                   />
-                  <p className="mt-1.5 ml-1 text-xs text-gray-500">Decí qué hacés en pocas palabras, como lo buscaría un cliente.</p>
+                  <p className="mt-1.5 ml-1 text-xs text-gray-500">Describí tu servicio en pocas palabras, tal como lo buscaría un cliente.</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -218,7 +218,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                         </optgroup>
                       ))}
                     </select>
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">¿No está tu rubro? Elegí «Otros servicios», al final de la lista.</p>
+                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si tu rubro no aparece, elegí «Otros servicios» (al final de la lista) y especificalo.</p>
                   </div>
                   <div>
                     <div className="flex justify-between items-center mb-2 ml-1">
@@ -395,7 +395,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     }`}
                   />
                   <div className="mt-1.5 ml-1 flex justify-between gap-3 text-xs text-gray-500">
-                    <span>Contá experiencia, horarios, si tenés matrícula y hasta dónde te movés.</span>
+                    <span>Incluí tu experiencia, horarios, matrícula (si tenés) y zona de cobertura.</span>
                     <span className="tabular-nums flex-none">{description.trim().length}/600</span>
                   </div>
                 </div>
