@@ -55,10 +55,13 @@ export const publicImageUrl = (path: string | null) => {
     : supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 };
 
-/** Foto para la tarjeta del listado en compu: hasta 640px (las de Supabase ya se suben comprimidas). */
+/** Versión mediana (640px) para la tarjeta del listado en compu: "<foto>_card.webp" al lado de la original. */
+export const cardPathFor = (path: string) => path.replace(/\.webp$/, '_card.webp');
+
+/** Foto para la tarjeta del listado en compu: hasta 640px (si falta la mediana, la tarjeta usa la grande). */
 export const cardImageUrl = (path: string | null) => {
   if (!path) return '';
-  return isExternal(path) ? cloudinary(path, 'c_limit,w_640,f_auto,q_auto') : publicImageUrl(path);
+  return isExternal(path) ? cloudinary(path, 'c_limit,w_640,f_auto,q_auto') : publicImageUrl(cardPathFor(path));
 };
 
 /**
@@ -184,24 +187,55 @@ export async function fetchJobByAlias(alias: string): Promise<Job | null> {
   return data ? (await completar([toJob(data as JobRow)]))[0] : null;
 }
 
-/** Comprime la foto, sube la versión grande y una miniatura. Devuelve la ruta de la grande. */
-export async function uploadJobImage(userId: string, file: File): Promise<string> {
-  const [full, thumb] = await Promise.all([compressImage(file), compressImage(file, 320, 0.75)]);
-  const path = `${userId}/${crypto.randomUUID()}.webp`;
-  const opts = { contentType: 'image/webp', upsert: false };
+// Los nombres son únicos y nunca cambian: el navegador puede guardarlas un año (menos tráfico)
+const OPCIONES_FOTO = { contentType: 'image/webp', upsert: false, cacheControl: '31536000' };
 
-  const { error } = await supabase.storage.from(BUCKET).upload(path, full, opts);
+/** Comprime la foto y sube tres versiones: grande, mediana (tarjeta en compu) y miniatura. Devuelve la ruta de la grande. */
+export async function uploadJobImage(userId: string, file: File): Promise<string> {
+  const [full, card, thumb] = await Promise.all([
+    compressImage(file),
+    compressImage(file, 640, 0.8),
+    compressImage(file, 320, 0.75),
+  ]);
+  const path = `${userId}/${crypto.randomUUID()}.webp`;
+
+  const { error } = await supabase.storage.from(BUCKET).upload(path, full, OPCIONES_FOTO);
   if (error) throw new Error('No se pudo subir una de las fotos. Probá con otra.');
 
-  // Si falla la miniatura no pasa nada: el listado usa la foto grande.
-  await supabase.storage.from(BUCKET).upload(thumbPathFor(path), thumb, opts);
+  // Si fallan las chicas no pasa nada: el listado usa la foto grande.
+  await Promise.all([
+    supabase.storage.from(BUCKET).upload(cardPathFor(path), card, OPCIONES_FOTO),
+    supabase.storage.from(BUCKET).upload(thumbPathFor(path), thumb, OPCIONES_FOTO),
+  ]);
   return path;
+}
+
+/**
+ * Solo admin, una vez: crea la versión mediana de las fotos que se subieron antes de que existiera.
+ * Devuelve cuántas creó; las que ya la tenían se saltean.
+ */
+export async function generarVersionesMedianas(paths: string[], onProgreso?: (hechas: number, total: number) => void): Promise<number> {
+  const propias = [...new Set(paths.filter((p) => p && !isExternal(p)))];
+  let creadas = 0;
+  for (let i = 0; i < propias.length; i++) {
+    const p = propias[i];
+    try {
+      const resp = await fetch(publicImageUrl(p));
+      if (resp.ok) {
+        const card = await compressImage(await resp.blob(), 640, 0.8);
+        const { error } = await supabase.storage.from(BUCKET).upload(cardPathFor(p), card, OPCIONES_FOTO);
+        if (!error) creadas++;
+      }
+    } catch { /* sigue con la próxima */ }
+    onProgreso?.(i + 1, propias.length);
+  }
+  return creadas;
 }
 
 /** Borra fotos del storage (ignora las externas de Cloudinary). */
 export async function removeImages(paths: string[]): Promise<void> {
   const own = paths.filter(p => p && !isExternal(p));
-  if (own.length) await supabase.storage.from(BUCKET).remove([...own, ...own.map(thumbPathFor)]);
+  if (own.length) await supabase.storage.from(BUCKET).remove([...own, ...own.map(thumbPathFor), ...own.map(cardPathFor)]);
 }
 
 /** photoPaths: la primera es la portada, el resto la galería. */
