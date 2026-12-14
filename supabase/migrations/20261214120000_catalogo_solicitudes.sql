@@ -133,6 +133,7 @@ begin
   return v_id;
 end $$;
 revoke execute on function public.crear_solicitud_catalogo(text, text, text, text, text, text, text, boolean, text) from public;
+revoke execute on function public.crear_solicitud_catalogo(text, text, text, text, text, text, text, boolean, text) from anon;
 grant execute on function public.crear_solicitud_catalogo(text, text, text, text, text, text, text, boolean, text) to authenticated;
 
 -- 5) Admin: cambiar el estado de una solicitud
@@ -145,4 +146,5 @@ begin
   update public.catalogo_solicitudes set estado = p_estado where id = p_id;
 end $$;
 revoke execute on function public.estado_solicitud_catalogo(uuid, text) from public;
+revoke execute on function public.estado_solicitud_catalogo(uuid, text) from anon;
 grant execute on function public.estado_solicitud_catalogo(uuid, text) to authenticated;
