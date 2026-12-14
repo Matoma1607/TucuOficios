@@ -10,6 +10,7 @@ import { normalizeInstagram } from '../lib/instagram';
 import AliasField from './AliasField';
 import { INSTAGRAM_OFICIAL_URL } from '../lib/alias';
 import PorQueGratis from './PorQueGratis';
+import AvisoCatalogo, { vendeProductos } from './AvisoCatalogo';
 import RubrosExtra from './RubrosExtra';
 import CampoRubroOtro, { errorRubroOtro } from './CampoRubroOtro';
 import PhotoPicker, { PhotoItem } from './PhotoPicker';
@@ -251,6 +252,9 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                   La vamos a revisar y en cuanto se apruebe aparece en TucuOficios.
                   Mientras tanto la vas a ver en la página marcada como <strong>"En revisión"</strong>.
                 </p>
+                {vendeProductos([formData.category, ...(formData.extraCategories ?? [])]) && (
+                  <AvisoCatalogo variante="publicado" onIr={resetAndClose} className="-mt-4 mb-6" />
+                )}
                 <a
                   href={INSTAGRAM_OFICIAL_URL}
                   target="_blank"

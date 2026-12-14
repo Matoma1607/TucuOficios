@@ -6,6 +6,7 @@ import { buscarEnSitio } from '../lib/buscarChat';
 import { whatsappLink } from './JobCard';
 import IconoAsistente from './IconoAsistente';
 import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
+import { Link } from 'react-router-dom';
 import { nombreVisible, etiquetaRubro } from '../types';
 
 /** Si apareció por un rubro extra (pidió gasista y su rubro principal es Techos), se muestra primero ese */
@@ -27,6 +28,8 @@ interface Message {
   pedido?: PedidoChat;
   /** Botón "Ver todos en el sitio" con el rubro y la zona */
   verTodos?: { rubro: string | null; zona: string | null };
+  /** Link a la página del catálogo online */
+  catalogo?: boolean;
 }
 
 export interface PedidoChat { texto: string; rubro: string | null; zona: string | null }
@@ -92,6 +95,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       let extra: string | undefined;
       let pedido: PedidoChat | undefined;
       let verTodos: Message['verTodos'];
+      let catalogo = false;
       let rubrosPedidos: string[] = [];
       const urgente = tiene('urgente', 'urgencia', 'emergencia', 'hoy', ' ya', 'ahora', 'domingo', 'feriado', '24 hs', '24 horas', 'esta noche');
 
@@ -99,6 +103,9 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
 
       if (tiene('busco trabajo', 'busco empleo', 'empleo', 'curriculum', 'me postulo', 'postular', 'operario', 'atencion al cliente', 'vacante')) {
         response = "TucuOficios no es una bolsa de trabajo: acá la gente busca profesionales y emprendedores. Si ofrecés un servicio o un oficio, publicate gratis con 'Publicar oficio', y en 'Pedidos de vecinos' podés ver qué está necesitando la gente y escribirles.";
+      } else if (tiene('catalogo', 'tienda online', 'tienda virtual', 'tienda web', 'tienda en la web', 'vender mis productos', 'vender productos', 'vendo productos', 'mis productos', 'vender online', 'vender por internet')) {
+        response = "Sí. Para emprendedores que venden productos tenemos el catálogo online: una página con tu marca, tus productos con fotos y precios, y los pedidos te llegan por WhatsApp. El primer mes es gratis y el armado inicial lo hacemos nosotros. Después tiene un abono mensual, sin permanencia.";
+        catalogo = true;
       } else if (tiene('pedido', 'pedidos', 'dejar un pedido', 'pedir algo', 'como pido')) {
         response = "Si no encontrás a quien buscás, dejá un pedido: contás qué necesitás y en qué zona, lo revisamos y se publica en 'Pedidos de vecinos' por 7 días. Los profesionales que puedan hacerlo te escriben a tu WhatsApp. Es gratis.";
         pedido = { texto: '', rubro: null, zona: null };
@@ -123,7 +130,8 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       } else if (tiene('publicar', 'publico', 'anuncio', 'postear')) {
         response = "Para publicar tu oficio, tocá el botón naranja 'Publicar oficio' de arriba (en el celular está abajo). Entrás con tu cuenta de Google. Completás el formulario y listo: revisamos tu publicación y la aprobamos en el día.";
       } else if (tiene('gratis', 'precio', 'costo', 'pagar', 'cobran')) {
-        response = "Hoy publicar en TucuOficios es gratis: no te pedimos tarjeta, no cobramos comisión y los clientes te escriben directo a tu WhatsApp, sin intermediarios. Buscar y contactar profesionales tampoco tiene costo. Si en el futuro sumamos opciones pagas, van a ser opcionales y avisadas antes.";
+        response = "Hoy publicar en TucuOficios es gratis: no te pedimos tarjeta, no cobramos comisión y los clientes te escriben directo a tu WhatsApp, sin intermediarios. Buscar y contactar profesionales tampoco tiene costo. Aparte, para quien vende productos hay un catálogo online opcional, con 1 mes gratis.";
+        catalogo = true;
       } else if (busqueda) {
         rubrosPedidos = busqueda.rubros;
         const rubroId = busqueda.rubros[0] ?? null;
@@ -172,7 +180,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       if (!busqueda && response.startsWith('No encontré una respuesta')) contarChat('sin_resultados');
       setMessages(prev => [
         ...prev,
-        { role: 'assistant', content: response, ...(!resultados && pedido ? { pedido } : {}) },
+        { role: 'assistant', content: response, ...(!resultados && pedido ? { pedido } : {}), ...(catalogo ? { catalogo } : {}) },
         ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados, rubros: rubrosPedidos, verTodos, pedido }] : []),
       ]);
       setIsLoading(false);
@@ -297,6 +305,15 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
                   }`}>
                     {m.content}
                     {m.pedido && <div className="mt-2"><BotonPedido onClick={() => { contarChat('pedido'); onPedir(m.pedido!); }} /></div>}
+                    {m.catalogo && (
+                      <Link
+                        to="/catalogo"
+                        onClick={onClose}
+                        className="mt-2 flex w-fit items-center gap-1 text-xs font-semibold text-brand-dark hover:underline"
+                      >
+                        Ver el catálogo <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Link>
+                    )}
                   </div>
                   )}
                 </motion.div>
