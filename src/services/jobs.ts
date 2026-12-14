@@ -3,7 +3,7 @@ import type { Job } from '../types';
 import { compressImage } from '../lib/image';
 
 const BUCKET = 'job-images';
-export const MAX_PHOTOS = 3; // portada + 2 de galería (el plan gratis tiene 1 GB para fotos)
+export const MAX_PHOTOS = 5; // portada + 4 de galería (el plan gratis tiene 1 GB para fotos; la base acepta gallery <= 4)
 
 interface JobRow {
   id: string;
