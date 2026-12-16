@@ -36,8 +36,9 @@ export function cargarFuentesTienda() {
   document.head.appendChild(link);
 }
 
+/** Las fotos de la tienda de ejemplo son archivos del sitio ("/tienda-demo/..."); las demás están en Supabase. */
 export const fotoTiendaUrl = (path: string | null | undefined) =>
-  path ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : '';
+  !path ? '' : path.startsWith('/') ? path : supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 
 /** Versión chica (400px, ~25 KB) que se guarda al lado de cada foto: "<foto>_chica.webp". Para grillas y listas. */
 export const chicaPath = (path: string) => path.replace(/\.webp$/, '_chica.webp');
@@ -68,6 +69,11 @@ export interface Tienda {
   estilo: EstiloTienda;
   logo_path: string | null;
   categorias: string[];
+  entrega_retiro: boolean;
+  entrega_envio: boolean;
+  envio_zonas: string;
+  pagos: string;
+  es_demo?: boolean;
   activa_desde?: string;
 }
 
@@ -107,7 +113,7 @@ export async function productosDe(tiendaId: string): Promise<Producto[]> {
   return (data ?? []) as Producto[];
 }
 
-export type CambiosTienda = Partial<Pick<Tienda, 'nombre' | 'descripcion' | 'zona' | 'whatsapp' | 'instagram' | 'color' | 'estilo' | 'logo_path' | 'categorias'>>;
+export type CambiosTienda = Partial<Pick<Tienda, 'nombre' | 'descripcion' | 'zona' | 'whatsapp' | 'instagram' | 'color' | 'estilo' | 'logo_path' | 'categorias' | 'entrega_retiro' | 'entrega_envio' | 'envio_zonas' | 'pagos'>>;
 
 export async function guardarTienda(id: string, cambios: CambiosTienda): Promise<void> {
   const { error } = await supabase.from('tiendas').update(cambios).eq('id', id);
@@ -187,7 +193,15 @@ export function totalPedido(items: ItemPedido[]): number {
   return items.reduce((s, i) => s + (i.precio ?? 0) * i.cantidad, 0);
 }
 
-export function mensajePedido(items: ItemPedido[]): string {
+export interface DatosPedido {
+  entrega: 'retiro' | 'envio' | null;
+  /** zonas de envío de la tienda, para el texto */
+  envioZonas?: string;
+  nombre: string;
+  nota: string;
+}
+
+export function mensajePedido(items: ItemPedido[], d?: DatosPedido): string {
   const lineas = items.map((i) => {
     const op = i.opcion ? ` (${i.opcion})` : '';
     const precio = i.precio === null ? ' — a consultar' : ` — ${formatoPrecio(i.precio * i.cantidad)}`;
@@ -195,10 +209,15 @@ export function mensajePedido(items: ItemPedido[]): string {
   });
   const total = totalPedido(items);
   const hayConsultar = items.some((i) => i.precio === null);
+  const entrega = d?.entrega === 'retiro' ? 'Retiro en el local'
+    : d?.entrega === 'envio' ? 'Envío a domicilio' : '';
   return [
     '¡Hola! Quiero hacer este pedido:',
     ...lineas,
     total > 0 ? `Total: ${formatoPrecio(total)}${hayConsultar ? ' (más lo que hay que consultar)' : ''}` : '',
+    entrega ? `Entrega: ${entrega}` : '',
+    d?.nombre.trim() ? `Nombre: ${d.nombre.trim()}` : '',
+    d?.nota.trim() ? `Nota: ${d.nota.trim()}` : '',
     'Lo vi en tu catálogo de TucuOficios.',
   ].filter(Boolean).join('\n');
 }

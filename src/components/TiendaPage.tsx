@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, Instagram, Minus, Plus, Share2, ShoppingBag, Trash2, X, Loader2, Store } from 'lucide-react';
+import { ChevronLeft, Instagram, Minus, Plus, Share2, ShoppingBag, Trash2, X, Loader2, Store, Truck, Wallet, MapPin, Check } from 'lucide-react';
 import IconoWhatsApp from './IconoWhatsApp';
 import { instagramUrl } from '../lib/instagram';
+import { ABONO_MENSUAL } from '../services/catalogo';
 import {
   ACENTO, colorDe, estiloDe, cargarFuentesTienda, fotoTiendaUrl, fotoChicaUrl, formatoPrecio, tiendaPublica,
-  mensajePedido, totalPedido, type ItemPedido, type Producto, type TiendaConProductos,
+  mensajePedido, totalPedido, type ItemPedido, type Producto, type TiendaConProductos, type DatosPedido,
 } from '../services/tienda';
 
 const TINTA = '#16261D';
@@ -40,11 +41,14 @@ function FotoProducto({ p, suave, marca, className, chica = true }: { p: Product
   );
 }
 
-function leerCarrito(alias: string): ItemPedido[] {
+function leer<T>(clave: string, porDefecto: T): T {
   try {
-    const v = JSON.parse(localStorage.getItem(`tucu_pedido_${alias}`) ?? '[]');
-    return Array.isArray(v) ? v : [];
-  } catch { return []; }
+    const v = localStorage.getItem(clave);
+    return v === null ? porDefecto : (JSON.parse(v) as T);
+  } catch { return porDefecto; }
+}
+function guardar(clave: string, valor: unknown) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* sin almacenamiento: dura mientras esté abierta */ }
 }
 
 export default function TiendaPage() {
@@ -54,7 +58,11 @@ export default function TiendaPage() {
   const [categoria, setCategoria] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<Producto | null>(null);
   const [verPedido, setVerPedido] = useState(false);
-  const [items, setItems] = useState<ItemPedido[]>(() => leerCarrito(alias));
+  const [ejemplo, setEjemplo] = useState<string | null>(null);
+  const [items, setItems] = useState<ItemPedido[]>(() => {
+    const v = leer<ItemPedido[]>(`tucu_pedido_${alias}`, []);
+    return Array.isArray(v) ? v : [];
+  });
 
   useEffect(() => {
     cargarFuentesTienda();
@@ -69,15 +77,13 @@ export default function TiendaPage() {
     if (tienda) document.title = `${tienda.nombre} · Catálogo`;
   }, [tienda]);
 
-  // Si el emprendedor borró o cambió algo, se saca del pedido guardado
+  // Si el emprendedor borró o pausó algo, se saca del pedido guardado
   useEffect(() => {
     if (!tienda) return;
     setItems((prev) => prev.filter((i) => tienda.productos.some((p) => p.id === i.id && p.disponible)));
   }, [tienda]);
 
-  useEffect(() => {
-    try { localStorage.setItem(`tucu_pedido_${alias}`, JSON.stringify(items)); } catch { /* sin almacenamiento: el pedido dura mientras esté abierta */ }
-  }, [items, alias]);
+  useEffect(() => { guardar(`tucu_pedido_${alias}`, items); }, [items, alias]);
 
   const marca = tienda ? colorDe(tienda.color) : colorDe('verde');
   const fuente = tienda ? estiloDe(tienda.estilo).css : undefined;
@@ -110,20 +116,28 @@ export default function TiendaPage() {
     );
   }
 
+  const demo = !!tienda.es_demo;
   const visibles = tienda.productos.filter((p) => !categoria || p.categoria === categoria);
   const destacado = !categoria ? tienda.productos.find((p) => p.destacado && p.disponible) : undefined;
   const grilla = destacado ? visibles.filter((p) => p.id !== destacado.id) : visibles;
   const cantidad = items.reduce((s, i) => s + i.cantidad, 0);
   const total = totalPedido(items);
-  const linkPedido = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(mensajePedido(items))}`;
+  const enPedido = (id: string) => items.filter((i) => i.id === id).reduce((s, i) => s + i.cantidad, 0);
+  const consultaGeneral = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(`¡Hola! Vi tu catálogo en TucuOficios y quería hacerte una consulta.`)}`;
 
   const sumar = (p: Producto, opcion: string | null, n: number) => {
     setItems((prev) => {
       const i = prev.findIndex((x) => x.id === p.id && x.opcion === opcion);
-      if (i >= 0) return prev.map((x, k) => (k === i ? { ...x, cantidad: x.cantidad + n } : x));
-      return [...prev, { id: p.id, nombre: p.nombre, opcion, precio: p.precio, cantidad: n }];
+      if (i >= 0) {
+        const nueva = prev[i]!.cantidad + n;
+        return nueva <= 0 ? prev.filter((_, k) => k !== i) : prev.map((x, k) => (k === i ? { ...x, cantidad: nueva } : x));
+      }
+      return n > 0 ? [...prev, { id: p.id, nombre: p.nombre, opcion, precio: p.precio, cantidad: n }] : prev;
     });
   };
+
+  // "+" de la tarjeta: suma directo; si hay que elegir una opción, abre la ficha
+  const agregarRapido = (p: Producto) => (p.opciones.length > 0 ? setAbierto(p) : sumar(p, null, 1));
 
   const compartir = async () => {
     const url = `${location.origin}/tienda/${tienda.alias}`;
@@ -133,20 +147,43 @@ export default function TiendaPage() {
     } catch { /* lo canceló */ }
   };
 
+  const chips = [
+    tienda.entrega_envio && { icono: Truck, texto: tienda.envio_zonas ? `Envíos a ${tienda.envio_zonas}` : 'Envíos a domicilio' },
+    tienda.entrega_retiro && { icono: MapPin, texto: 'Retiro en el local' },
+    tienda.pagos && { icono: Wallet, texto: tienda.pagos },
+  ].filter(Boolean) as { icono: typeof Truck; texto: string }[];
+
   return (
     <div className="min-h-screen bg-white text-[#2D3038]" style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}>
+      {demo && (
+        <div className="bg-[#FFF4D6] text-[#5B4300] text-[13px] sm:text-sm">
+          <div className="max-w-5xl mx-auto px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <p><b>Tienda de ejemplo:</b> probá armar un pedido, no se envía.</p>
+            <Link to="/catalogo" className="font-bold underline underline-offset-2">Quiero una igual</Link>
+          </div>
+        </div>
+      )}
+
       {/* Cabecera con el color de la marca */}
-      <header style={{ background: marca.hex }} className="text-white">
+      <header className="text-white" style={{ background: marca.hex }}>
         <div className="max-w-5xl mx-auto px-5 pt-6 pb-6 sm:pt-10 sm:pb-9">
-          <div className="flex items-center justify-between mb-5 sm:mb-7">
+          <div className="flex items-center justify-between mb-5 sm:mb-6">
             {tienda.logo_path ? (
-              <img src={fotoTiendaUrl(tienda.logo_path)} alt={`Logo de ${tienda.nombre}`} className="w-12 h-12 rounded-full object-cover bg-white" />
+              <img src={fotoTiendaUrl(tienda.logo_path)} alt={`Logo de ${tienda.nombre}`}
+                className="w-12 h-12 rounded-full object-cover bg-white" />
             ) : (
-              <span className="w-12 h-12 rounded-full grid place-items-center font-bold text-lg" style={{ background: ACENTO, color: TINTA, fontFamily: fuente }} aria-hidden="true">
+              <span className="w-12 h-12 rounded-full grid place-items-center font-bold text-lg"
+                style={{ background: ACENTO, color: TINTA, fontFamily: fuente }} aria-hidden="true">
                 {iniciales(tienda.nombre)}
               </span>
             )}
             <div className="flex gap-2">
+              <a href={demo ? undefined : consultaGeneral} onClick={demo ? () => setEjemplo('¡Hola! Vi tu catálogo en TucuOficios y quería hacerte una consulta.') : undefined}
+                target="_blank" rel="noopener noreferrer" aria-label={`Escribirle a ${tienda.nombre} por WhatsApp`} role={demo ? 'button' : undefined}
+                className="h-10 pl-3 pr-3.5 rounded-full bg-white/95 text-[#0B2B17] font-bold text-sm inline-flex items-center gap-1.5 hover:bg-white cursor-pointer">
+                <IconoWhatsApp className="w-[18px] h-[18px] text-[#128C4A]" aria-hidden="true" />
+                <span className="hidden min-[380px]:inline">Consultar</span>
+              </a>
               {tienda.instagram && (
                 <a href={instagramUrl(tienda.instagram)} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de ${tienda.nombre}`}
                   className="w-10 h-10 rounded-full border-[1.5px] border-white/35 grid place-items-center hover:bg-white/10">
@@ -163,11 +200,20 @@ export default function TiendaPage() {
           </h1>
           {tienda.descripcion && <p className="mt-3 text-[15px] sm:text-lg leading-snug text-white/85 max-w-xl">{tienda.descripcion}</p>}
           {tienda.zona && <p className="mt-3 text-[13px] sm:text-sm text-white/70">{tienda.zona}</p>}
+          {chips.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {chips.map(({ icono: Icono, texto }) => (
+                <li key={texto} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-white/90" style={{ background: 'rgba(255,255,255,.12)' }}>
+                  <Icono className="w-3.5 h-3.5 flex-none" aria-hidden="true" />{texto}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </header>
 
       {/* Categorías */}
-      {cats.length > 0 && (
+      {cats.length > 1 && (
         <nav aria-label="Categorías" className="sticky top-0 z-20 bg-white border-b border-[#E7E8EB]">
           <div className="max-w-5xl mx-auto px-5 flex gap-6 overflow-x-auto text-[14.5px] font-semibold text-[#6A6F7B] [scrollbar-width:none]">
             {[null, ...cats].map((c) => (
@@ -193,53 +239,83 @@ export default function TiendaPage() {
         {destacado && (
           <>
             <h2 className="text-[19px] font-bold" style={{ color: TINTA, fontFamily: fuente }}>Lo más pedido</h2>
-            <button onClick={() => setAbierto(destacado)} className="mt-3 relative block w-full text-left rounded-[18px] overflow-hidden bg-[#E5E2DD] sm:max-w-2xl">
-              <FotoProducto p={destacado} chica={false} suave={marca.suave} marca={marca.hex} className="block w-full h-[262px] sm:h-[320px]" />
-              <EtiquetaPrecio precio={destacado.precio} className="absolute top-3.5 left-3.5 !text-[17px]" />
-              <span className="absolute inset-x-0 bottom-0 pt-11 pb-3.5 px-4 flex items-end justify-between text-white" style={{ background: 'linear-gradient(rgba(10,12,10,0), rgba(10,12,10,.62))' }}>
-                <span className="min-w-0">
+            {/* Celu: foto grande con el nombre encima */}
+            <div className="sm:hidden mt-3 relative rounded-[18px] overflow-hidden bg-[#E5E2DD]">
+              <button onClick={() => setAbierto(destacado)} className="block w-full text-left" aria-label={`Ver ${destacado.nombre}`}>
+                <FotoProducto p={destacado} chica={false} suave={marca.suave} marca={marca.hex} className="block w-full h-[262px] object-[center_62%]" />
+                <EtiquetaPrecio precio={destacado.precio} className="absolute top-3.5 left-3.5 !text-[17px]" />
+                <span className="absolute inset-x-0 bottom-0 pt-11 pb-3.5 pl-4 pr-36 text-white" style={{ background: 'linear-gradient(rgba(10,12,10,0), rgba(10,12,10,.62))' }}>
                   <b className="block text-[17px] truncate">{destacado.nombre}</b>
                   {destacado.descripcion && <span className="block text-[13px] opacity-85 truncate">{destacado.descripcion}</span>}
                 </span>
-                <span className="flex-none w-10 h-10 rounded-full grid place-items-center" style={{ background: ACENTO, color: TINTA }} aria-hidden="true">
-                  <Plus className="w-[18px] h-[18px]" strokeWidth={2.6} />
-                </span>
+              </button>
+              <span className="absolute right-4 bottom-3.5">
+                <BotonAgregar n={enPedido(destacado.id)} marca={marca.hex} suave={ACENTO} tinta={TINTA}
+                  onSumar={() => agregarRapido(destacado)} onRestar={() => sumar(destacado, null, -1)} conOpciones={destacado.opciones.length > 0} nombre={destacado.nombre} />
               </span>
-            </button>
+            </div>
+
+            {/* Compu: vidriera en dos mitades, la foto entera a la izquierda */}
+            <div className="hidden sm:grid grid-cols-2 mt-3 rounded-[22px] overflow-hidden border border-[#E7E8EB]" style={{ background: marca.suave }}>
+              <button onClick={() => setAbierto(destacado)} className="block bg-[#E5E2DD]" aria-label={`Ver ${destacado.nombre}`}>
+                <FotoProducto p={destacado} chica={false} suave={marca.suave} marca={marca.hex} className="block w-full aspect-square" />
+              </button>
+              <div className="flex flex-col justify-center p-8 lg:p-12">
+                <EtiquetaPrecio precio={destacado.precio} grande className="self-start" />
+                <h3 className="mt-5 text-3xl lg:text-[40px] font-extrabold leading-[1.05] tracking-[-0.01em] text-[#16261D]"
+                  style={{ fontFamily: fuente, fontVariationSettings: tienda.estilo === 'moderna' ? "'wdth' 90" : undefined }}>
+                  {destacado.nombre}
+                </h3>
+                {destacado.descripcion && <p className="mt-3 text-base lg:text-[17px] leading-relaxed text-[#4B4F5A] max-w-md">{destacado.descripcion}</p>}
+                <div className="mt-7 flex flex-wrap items-center gap-4">
+                  <BotonAgregar n={enPedido(destacado.id)} marca={marca.hex} suave={marca.hex} tinta="#FFFFFF"
+                    onSumar={() => agregarRapido(destacado)} onRestar={() => sumar(destacado, null, -1)} conOpciones={destacado.opciones.length > 0} nombre={destacado.nombre} />
+                  <button onClick={() => setAbierto(destacado)} className="text-sm font-semibold underline underline-offset-2" style={{ color: marca.hex }}>Ver detalle</button>
+                </div>
+              </div>
+            </div>
             <h2 className="mt-7 text-[19px] font-bold" style={{ color: TINTA, fontFamily: fuente }}>Todo el catálogo</h2>
           </>
         )}
 
-        <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-[18px] ${destacado ? 'mt-3' : ''}`}>
+        <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-5 ${destacado ? 'mt-3' : ''}`}>
           {grilla.map((p) => (
-            <button key={p.id} onClick={() => setAbierto(p)} className="text-left flex flex-col gap-2.5 group">
-              <span className="relative block rounded-[14px] overflow-hidden bg-[#E5E2DD]">
+            <div key={p.id} className="flex flex-col gap-2">
+              <button onClick={() => setAbierto(p)} className="relative block rounded-[14px] overflow-hidden bg-[#E5E2DD]" aria-label={`Ver ${p.nombre}`}>
                 <FotoProducto p={p} suave={marca.suave} marca={marca.hex} className={`block w-full aspect-square ${p.disponible ? '' : 'opacity-50 grayscale'}`} />
                 {p.disponible ? (
                   <EtiquetaPrecio precio={p.precio} className="absolute bottom-2.5 left-2" />
                 ) : (
                   <span className="absolute bottom-2.5 left-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-gray-700">Sin stock</span>
                 )}
-              </span>
-              <span className="flex items-start justify-between gap-2">
-                <span className="text-sm font-semibold leading-snug text-[#2D3038] group-hover:underline">{p.nombre}</span>
-                {p.disponible && (
-                  <span className="flex-none w-[34px] h-[34px] rounded-full grid place-items-center" style={{ background: marca.suave, color: marca.hex }} aria-hidden="true">
-                    <Plus className="w-4 h-4" strokeWidth={2.6} />
-                  </span>
-                )}
-              </span>
-            </button>
+              </button>
+              <button onClick={() => setAbierto(p)} className="text-left text-sm font-semibold leading-snug text-[#2D3038] hover:underline">{p.nombre}</button>
+              {p.disponible && (
+                <BotonAgregar n={enPedido(p.id)} marca={marca.hex} suave={marca.suave} tinta={marca.hex} ancho
+                  onSumar={() => agregarRapido(p)} onRestar={() => sumar(p, null, -1)} conOpciones={p.opciones.length > 0} nombre={p.nombre} />
+              )}
+            </div>
           ))}
         </div>
+
+        {demo && (
+          <section className="mt-12 rounded-3xl p-6 sm:p-8 text-white" style={{ background: TINTA }}>
+            <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight" style={{ fontFamily: fuente }}>¿Querés una igual para tu negocio?</h2>
+            <p className="mt-2 text-white/80 max-w-lg">Con tu marca, tus fotos y tus precios. Los pedidos te llegan ordenados a tu WhatsApp. Sin comisiones por venta.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <Link to="/catalogo" className="h-12 px-6 inline-flex items-center rounded-xl bg-brand-strong text-brand-dark font-extrabold">Quiero mi catálogo</Link>
+              <span className="text-sm text-white/75">1 mes gratis. Después ${ABONO_MENSUAL.toLocaleString('es-AR')} por mes, sin permanencia.</span>
+            </div>
+          </section>
+        )}
       </main>
 
-      <footer className="border-t border-[#E7E8EB] bg-[#FAFAFA]">
+      <div role="contentinfo" className="border-t border-[#E7E8EB]" style={{ background: '#FAFAFA' }}>
         <div className="max-w-5xl mx-auto px-5 py-6 pb-28 text-sm text-gray-600 flex flex-wrap gap-x-2 gap-y-1">
           <span>Catálogo hecho con <Link to="/" className="font-semibold text-gray-900 hover:underline">TucuOficios</Link>.</span>
           <Link to="/catalogo" className="font-semibold underline underline-offset-2" style={{ color: marca.hex }}>Quiero el mío</Link>
         </div>
-      </footer>
+      </div>
 
       {/* Barra del pedido */}
       {cantidad > 0 && (
@@ -252,11 +328,11 @@ export default function TiendaPage() {
                 {total > 0 && <b className="block text-base">{formatoPrecio(total)}</b>}
               </span>
             </button>
-            <a href={linkPedido} target="_blank" rel="noopener noreferrer"
+            <button onClick={() => setVerPedido(true)}
               className="flex-none whitespace-nowrap h-11 rounded-[22px] bg-[#25D366] text-[#0B2B17] font-extrabold text-sm flex items-center gap-2 px-4">
               <IconoWhatsApp className="w-[18px] h-[18px]" aria-hidden="true" />
-              Enviar pedido
-            </a>
+              Hacer pedido
+            </button>
           </div>
         </div>
       )}
@@ -267,45 +343,46 @@ export default function TiendaPage() {
           tienda={tienda}
           fuente={fuente}
           onCerrar={() => setAbierto(null)}
+          onConsultar={demo ? (texto) => { setAbierto(null); setEjemplo(texto); } : undefined}
           onSumar={(opcion, n) => { sumar(abierto, opcion, n); setAbierto(null); }}
         />
       )}
 
       {verPedido && (
-        <Hoja onCerrar={() => setVerPedido(false)} titulo="Tu pedido">
-          <ul className="divide-y divide-gray-100">
-            {items.map((i, k) => (
-              <li key={`${i.id}-${i.opcion}`} className="py-3 flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-gray-900 truncate">{i.nombre}</p>
-                  <p className="text-sm text-gray-500">{i.opcion ? `${i.opcion} · ` : ''}{formatoPrecio(i.precio)}</p>
-                </div>
-                <Cantidad
-                  valor={i.cantidad}
-                  onCambiar={(n) => setItems((prev) => (n <= 0 ? prev.filter((_, j) => j !== k) : prev.map((x, j) => (j === k ? { ...x, cantidad: n } : x))))}
-                />
-              </li>
-            ))}
-          </ul>
-          {items.length > 0 ? (
-            <>
-              <p className="mt-3 flex justify-between font-bold text-gray-900"><span>Total</span><span>{formatoPrecio(total)}</span></p>
-              {items.some((i) => i.precio === null) && <p className="mt-1 text-xs text-gray-500">Algunos productos tienen precio a consultar.</p>}
-              <a href={linkPedido} target="_blank" rel="noopener noreferrer"
-                className="mt-4 h-12 rounded-3xl bg-[#25D366] text-[#0B2B17] font-extrabold flex items-center justify-center gap-2">
-                <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
-                Enviar pedido por WhatsApp
-              </a>
-              <button onClick={() => setItems([])} className="mt-2 w-full py-2 text-sm text-gray-500 inline-flex items-center justify-center gap-1.5 hover:text-gray-800">
-                <Trash2 className="w-4 h-4" aria-hidden="true" /> Vaciar pedido
-              </button>
-            </>
-          ) : (
-            <p className="py-6 text-center text-gray-500">Tu pedido está vacío.</p>
-          )}
-        </Hoja>
+        <HojaPedido
+          tienda={tienda}
+          items={items}
+          setItems={setItems}
+          onCerrar={() => setVerPedido(false)}
+          onEjemplo={(texto) => { setVerPedido(false); setEjemplo(texto); }}
+        />
       )}
+
+      {ejemplo !== null && <MensajeEjemplo texto={ejemplo} tienda={tienda} onCerrar={() => setEjemplo(null)} />}
     </div>
+  );
+}
+
+/** "+ Agregar" de cada producto; si ya está en el pedido, se vuelve "– n +" */
+function BotonAgregar({ n, marca, suave, tinta, ancho = false, conOpciones, nombre, onSumar, onRestar }: {
+  n: number; marca: string; suave: string; tinta: string; ancho?: boolean; conOpciones: boolean; nombre: string; onSumar: () => void; onRestar: () => void;
+}) {
+  if (n > 0 && !conOpciones) {
+    return (
+      <span className={`h-10 rounded-full flex items-center justify-between font-bold text-white ${ancho ? 'w-full' : 'w-[124px]'}`} style={{ background: marca }}>
+        <button onClick={onRestar} aria-label={`Sacar un ${nombre}`} className="w-10 h-10 grid place-items-center"><Minus className="w-4 h-4" strokeWidth={2.6} /></button>
+        <span aria-live="polite">{n}</span>
+        <button onClick={onSumar} aria-label={`Sumar otro ${nombre}`} className="w-10 h-10 grid place-items-center"><Plus className="w-4 h-4" strokeWidth={2.6} /></button>
+      </span>
+    );
+  }
+  return (
+    <button onClick={onSumar} aria-label={`Agregar ${nombre} al pedido`}
+      className={`h-10 rounded-full inline-flex items-center justify-center gap-1.5 text-sm font-bold ${ancho ? 'w-full' : 'px-4'}`}
+      style={{ background: suave, color: tinta }}>
+      {n > 0 ? <Check className="w-4 h-4" strokeWidth={2.6} /> : <Plus className="w-4 h-4" strokeWidth={2.6} />}
+      {n > 0 ? `${n} en el pedido` : 'Agregar'}
+    </button>
   );
 }
 
@@ -320,7 +397,7 @@ function Cantidad({ valor, onCambiar }: { valor: number; onCambiar: (n: number) 
 }
 
 /** Hoja que sube desde abajo en el celu y queda centrada en compu */
-function Hoja({ children, onCerrar, titulo }: { children: React.ReactNode; onCerrar: () => void; titulo?: string }) {
+function Hoja({ children, onCerrar, titulo, ancho = 'sm:max-w-md' }: { children: React.ReactNode; onCerrar: () => void; titulo?: string; ancho?: string }) {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
     document.addEventListener('keydown', tecla);
@@ -331,7 +408,7 @@ function Hoja({ children, onCerrar, titulo }: { children: React.ReactNode; onCer
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45" onClick={onCerrar}>
       <div role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl">
+        className={`w-full ${ancho} max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl`}>
         {titulo && (
           <div className="flex items-center justify-between px-5 pt-5">
             <h2 className="text-lg font-bold text-gray-900">{titulo}</h2>
@@ -345,26 +422,149 @@ function Hoja({ children, onCerrar, titulo }: { children: React.ReactNode; onCer
   );
 }
 
-function FichaProducto({ p, tienda, fuente, onCerrar, onSumar }: {
-  p: Producto; tienda: TiendaConProductos; fuente?: string; onCerrar: () => void; onSumar: (opcion: string | null, n: number) => void;
+function HojaPedido({ tienda, items, setItems, onCerrar, onEjemplo }: {
+  tienda: TiendaConProductos; items: ItemPedido[]; setItems: React.Dispatch<React.SetStateAction<ItemPedido[]>>;
+  onCerrar: () => void; onEjemplo: (texto: string) => void;
+}) {
+  const marca = colorDe(tienda.color);
+  const ambas = tienda.entrega_retiro && tienda.entrega_envio;
+  const [entrega, setEntrega] = useState<DatosPedido['entrega']>(
+    tienda.entrega_envio && !tienda.entrega_retiro ? 'envio' : tienda.entrega_retiro && !tienda.entrega_envio ? 'retiro' : null,
+  );
+  const [nombre, setNombre] = useState(() => leer<string>('tucu_mi_nombre', ''));
+  const [nota, setNota] = useState('');
+  const [falta, setFalta] = useState(false);
+  const total = totalPedido(items);
+  const texto = mensajePedido(items, { entrega, envioZonas: tienda.envio_zonas, nombre, nota });
+  const link = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(texto)}`;
+
+  const enviar = (e: React.MouseEvent) => {
+    if (ambas && !entrega) { e.preventDefault(); setFalta(true); return; }
+    guardar('tucu_mi_nombre', nombre.trim());
+    if (tienda.es_demo) { e.preventDefault(); onEjemplo(texto); }
+  };
+
+  return (
+    <Hoja onCerrar={onCerrar} titulo="Tu pedido">
+      <ul className="divide-y divide-gray-100">
+        {items.map((i, k) => (
+          <li key={`${i.id}-${i.opcion}`} className="py-3 flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-gray-900 truncate">{i.nombre}</p>
+              <p className="text-sm text-gray-500">{i.opcion ? `${i.opcion} · ` : ''}{formatoPrecio(i.precio)}</p>
+            </div>
+            <Cantidad
+              valor={i.cantidad}
+              onCambiar={(n) => setItems((prev) => (n <= 0 ? prev.filter((_, j) => j !== k) : prev.map((x, j) => (j === k ? { ...x, cantidad: n } : x))))}
+            />
+          </li>
+        ))}
+      </ul>
+
+      {items.length === 0 ? (
+        <p className="py-6 text-center text-gray-500">Tu pedido está vacío.</p>
+      ) : (
+        <>
+          <p className="mt-3 flex justify-between font-bold text-gray-900"><span>Total</span><span>{formatoPrecio(total)}</span></p>
+          {items.some((i) => i.precio === null) && <p className="mt-1 text-xs text-gray-500">Algunos productos tienen precio a consultar.</p>}
+
+          {ambas && (
+            <fieldset className="mt-5">
+              <legend className={`text-sm font-bold mb-2 ${falta && !entrega ? 'text-red-700' : 'text-gray-800'}`}>¿Cómo lo recibís?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { id: 'retiro', titulo: 'Retiro en el local', sub: tienda.zona || 'Gratis' },
+                  { id: 'envio', titulo: 'Envío a domicilio', sub: tienda.envio_zonas || 'A coordinar' },
+                ] as const).map((o) => (
+                  <button key={o.id} onClick={() => { setEntrega(o.id); setFalta(false); }} aria-pressed={entrega === o.id}
+                    className="text-left rounded-2xl px-3.5 py-3 border-[1.5px]"
+                    style={entrega === o.id ? { borderColor: marca.hex, background: marca.suave, borderWidth: 2 } : { borderColor: falta ? '#F2B8B5' : '#D5D7DC' }}>
+                    <b className="block text-sm text-gray-900">{o.titulo}</b>
+                    <span className="block text-xs text-gray-500 leading-snug mt-0.5">{o.sub}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <label className="block mt-4 text-sm font-bold text-gray-800">Tu nombre
+            <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} autoComplete="given-name"
+              className="mt-1.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-[15px] font-normal focus:outline-none focus:ring-2" style={{ ['--tw-ring-color' as string]: marca.hex }} />
+          </label>
+          <label className="block mt-3 text-sm font-bold text-gray-800">Nota <span className="font-normal text-gray-500">(opcional)</span>
+            <input value={nota} onChange={(e) => setNota(e.target.value)} maxLength={200} placeholder="Ej.: es para regalo, paso a la tarde"
+              className="mt-1.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-[15px] font-normal focus:outline-none focus:ring-2" style={{ ['--tw-ring-color' as string]: marca.hex }} />
+          </label>
+          {tienda.pagos && <p className="mt-3 text-xs text-gray-500">Formas de pago: {tienda.pagos}</p>}
+
+          <a href={link} target="_blank" rel="noopener noreferrer" onClick={enviar}
+            className="mt-5 h-12 rounded-3xl bg-[#25D366] text-[#0B2B17] font-extrabold flex items-center justify-center gap-2">
+            <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
+            Enviar pedido por WhatsApp
+          </a>
+          {falta && !entrega && <p className="mt-2 text-center text-sm text-red-700">Elegí cómo lo recibís.</p>}
+          <button onClick={() => setItems([])} className="mt-2 w-full py-2 text-sm text-gray-500 inline-flex items-center justify-center gap-1.5 hover:text-gray-800">
+            <Trash2 className="w-4 h-4" aria-hidden="true" /> Vaciar pedido
+          </button>
+        </>
+      )}
+    </Hoja>
+  );
+}
+
+/** Solo en la tienda de ejemplo: muestra cómo le llega el mensaje al emprendedor */
+function MensajeEjemplo({ texto, tienda, onCerrar }: { texto: string; tienda: TiendaConProductos; onCerrar: () => void }) {
+  const hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  return (
+    <Hoja onCerrar={onCerrar}>
+      <div className="flex items-center gap-3 px-4 py-3 bg-[#075E54] text-white sm:rounded-t-3xl rounded-t-3xl">
+        <span className="w-9 h-9 rounded-full bg-white/20 grid place-items-center font-bold text-sm">{iniciales(tienda.nombre)}</span>
+        <span className="min-w-0">
+          <b className="block text-[15px] leading-tight truncate">Así le llega a {tienda.nombre}</b>
+          <span className="text-xs text-white/75">Ejemplo: este pedido no se envió</span>
+        </span>
+        <button onClick={onCerrar} aria-label="Cerrar" className="ml-auto w-9 h-9 rounded-full grid place-items-center hover:bg-white/10"><X className="w-5 h-5" /></button>
+      </div>
+      <div className="px-4 py-5 bg-[#ECE5DD]">
+        <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-[#D9FDD3] px-3.5 pt-2.5 pb-1.5 text-[14px] leading-relaxed text-[#111B21] whitespace-pre-line shadow-sm">
+          {texto}
+          <span className="block text-right text-[11px] text-[#667781] mt-1">{hora} ✓✓</span>
+        </div>
+      </div>
+      <div className="px-5 py-5">
+        <p className="font-bold text-gray-900">El pedido llega completo y ordenado, sin idas y vueltas.</p>
+        <p className="mt-1 text-sm text-gray-600">¿Querés una tienda así para tu negocio? Probala 1 mes gratis.</p>
+        <div className="mt-4 flex gap-2">
+          <Link to="/catalogo" className="flex-1 h-12 rounded-xl bg-brand-strong text-brand-dark font-extrabold grid place-items-center">Quiero mi catálogo</Link>
+          <button onClick={onCerrar} className="h-12 px-4 rounded-xl border border-gray-300 font-semibold text-gray-700">Seguir probando</button>
+        </div>
+      </div>
+    </Hoja>
+  );
+}
+
+function FichaProducto({ p, tienda, fuente, onCerrar, onSumar, onConsultar }: {
+  p: Producto; tienda: TiendaConProductos; fuente?: string; onCerrar: () => void;
+  onSumar: (opcion: string | null, n: number) => void; onConsultar?: (texto: string) => void;
 }) {
   const marca = colorDe(tienda.color);
   const [opcion, setOpcion] = useState<string | null>(p.opciones[0] ?? null);
   const [n, setN] = useState(1);
   const [foto, setFoto] = useState(0);
   const fotos = p.fotos.map(fotoTiendaUrl);
-  const consulta = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(`¡Hola! Quería consultar por «${p.nombre}». Lo vi en tu catálogo de TucuOficios.`)}`;
+  const textoConsulta = `¡Hola! Quería consultar por «${p.nombre}». Lo vi en tu catálogo de TucuOficios.`;
+  const consulta = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(textoConsulta)}`;
 
   return (
     <Hoja onCerrar={onCerrar}>
       <div className="relative">
         {fotos.length > 0 ? (
           <div
-            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none]"
+            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] rounded-t-3xl"
             onScroll={(e) => setFoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
           >
             {fotos.map((u, i) => (
-              <img key={u} src={u} alt={i === 0 ? p.nombre : ''} className="snap-center flex-none w-full aspect-square object-cover sm:rounded-t-3xl" />
+              <img key={u} src={u} alt={i === 0 ? p.nombre : ''} className="snap-center flex-none w-full aspect-square object-cover" />
             ))}
           </div>
         ) : (
@@ -414,7 +614,9 @@ function FichaProducto({ p, tienda, fuente, onCerrar, onSumar }: {
             </button>
           </div>
         ) : (
-          <a href={consulta} target="_blank" rel="noopener noreferrer" className="mt-5 h-12 rounded-3xl border-[1.5px] border-[#D5D7DC] font-semibold flex items-center justify-center gap-2">
+          <a href={onConsultar ? undefined : consulta} onClick={onConsultar ? () => onConsultar(textoConsulta) : undefined}
+            target="_blank" rel="noopener noreferrer" role={onConsultar ? 'button' : undefined}
+            className="mt-5 h-12 rounded-3xl border-[1.5px] border-[#D5D7DC] font-semibold flex items-center justify-center gap-2 cursor-pointer">
             <IconoWhatsApp className="w-5 h-5" aria-hidden="true" /> Consultar cuándo vuelve
           </a>
         )}

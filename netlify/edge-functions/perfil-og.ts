@@ -155,6 +155,48 @@ export default async (request: Request, context: Context) => {
     return new Response(html, { status: response.status, headers });
   }
 
+  // /tienda/<alias>: vista previa con el nombre de la tienda y la foto de su producto principal
+  if (partes[0] === 'tienda' && partes.length === 2 && ALIAS.test(partes[1])) {
+    const response = await context.next();
+    const supabaseUrl = Netlify.env.get('VITE_SUPABASE_URL');
+    const key = Netlify.env.get('VITE_SUPABASE_ANON_KEY');
+    if (!supabaseUrl || !key || !(response.headers.get('content-type') ?? '').includes('text/html')) return response;
+    try {
+      const res = await fetch(`${supabaseUrl}/rest/v1/rpc/tienda_publica`, {
+        method: 'POST',
+        headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_alias: partes[1] }),
+      });
+      if (!res.ok) return response;
+      const t = (await res.json()) as null | {
+        alias: string; nombre: string; descripcion: string; zona: string;
+        productos: { fotos: string[]; destacado: boolean; disponible: boolean }[];
+      };
+      if (!t) return response;
+      const principal = t.productos.find((p) => p.destacado && p.disponible && p.fotos.length) ?? t.productos.find((p) => p.fotos.length);
+      const foto = principal?.fotos[0];
+      const image = !foto ? '' : foto.startsWith('/') ? `${SITE}${foto}` : `${supabaseUrl}/storage/v1/object/public/tiendas/${foto}`;
+      const title = escapeHtml(`${t.nombre} · Catálogo online`);
+      const description = escapeHtml(t.descripcion || `Mirá los productos de ${t.nombre} y hacé tu pedido por WhatsApp.`);
+      const pageUrl = escapeHtml(`${SITE}/tienda/${t.alias}`);
+      let html = await response.text();
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+      html = setMeta(html, 'name', 'description', description);
+      html = setMeta(html, 'property', 'og:type', 'website');
+      html = setMeta(html, 'property', 'og:url', pageUrl);
+      html = html.replace('</head>', `    <link rel="canonical" href="${pageUrl}" />\n  </head>`);
+      html = setMeta(html, 'property', 'og:title', title);
+      html = setMeta(html, 'property', 'og:description', description);
+      if (image) html = setMeta(html, 'property', 'og:image', escapeHtml(image));
+      const headers = new Headers(response.headers);
+      headers.delete('content-length');
+      headers.set('cache-control', 'public, max-age=0, must-revalidate');
+      return new Response(html, { status: response.status, headers });
+    } catch {
+      return response;
+    }
+  }
+
   // /p/<id>/... (link viejo) o /<alias> (link corto); cualquier otra cosa pasa de largo
   let filtro = '';
   if (partes[0] === 'p' && UUID.test(partes[1] ?? '')) {
@@ -216,7 +258,7 @@ export default async (request: Request, context: Context) => {
 };
 
 export const config = {
-  path: ['/p/*', '/*'],
+  path: ['/p/*', '/tienda/*', '/*'],
   // Archivos (js, css, imágenes, sitemap...) nunca son perfiles
   excludedPath: ['/assets/*', '/*.*'],
 };
