@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Store } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { MessageCircle, Pencil, Store } from 'lucide-react';
 import { cambiarEstadoSolicitud, listarSolicitudes, type Solicitud } from '../services/catalogo';
 
 const ESTADOS: { id: Solicitud['estado']; label: string }[] = [
   { id: 'pendiente', label: 'Pendiente' },
   { id: 'contactado', label: 'Contactado' },
   { id: 'activo', label: 'Activo' },
+  { id: 'pausado', label: 'Pausado' },
   { id: 'rechazado', label: 'Rechazado' },
 ];
 
@@ -13,6 +15,7 @@ const COLOR: Record<Solicitud['estado'], string> = {
   pendiente: 'bg-orange-50 text-orange-800 border-orange-200',
   contactado: 'bg-blue-50 text-blue-800 border-blue-200',
   activo: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  pausado: 'bg-amber-50 text-amber-900 border-amber-200',
   rechazado: 'bg-gray-100 text-gray-600 border-gray-200',
 };
 
@@ -72,7 +75,13 @@ export default function SolicitudesCatalogo() {
                     Aceptó condiciones v{s.condiciones_version} el {fecha(s.acepto_en)}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(s.estado === 'activo' || s.estado === 'pausado') && (
+                    <Link to={`/mi-tienda?alias=${s.alias}`}
+                      className="h-10 px-3 inline-flex items-center gap-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-sm font-semibold text-gray-800">
+                      <Pencil className="w-4 h-4" aria-hidden="true" /> Editar tienda
+                    </Link>
+                  )}
                   <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noopener noreferrer"
                     className="h-10 px-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
                     <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp

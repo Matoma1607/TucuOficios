@@ -52,7 +52,7 @@ export interface Solicitud {
   en_directorio: boolean;
   condiciones_version: string;
   acepto_en: string;
-  estado: 'pendiente' | 'contactado' | 'activo' | 'rechazado';
+  estado: 'pendiente' | 'contactado' | 'activo' | 'pausado' | 'rechazado';
   created_at: string;
 }
 
