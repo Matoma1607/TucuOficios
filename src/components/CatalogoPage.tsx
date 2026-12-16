@@ -116,7 +116,8 @@ const TEXTO_ALIAS: Record<EstadoAliasTienda, string> = {
 const TEXTO_ESTADO: Record<Solicitud['estado'], string> = {
   pendiente: 'La recibimos. Te vamos a escribir por WhatsApp para armar tu catálogo.',
   contactado: 'Ya estamos en contacto por WhatsApp para armar tu catálogo.',
-  activo: 'Tu catálogo está activo.',
+  activo: 'Tu catálogo está activo. Desde «Mi tienda» cargás tus productos, precios y fotos.',
+  pausado: 'Tu catálogo está pausado. Escribinos por WhatsApp para volver a activarlo.',
   rechazado: 'Esta solicitud no siguió adelante. Si querés, podés enviar una nueva.',
 };
 
@@ -419,6 +420,11 @@ export default function CatalogoPage() {
                   </p>
                   <p className="mt-1 text-gray-700 leading-relaxed">{TEXTO_ESTADO[solicitud.estado]}</p>
                   <p className="mt-2 text-[14px] text-gray-500">Link pedido: tucuoficios.net.ar/tienda/{solicitud.alias}</p>
+                  {solicitud.estado === 'activo' && (
+                    <Link to="/mi-tienda" className="mt-4 inline-flex h-11 items-center px-5 rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold">
+                      Ir a mi tienda
+                    </Link>
+                  )}
                 </div>
               </div>
             ) : (
