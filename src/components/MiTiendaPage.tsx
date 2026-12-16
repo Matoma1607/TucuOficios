@@ -255,6 +255,11 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
   const [color, setColor] = useState(tienda.color);
   const [estilo, setEstilo] = useState(tienda.estilo);
   const [logo, setLogo] = useState(tienda.logo_path);
+  const [retiro, setRetiro] = useState(tienda.entrega_retiro);
+  const [envio, setEnvio] = useState(tienda.entrega_envio);
+  const [zonasEnvio, setZonasEnvio] = useState(tienda.envio_zonas);
+  const [pagos, setPagos] = useState(tienda.pagos);
+
   const [categorias, setCategorias] = useState(tienda.categorias);
   const [nuevaCat, setNuevaCat] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -265,8 +270,10 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
   const cambios = useMemo(() =>
     nombre !== tienda.nombre || descripcion !== tienda.descripcion || zona !== tienda.zona ||
     wa !== formatWhatsappForInput(tienda.whatsapp) || ig !== (tienda.instagram ?? '') || color !== tienda.color ||
-    estilo !== tienda.estilo || logo !== tienda.logo_path || categorias.join('|') !== tienda.categorias.join('|'),
-  [nombre, descripcion, zona, wa, ig, color, estilo, logo, categorias, tienda]);
+    estilo !== tienda.estilo || logo !== tienda.logo_path || categorias.join('|') !== tienda.categorias.join('|') ||
+    retiro !== tienda.entrega_retiro || envio !== tienda.entrega_envio ||
+    zonasEnvio !== tienda.envio_zonas || pagos !== tienda.pagos,
+  [nombre, descripcion, zona, wa, ig, color, estilo, logo, categorias, retiro, envio, zonasEnvio, pagos, tienda]);
 
   const marca = colorDe(color);
 
@@ -286,6 +293,7 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
 
   const guardar = async () => {
     setError('');
+    if (!retiro && !envio) return setError('Elegí al menos una forma de entrega: retiro o envío.');
     const whatsapp = normalizeWhatsapp(wa);
     if (!whatsapp) return setError('Revisá el WhatsApp: escribilo con la característica, por ejemplo 381 412-3456.');
     const instagram = normalizeInstagram(ig);
@@ -293,7 +301,11 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
     if (nombre.trim().length < 2) return setError('Escribí el nombre de tu tienda.');
     setGuardando(true);
     try {
-      const datos = { nombre: nombre.trim(), descripcion: descripcion.trim(), zona: zona.trim(), whatsapp, instagram: instagram || null, color, estilo, logo_path: logo, categorias };
+      const datos = {
+        nombre: nombre.trim(), descripcion: descripcion.trim(), zona: zona.trim(), whatsapp, instagram: instagram || null, color, estilo,
+        logo_path: logo, categorias,
+        entrega_retiro: retiro, entrega_envio: envio, envio_zonas: zonasEnvio.trim(), pagos: pagos.trim(),
+      };
       await guardarTienda(tienda.id, datos);
       if (tienda.logo_path && tienda.logo_path !== logo) borrarFotos([tienda.logo_path]);
       onGuardado({ ...tienda, ...datos });
@@ -352,11 +364,11 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
           <input className={`${campo} mt-1`} value={nombre} maxLength={60} onChange={(e) => setNombre(e.target.value)} />
         </label>
         <label className="block mt-3 text-sm font-semibold text-gray-700">Qué vendés, en una frase
-          <textarea className={`${campo} mt-1 resize-none`} rows={2} value={descripcion} maxLength={220} onChange={(e) => setDescripcion(e.target.value)}
+          <textarea className={`${campo} mt-1 resize-none`} rows={3} value={descripcion} maxLength={220} onChange={(e) => setDescripcion(e.target.value)}
             placeholder="Mates curados a mano, bombillas y termos para el mate de todos los días." />
         </label>
-        <label className="block mt-3 text-sm font-semibold text-gray-700">Zona y envíos
-          <input className={`${campo} mt-1`} value={zona} maxLength={80} onChange={(e) => setZona(e.target.value)} placeholder="Yerba Buena · Envíos en todo Tucumán" />
+        <label className="block mt-3 text-sm font-semibold text-gray-700">Zona o dirección
+          <input className={`${campo} mt-1`} value={zona} maxLength={80} onChange={(e) => setZona(e.target.value)} placeholder="Yerba Buena, Tucumán" />
         </label>
         <div className="mt-3 grid sm:grid-cols-2 gap-3">
           <label className="block text-sm font-semibold text-gray-700">WhatsApp donde te llegan los pedidos
@@ -366,6 +378,23 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
             <input className={`${campo} mt-1`} value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tutienda" />
           </label>
         </div>
+
+        <p className="mt-5 text-sm font-semibold text-gray-700">Entrega</p>
+        <p className="text-xs text-gray-500">Si ofrecés las dos, al hacer el pedido el cliente elige cuál quiere.</p>
+        <div className="mt-2 flex flex-col gap-2">
+          <label className="inline-flex items-center gap-2.5 text-[15px] text-gray-800">
+            <input type="checkbox" checked={retiro} onChange={(e) => setRetiro(e.target.checked)} className="w-5 h-5" /> Retiro en el local o punto de encuentro
+          </label>
+          <label className="inline-flex items-center gap-2.5 text-[15px] text-gray-800">
+            <input type="checkbox" checked={envio} onChange={(e) => setEnvio(e.target.checked)} className="w-5 h-5" /> Envío a domicilio
+          </label>
+          {envio && (
+            <input className={campo} value={zonasEnvio} maxLength={80} onChange={(e) => setZonasEnvio(e.target.value)} placeholder="¿A dónde? Ej.: Yerba Buena y San Miguel de Tucumán" />
+          )}
+        </div>
+        <label className="block mt-4 text-sm font-semibold text-gray-700">Formas de pago <span className="font-normal text-gray-500">(opcional)</span>
+          <input className={`${campo} mt-1`} value={pagos} maxLength={80} onChange={(e) => setPagos(e.target.value)} placeholder="Efectivo, transferencia o Mercado Pago" />
+        </label>
 
         <p className="mt-5 text-sm font-semibold text-gray-700">Categorías</p>
         <p className="text-xs text-gray-500">Aparecen como pestañas arriba de tus productos. Por ejemplo: Mates, Bombillas, Termos.</p>

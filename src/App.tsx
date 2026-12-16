@@ -26,6 +26,7 @@ import PedidoModal from './components/PedidoModal';
 import Logo from './components/Logo';
 import { MenuCuenta, MenuAyuda } from './components/MenuEscritorio';
 import NovedadesInicio from './components/NovedadesInicio';
+import BannerTiendaInicio from './components/BannerTiendaInicio';
 import AvisoRecomendar from './components/AvisoRecomendar';
 import CerrosTucuman from './components/CerrosTucuman';
 
@@ -595,6 +596,10 @@ function HomePage() {
             )}
 
             {!isLoading && view === 'all' && <AvisoRecomendar jobs={jobs} />}
+
+            {!isLoading && view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca && (
+              <BannerTiendaInicio />
+            )}
 
             {!isLoading && view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca && (
               <NovedadesInicio
