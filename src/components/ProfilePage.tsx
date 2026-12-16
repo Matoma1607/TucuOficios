@@ -6,6 +6,7 @@ import type { Job } from '../types';
 import { fetchJob, fetchJobByAlias } from '../services/jobs';
 import { jobPath } from '../lib/slug';
 import { whatsappLink, shareUrl } from './JobCard';
+import BotonTienda from './BotonTienda';
 import { JobInfo } from './JobDetailModal';
 import Recomendaciones from './Recomendaciones';
 import Gallery from './Gallery';
@@ -124,7 +125,8 @@ export default function ProfilePage() {
               <div className="p-6 md:p-8 flex-1">
                 <JobInfo job={job} titleId="profile-title" />
               </div>
-              <div className="p-6 md:p-8 pt-4 border-t border-gray-100 flex gap-2">
+              <div className="p-6 md:p-8 pt-4 border-t border-gray-100 flex flex-wrap gap-2">
+                <BotonTienda job={job} variante="grande" />
                 <a
                   href={whatsappLink(job)}
                   target="_blank"
