@@ -20,6 +20,7 @@ export interface Job {
   estado: 'pendiente' | 'aprobado' | 'rechazado';
   verificado: boolean;       // lo marca el admin después de comprobar los datos
   recomendaciones: number;   // recomendaciones aprobadas de clientes
+  tienda?: string | null;    // alias de su catálogo online activo (tucuoficios.net.ar/tienda/<alias>)
   rubroOtro: string | null;  // qué hace, cuando eligió "Otros servicios" u "Otros productos"
   description: string;
 }

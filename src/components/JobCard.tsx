@@ -11,6 +11,7 @@ import Avatar from './Avatar';
 import { useToast } from './Toast';
 import { jobPath } from '../lib/slug';
 import IconoWhatsApp from './IconoWhatsApp';
+import BotonTienda from './BotonTienda';
 import SaveButton from './SaveButton';
 import { contar } from '../lib/contador';
 import { iconoRubro } from '../lib/iconosRubro';
@@ -248,6 +249,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
               Recomendado por {job.recomendaciones}
             </p>
           )}
+          <BotonTienda job={job} variante="fila" />
         </div>
         {job.estado === 'aprobado' && (
           <SaveButton jobId={job.id} name={job.professionalName} className="flex-none -mx-1 w-9 h-9 active:bg-gray-100" />
@@ -325,6 +327,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
               Recomendado por {job.recomendaciones} {job.recomendaciones === 1 ? 'vecino' : 'vecinos'}
             </p>
           )}
+          <span><BotonTienda job={job} variante="fila" /></span>
 
           <div className="mt-auto pt-4 flex items-center gap-2">
             <a

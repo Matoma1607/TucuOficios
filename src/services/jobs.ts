@@ -103,6 +103,7 @@ const toJob = (r: JobRow): Job => {
     estado: r.estado,
     verificado: r.verificado === true,
     recomendaciones: r.recomendaciones ?? 0,
+    tienda: null,
     rubroOtro: r.rubro_otro?.trim() || null,
     createdAt: r.created_at,
   };
@@ -142,20 +143,26 @@ export { normalizeWhatsapp, formatWhatsappForInput } from '../lib/whatsapp';
 // Columnas públicas: owner_id no se pide (la base no lo deja leer). Las propias salen de mis_publicaciones().
 const COLUMNAS = 'id, title, category, categorias_extra, rubro_otro, zone, professional_name, negocio, alias, whatsapp, instagram, description, image_path, gallery, estado, verificado, created_at';
 
+type Tienda = { job_id: string; tienda: string };
+
 /** Marca cuáles son de quien está logueado y suma las recomendaciones aprobadas. */
 async function completar(jobs: Job[]): Promise<Job[]> {
   if (!jobs.length) return jobs;
   const { data: { session } } = await supabase.auth.getSession();
-  const [propias, totales] = await Promise.all([
+  const [propias, totales, tiendas] = await Promise.all([
     session ? supabase.rpc('mis_publicaciones').then((r) => (r.data ?? []) as string[]) : Promise.resolve([] as string[]),
     supabase.rpc('totales_recomendaciones').then((r) => (r.data ?? []) as { job_id: string; total: number }[]),
+    // Si falla (o la función todavía no existe), simplemente no se muestra el botón
+    supabase.rpc('tiendas_activas').then((r) => (r.data ?? []) as Tienda[], () => [] as Tienda[]),
   ]);
   const mias = new Set(propias);
   const reco = new Map(totales.map((t) => [t.job_id, t.total]));
+  const tienda = new Map(tiendas.map((t) => [t.job_id, t.tienda]));
   return jobs.map((j) => ({
     ...j,
     ownerId: session && mias.has(j.id) ? session.user.id : '',
     recomendaciones: reco.get(j.id) ?? 0,
+    tienda: tienda.get(j.id) ?? null,
   }));
 }
 
