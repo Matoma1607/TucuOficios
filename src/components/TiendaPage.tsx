@@ -154,7 +154,7 @@ export default function TiendaPage() {
   ].filter(Boolean) as { icono: typeof Truck; texto: string }[];
 
   return (
-    <div className="min-h-screen bg-white text-[#2D3038]" style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}>
+    <div className="min-h-screen flex flex-col bg-white text-[#2D3038]" style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}>
       {demo && (
         <div className="bg-[#FFF4D6] text-[#5B4300] text-[13px] sm:text-sm">
           <div className="max-w-5xl mx-auto px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -231,7 +231,7 @@ export default function TiendaPage() {
         </nav>
       )}
 
-      <main className="max-w-5xl mx-auto px-5 pt-5 pb-32">
+      <main className={`max-w-5xl mx-auto px-5 pt-5 ${demo ? 'pb-10' : 'pb-14'}`}>
         {tienda.productos.length === 0 && (
           <p className="py-16 text-center text-gray-500">Pronto vas a ver acá los productos de {tienda.nombre}.</p>
         )}
@@ -310,8 +310,8 @@ export default function TiendaPage() {
         )}
       </main>
 
-      <div role="contentinfo" className="border-t border-[#E7E8EB]" style={{ background: '#FAFAFA' }}>
-        <div className="max-w-5xl mx-auto px-5 py-6 pb-28 text-sm text-gray-600 flex flex-wrap gap-x-2 gap-y-1">
+      <div role="contentinfo" className="mt-auto border-t border-[#E7E8EB]" style={{ background: '#FAFAFA' }}>
+        <div className={`max-w-5xl mx-auto px-5 pt-6 ${cantidad > 0 ? 'pb-28' : 'pb-8'} text-sm text-gray-600 flex flex-wrap gap-x-2 gap-y-1`}>
           <span>Catálogo hecho con <Link to="/" className="font-semibold text-gray-900 hover:underline">TucuOficios</Link>.</span>
           <Link to="/catalogo" className="font-semibold underline underline-offset-2" style={{ color: marca.hex }}>Quiero el mío</Link>
         </div>

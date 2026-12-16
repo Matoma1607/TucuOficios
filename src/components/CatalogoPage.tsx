@@ -287,8 +287,8 @@ export default function CatalogoPage() {
       <main className="pt-16">
         {/* Qué es */}
         <section className="bg-white border-b border-gray-200 overflow-hidden">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 grid md:grid-cols-[1fr_300px] md:gap-10 md:items-end">
-            <div className="md:pb-16">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 md:pt-6 grid md:grid-cols-[1fr_460px] md:gap-8 md:items-center">
+            <div className="md:py-8">
               <h1 className="text-[34px] sm:text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-dark max-w-xl">
                 Tu catálogo online, con tu marca
               </h1>
@@ -310,9 +310,27 @@ export default function CatalogoPage() {
               </div>
               <p className="mt-3 text-[14px] text-gray-500">Sin compromiso. El armado inicial lo hacemos nosotros.</p>
             </div>
-            <div className="relative mt-8 md:mt-0 h-[250px] md:h-[400px]" aria-hidden="true">
-              <img src="/catalogo-ejemplo/tienda.webp" alt="" width={480} height={1040}
-                className="absolute left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-0 top-0 w-[220px] md:w-[290px] h-auto rounded-[20px] md:rounded-[26px] rotate-2 drop-shadow-[0_18px_30px_rgba(20,24,40,0.18)]" />
+            {/* La tienda y el pedido que le llega al emprendedor */}
+            <div className="relative mt-8 mb-10 md:my-6 mx-auto md:mx-0 w-[300px] sm:w-[360px] md:w-[440px] h-[420px] sm:h-[470px] md:h-[480px]" aria-hidden="true">
+              <img src="/catalogo-ejemplo/tienda-vidriera.webp" alt="" width={480} height={876}
+                className="absolute right-0 top-0 w-[210px] sm:w-[240px] md:w-[262px] h-auto rounded-[22px] md:rounded-[26px] border border-black/5 rotate-2 shadow-[0_18px_34px_rgba(20,24,40,0.16)]" />
+              <div className="absolute left-0 bottom-2 w-[230px] sm:w-[250px] md:w-[270px] rounded-2xl overflow-hidden shadow-[0_16px_32px_rgba(20,24,40,0.18)] -rotate-2 bg-[#ECE5DD]">
+                <div className="flex items-center gap-2 px-3 py-2 bg-[#075E54] text-white">
+                  <span className="w-7 h-7 rounded-full bg-white/20 grid place-items-center text-[11px] font-bold">MD</span>
+                  <span className="text-[12.5px] font-semibold leading-tight">Te llega a tu WhatsApp</span>
+                </div>
+                <div className="p-2.5">
+                  <div className="ml-auto max-w-[94%] rounded-xl rounded-tr-sm bg-[#D9FDD3] px-2.5 pt-2 pb-1 text-[11.5px] leading-snug text-[#111B21] shadow-sm">
+                    ¡Hola! Quiero hacer este pedido:<br />
+                    • 1 × Mate de madera con virola cincelada — $24.500<br />
+                    • 2 × Bombilla pico de loro — $13.600<br />
+                    <b>Total: $38.100</b><br />
+                    Entrega: Envío a domicilio<br />
+                    Nombre: Laura
+                    <span className="block text-right text-[10px] text-[#667781] mt-0.5">19:42 ✓✓</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -320,7 +338,10 @@ export default function CatalogoPage() {
         {/* Cómo se ve */}
         <section aria-labelledby="como-se-ve" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10">
           <h2 id="como-se-ve" className="text-2xl font-extrabold tracking-tight">Así se ve</h2>
-          <p className="mt-1.5 text-gray-600">Un ejemplo con una tienda inventada. La tuya lleva tus fotos, tu nombre y tus colores.</p>
+          <p className="mt-1.5 text-gray-600">
+            Un ejemplo con una tienda inventada. La tuya lleva tus fotos, tu nombre y tus colores.{' '}
+            <Link to="/tienda/demo" className="font-semibold text-brand-dark underline underline-offset-2">Probá la tienda de ejemplo</Link>
+          </p>
           <div className="mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 sm:grid sm:grid-cols-4 sm:overflow-visible">
             {PANTALLAS.map((p) => (
               <figure key={p.src} className="snap-start shrink-0 w-[62%] sm:w-auto">
