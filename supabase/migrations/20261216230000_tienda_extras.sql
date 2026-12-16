@@ -88,3 +88,28 @@ as $$
 $$;
 revoke all on function public.tiendas_activas() from public;
 grant execute on function public.tiendas_activas() to anon, authenticated;
+
+-- Las categorías mantienen el orden en que las carga el emprendedor (antes quedaban en orden alfabético)
+create or replace function public.tiendas_antes_de_guardar()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.updated_at := now();
+  new.nombre := btrim(new.nombre);
+  new.descripcion := btrim(new.descripcion);
+  new.zona := btrim(new.zona);
+  new.envio_zonas := btrim(new.envio_zonas);
+  new.pagos := btrim(new.pagos);
+  new.categorias := array(
+    select c from (
+      select distinct on (lower(btrim(x.c))) btrim(x.c) as c, x.n
+      from unnest(new.categorias) with ordinality as x(c, n)
+      where btrim(x.c) <> ''
+      order by lower(btrim(x.c)), x.n
+    ) u order by u.n
+  );
+  if new.logo_path is not null and new.logo_path not like new.id::text || '/%' then
+    raise exception 'logo invalido';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.tiendas_antes_de_guardar() from public, anon, authenticated;
