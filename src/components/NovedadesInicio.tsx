@@ -81,7 +81,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                   key={id}
                   type="button"
                   onClick={() => onSelectCategory(id)}
-                  className="flex-none flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border bg-white border-gray-200 text-gray-700 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 active:bg-orange-50 transition-colors whitespace-nowrap"
+                  className="flex-none flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border bg-white border-gray-200 text-gray-700 hover:border-gray-400 hover:text-gray-900 active:bg-gray-50 transition-colors whitespace-nowrap"
                 >
                   <Icono className="w-[18px] h-[18px] text-brand-primary" aria-hidden="true" />
                   {label(id)}
