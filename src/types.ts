@@ -38,25 +38,25 @@ export interface CategoryInfo {
 }
 
 // Secciones en el orden en que se muestran, con su ícono de Lucide y sus colores
-// (fondo suave + texto oscuro del mismo tono, con contraste AA).
+// (fondo gris parejo + ícono azul marino de la marca, para todas igual).
 export interface SectionInfo { id: string; iconName: string; tint: string; ink: string }
 
 export const SECTIONS: SectionInfo[] = [
-  { id: 'Hogar', iconName: 'House', tint: '#FDE7D3', ink: '#9A3412' },
-  { id: 'Construcción', iconName: 'HardHat', tint: '#EFE9DF', ink: '#5C4628' },
-  { id: 'Tecnología', iconName: 'Cpu', tint: '#E0EAFB', ink: '#1E3A8A' },
-  { id: 'Vehículos', iconName: 'Car', tint: '#DCEEF9', ink: '#155E8B' },
-  { id: 'Salud y Cuidado', iconName: 'HeartPulse', tint: '#FBE3EA', ink: '#9D174D' },
-  { id: 'Educación', iconName: 'BookOpen', tint: '#E7E4F8', ink: '#4C3FA0' },
-  { id: 'Gastronomía', iconName: 'Utensils', tint: '#FFF1C9', ink: '#7A5200' },
-  { id: 'Eventos', iconName: 'PartyPopper', tint: '#F6E3F5', ink: '#86198F' },
-  { id: 'Mascotas', iconName: 'Dog', tint: '#EAF3DE', ink: '#3F6212' },
-  { id: 'Servicios Profesionales', iconName: 'Briefcase', tint: '#E8EEF2', ink: '#334155' },
-  { id: 'Emprendimientos', iconName: 'Store', tint: '#DDF3EC', ink: '#065F46' },
-  { id: 'Varios', iconName: 'Shapes', tint: '#F1EFE8', ink: '#44403C' },
+  { id: 'Hogar', iconName: 'House', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Construcción', iconName: 'HardHat', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Tecnología', iconName: 'Cpu', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Vehículos', iconName: 'Car', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Salud y Cuidado', iconName: 'HeartPulse', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Educación', iconName: 'BookOpen', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Gastronomía', iconName: 'Utensils', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Eventos', iconName: 'PartyPopper', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Mascotas', iconName: 'Dog', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Servicios Profesionales', iconName: 'Briefcase', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Emprendimientos', iconName: 'Store', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Varios', iconName: 'Shapes', tint: '#E8EBF0', ink: '#1E2A5A' },
 ];
 
-const DEFAULT_SECTION: SectionInfo = { id: 'Varios', iconName: 'Shapes', tint: '#F1EFE8', ink: '#44403C' };
+const DEFAULT_SECTION: SectionInfo = { id: 'Varios', iconName: 'Shapes', tint: '#E8EBF0', ink: '#1E2A5A' };
 
 /** Colores e ícono de la sección a la que pertenece una categoría. */
 export function sectionOf(categoryId: string): SectionInfo {

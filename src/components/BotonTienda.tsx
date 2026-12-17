@@ -23,7 +23,7 @@ export default function BotonTienda({ job, variante }: Props) {
         to={to}
         onClick={stop}
         aria-label={etiqueta}
-        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 active:bg-amber-200"
+        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-brand-dark/25 bg-white px-2 py-0.5 text-xs font-semibold text-brand-dark active:bg-gray-100"
       >
         <Store className="w-3.5 h-3.5 flex-none" aria-hidden="true" />
         Catálogo y precios
@@ -35,7 +35,7 @@ export default function BotonTienda({ job, variante }: Props) {
     <Link
       to={to}
       aria-label={etiqueta}
-      className="order-last basis-full inline-flex items-center justify-center gap-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold py-3 transition-colors"
+      className="order-last basis-full inline-flex items-center justify-center gap-2 rounded-lg border border-brand-dark/25 bg-white hover:bg-gray-50 hover:border-brand-dark/50 text-brand-dark font-semibold py-3 transition-colors"
     >
       <Store className="w-5 h-5" aria-hidden="true" />
       Ver catálogo y precios

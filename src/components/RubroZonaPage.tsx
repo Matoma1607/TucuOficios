@@ -116,7 +116,7 @@ export default function RubroZonaPage() {
                 to={rutaRubro(cat.id, z)}
                 aria-current={z === zonaNombre ? 'page' : undefined}
                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-semibold ${
-                  z === zonaNombre ? 'bg-orange-50 border-orange-300 text-orange-800' : 'bg-white border-gray-300 text-gray-700 hover:border-gray-500'
+                  z === zonaNombre ? 'bg-brand-dark border-brand-dark text-white' : 'bg-white border-gray-300 text-gray-700 hover:border-gray-500'
                 }`}
               >
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />{z} <span className="opacity-70">{n}</span>

@@ -59,7 +59,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors border flex-shrink-0 ${
               selectedCategory === 'All' && !isSearching
-                ? 'bg-orange-50 border-orange-300 text-orange-800 font-semibold'
+                ? 'bg-brand-dark border-brand-dark text-white font-semibold'
                 : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-900'
             }`}
           >
@@ -82,7 +82,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors border flex-shrink-0 ${
                   isActive 
-                    ? 'bg-orange-50 border-orange-300 text-orange-800 font-semibold' 
+                    ? 'bg-brand-dark border-brand-dark text-white font-semibold' 
                     : sectionCount(section) > 0
                       ? 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-900'
                       : 'bg-white border-gray-100 text-gray-400 hover:border-gray-200'
@@ -104,7 +104,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
           }}
           aria-label="Buscar categoría"
           className={`flex-none ml-1 p-2.5 rounded-full border transition-colors ${
-            isSearching ? 'bg-orange-50 border-orange-300 text-orange-800' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
+            isSearching ? 'bg-brand-dark border-brand-dark text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
           }`}
         >
           <Icons.Search className="w-4 h-4" />
@@ -144,7 +144,7 @@ export default function CategoryFilter({ selectedCategory, onSelectCategory, cou
                     onClick={() => onSelectCategory(cat.id)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm transition-colors border flex-shrink-0 ${
                       isActive 
-                        ? 'bg-orange-50 border-orange-300 text-orange-800 font-semibold' 
+                        ? 'bg-brand-dark border-brand-dark text-white font-semibold' 
                         : (counts[cat.id] ?? 0) > 0
                           ? 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
                           : 'bg-white border-gray-100 text-gray-400 hover:border-gray-200'

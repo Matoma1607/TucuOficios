@@ -10,14 +10,14 @@ function leerCerrado() {
   try { return localStorage.getItem(CLAVE_CERRADO) === '1'; } catch { return false; }
 }
 
-/** Etiqueta colgante amarilla, la misma de los precios de las tiendas */
+/** Etiqueta colgante azul marino */
 function Etiqueta({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <span
-      className={`relative inline-block bg-[#F2B840] text-brand-dark font-extrabold rounded-[4px] -rotate-3 pl-5 pr-2.5 ${className}`}
+      className={`relative inline-block bg-brand-dark text-white font-extrabold rounded-[4px] -rotate-3 pl-5 pr-2.5 ${className}`}
       style={{ clipPath: 'polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%)' }}
     >
-      <span className="absolute left-[9px] top-1/2 -mt-[2.5px] w-[5px] h-[5px] rounded-full bg-black/25" aria-hidden="true" />
+      <span className="absolute left-[9px] top-1/2 -mt-[2.5px] w-[5px] h-[5px] rounded-full bg-white/40" aria-hidden="true" />
       {children}
     </span>
   );
@@ -37,7 +37,7 @@ export default function BannerTiendaInicio() {
   };
 
   return (
-    <aside aria-label="Catálogo online para emprendedores" className="relative mt-6 overflow-hidden rounded-2xl border border-[#E6DCCB] bg-[#FBF7F0]">
+    <aside aria-label="Catálogo online para emprendedores" className="relative mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white">
       <button onClick={cerrar} aria-label="Cerrar aviso" className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full grid place-items-center text-gray-400 hover:text-gray-700 hover:bg-white/70">
         <X className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -60,14 +60,14 @@ export default function BannerTiendaInicio() {
       {/* Compu: franja horizontal con la tienda real asomando */}
       <div className="hidden sm:flex items-center gap-8 pl-8 pr-14 h-[184px]">
         <div className="flex-1 min-w-0 py-6">
-          <p className="text-sm font-semibold text-[#9A6B12]">Nuevo para emprendedores</p>
+          <p className="text-sm font-semibold text-gray-500">Nuevo para emprendedores</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-brand-dark">¿Vendés productos? Tené tu catálogo online</h2>
           <p className="mt-1.5 text-[15px] text-gray-600 max-w-xl">Tus productos con fotos y precios en un link propio. Tus clientes arman el pedido y te llega todo junto por WhatsApp.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link to="/catalogo" className="h-10 px-4 inline-flex items-center rounded-lg bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold text-sm">
               Quiero el mío
             </Link>
-            <Link to={`/tienda/${TIENDA_DEMO}`} className="h-10 px-4 inline-flex items-center rounded-lg border border-[#D9CDB8] bg-white hover:bg-gray-50 text-brand-dark font-semibold text-sm">
+            <Link to={`/tienda/${TIENDA_DEMO}`} className="h-10 px-4 inline-flex items-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-brand-dark font-semibold text-sm">
               Ver una tienda de ejemplo
             </Link>
             <Etiqueta className="ml-1 text-[13px] py-1">Probalo 1 mes gratis</Etiqueta>
