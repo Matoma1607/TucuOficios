@@ -155,7 +155,8 @@ export default async (request: Request, context: Context) => {
     return new Response(html, { status: response.status, headers });
   }
 
-  // /tienda/<alias>: vista previa con el nombre de la tienda y la foto de su producto principal
+  // /tienda/<alias>: vista previa con el nombre de la tienda y la foto de su producto principal (o su logo).
+  // /tienda/<alias>?p=<8 letras del id>: vista previa de ese producto (foto, nombre y precio)
   if (partes[0] === 'tienda' && partes.length === 2 && ALIAS.test(partes[1])) {
     const response = await context.next();
     const supabaseUrl = Netlify.env.get('VITE_SUPABASE_URL');
@@ -169,16 +170,30 @@ export default async (request: Request, context: Context) => {
       });
       if (!res.ok) return response;
       const t = (await res.json()) as null | {
-        alias: string; nombre: string; descripcion: string; zona: string;
-        productos: { fotos: string[]; destacado: boolean; disponible: boolean }[];
+        alias: string; nombre: string; descripcion: string; zona: string; logo_path: string | null;
+        productos: { id: string; nombre: string; descripcion: string | null; precio: number | null; fotos: string[]; destacado: boolean; disponible: boolean }[];
       };
       if (!t) return response;
-      const principal = t.productos.find((p) => p.destacado && p.disponible && p.fotos.length) ?? t.productos.find((p) => p.fotos.length);
-      const foto = principal?.fotos[0];
-      const image = !foto ? '' : foto.startsWith('/') ? `${SITE}${foto}` : `${supabaseUrl}/storage/v1/object/public/tiendas/${foto}`;
-      const title = escapeHtml(`${t.nombre} · Catálogo online`);
-      const description = escapeHtml(t.descripcion || `Mirá los productos de ${t.nombre} y hacé tu pedido por WhatsApp.`);
-      const pageUrl = escapeHtml(`${SITE}/tienda/${t.alias}`);
+      const urlFoto = (f: string | null | undefined) =>
+        !f ? '' : f.startsWith('/') ? `${SITE}${f}` : `${supabaseUrl}/storage/v1/object/public/tiendas/${f}`;
+      const corto = (url.searchParams.get('p') ?? '').toLowerCase();
+      const producto = /^[0-9a-f]{8}$/.test(corto) ? t.productos.find((p) => p.id.replace(/-/g, '').slice(0, 8) === corto) : undefined;
+      let title: string, description: string, pageUrl: string, image: string;
+      if (producto) {
+        const precio = producto.precio === null ? 'Precio a consultar' : `$${producto.precio.toLocaleString('es-AR', { maximumFractionDigits: 0 })}`;
+        title = escapeHtml(`${producto.nombre} · ${precio}`);
+        description = escapeHtml(producto.descripcion?.trim()
+          ? `${t.nombre}: ${producto.descripcion.trim().replace(/\s+/g, ' ').slice(0, 150)}`
+          : `De ${t.nombre}. Pedilo por WhatsApp desde su catálogo.`);
+        pageUrl = escapeHtml(`${SITE}/tienda/${t.alias}?p=${corto}`);
+        image = urlFoto(producto.fotos[0]) || urlFoto(t.logo_path);
+      } else {
+        const principal = t.productos.find((p) => p.destacado && p.disponible && p.fotos.length) ?? t.productos.find((p) => p.fotos.length);
+        title = escapeHtml(`${t.nombre} · Catálogo online`);
+        description = escapeHtml(t.descripcion || `Mirá los productos de ${t.nombre} y hacé tu pedido por WhatsApp.`);
+        pageUrl = escapeHtml(`${SITE}/tienda/${t.alias}`);
+        image = urlFoto(principal?.fotos[0]) || urlFoto(t.logo_path);
+      }
       let html = await response.text();
       html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
       html = setMeta(html, 'name', 'description', description);

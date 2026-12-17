@@ -221,3 +221,20 @@ export function mensajePedido(items: ItemPedido[], d?: DatosPedido): string {
     'Lo vi en tu catálogo de TucuOficios.',
   ].filter(Boolean).join('\n');
 }
+
+/** Link corto de un producto: la tienda con la ficha de ese producto abierta */
+export const idCortoProducto = (id: string) => id.replace(/-/g, '').slice(0, 8);
+export const linkProducto = (alias: string, id: string) =>
+  `https://tucuoficios.net.ar/tienda/${alias}?p=${idCortoProducto(id)}`;
+export const buscarProductoPorIdCorto = <T extends { id: string }>(productos: T[], corto: string | null) =>
+  !corto || !/^[0-9a-f]{8}$/i.test(corto) ? undefined : productos.find((p) => idCortoProducto(p.id) === corto.toLowerCase());
+
+/** Comparte un link: en el celu abre el menú del teléfono; en la compu lo copia. Devuelve 'copiado' si lo copió. */
+export async function compartirLink(datos: { title: string; text?: string; url: string }): Promise<'compartido' | 'copiado' | 'nada'> {
+  try {
+    const celu = typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    if (celu) { await navigator.share(datos); return 'compartido'; }
+    await navigator.clipboard.writeText(datos.url);
+    return 'copiado';
+  } catch { return 'nada'; }
+}

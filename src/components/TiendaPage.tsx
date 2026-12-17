@@ -7,7 +7,7 @@ import { instagramUrl } from '../lib/instagram';
 import { ABONO_MENSUAL } from '../services/catalogo';
 import {
   ACENTO, colorDe, estiloDe, cargarFuentesTienda, fotoTiendaUrl, fotoChicaUrl, formatoPrecio, tiendaPublica,
-  mensajePedido, totalPedido, type ItemPedido, type Producto, type TiendaConProductos, type DatosPedido,
+  mensajePedido, totalPedido, linkProducto, buscarProductoPorIdCorto, compartirLink, type ItemPedido, type Producto, type TiendaConProductos, type DatosPedido,
 } from '../services/tienda';
 
 const TINTA = '#16261D';
@@ -59,6 +59,7 @@ export default function TiendaPage() {
   const [abierto, setAbierto] = useState<Producto | null>(null);
   const [verPedido, setVerPedido] = useState(false);
   const [ejemplo, setEjemplo] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [items, setItems] = useState<ItemPedido[]>(() => {
     const v = leer<ItemPedido[]>(`tucu_pedido_${alias}`, []);
     return Array.isArray(v) ? v : [];
@@ -76,6 +77,27 @@ export default function TiendaPage() {
   useEffect(() => {
     if (tienda) document.title = `${tienda.nombre} · Catálogo`;
   }, [tienda]);
+
+  // Link de un producto (?p=xxxxxxxx): la tienda abre con su ficha a la vista
+  useEffect(() => {
+    if (!tienda) return;
+    const p = buscarProductoPorIdCorto(tienda.productos, new URLSearchParams(location.search).get('p'));
+    if (p) setAbierto(p);
+  }, [tienda]);
+
+  // La dirección acompaña a la ficha abierta, así el link copiado del navegador también sirve
+  useEffect(() => {
+    if (!tienda) return;
+    const url = abierto ? new URL(linkProducto(tienda.alias, abierto.id)) : null;
+    const nueva = `${location.pathname}${url ? url.search : ''}`;
+    if (nueva !== `${location.pathname}${location.search}`) history.replaceState(history.state, '', nueva);
+  }, [abierto, tienda]);
+
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 2200);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
   // Si el emprendedor borró o pausó algo, se saca del pedido guardado
   useEffect(() => {
@@ -140,11 +162,12 @@ export default function TiendaPage() {
   const agregarRapido = (p: Producto) => (p.opciones.length > 0 ? setAbierto(p) : sumar(p, null, 1));
 
   const compartir = async () => {
-    const url = `${location.origin}/tienda/${tienda.alias}`;
-    try {
-      if (navigator.share) await navigator.share({ title: tienda.nombre, url });
-      else await navigator.clipboard.writeText(url);
-    } catch { /* lo canceló */ }
+    const r = await compartirLink({ title: tienda.nombre, text: `Mirá el catálogo de ${tienda.nombre}`, url: `https://tucuoficios.net.ar/tienda/${tienda.alias}` });
+    if (r === 'copiado') setAviso('Link de la tienda copiado');
+  };
+  const compartirProducto = async (p: Producto) => {
+    const r = await compartirLink({ title: p.nombre, text: `Mirá «${p.nombre}» en ${tienda.nombre}`, url: linkProducto(tienda.alias, p.id) });
+    if (r === 'copiado') setAviso('Link del producto copiado');
   };
 
   const chips = [
@@ -343,6 +366,7 @@ export default function TiendaPage() {
           tienda={tienda}
           fuente={fuente}
           onCerrar={() => setAbierto(null)}
+          onCompartir={() => compartirProducto(abierto)}
           onConsultar={demo ? (texto) => { setAbierto(null); setEjemplo(texto); } : undefined}
           onSumar={(opcion, n) => { sumar(abierto, opcion, n); setAbierto(null); }}
         />
@@ -359,6 +383,15 @@ export default function TiendaPage() {
       )}
 
       {ejemplo !== null && <MensajeEjemplo texto={ejemplo} tienda={tienda} onCerrar={() => setEjemplo(null)} />}
+
+      {aviso && createPortal(
+        <div role="status" className="fixed bottom-6 inset-x-0 z-[60] flex justify-center pointer-events-none px-4">
+          <span className="flex items-center gap-2 rounded-full bg-[#16261D] text-white text-sm font-semibold px-4 py-2.5 shadow-lg">
+            <Check className="w-4 h-4" aria-hidden="true" /> {aviso}
+          </span>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }
@@ -543,8 +576,8 @@ function MensajeEjemplo({ texto, tienda, onCerrar }: { texto: string; tienda: Ti
   );
 }
 
-function FichaProducto({ p, tienda, fuente, onCerrar, onSumar, onConsultar }: {
-  p: Producto; tienda: TiendaConProductos; fuente?: string; onCerrar: () => void;
+function FichaProducto({ p, tienda, fuente, onCerrar, onSumar, onConsultar, onCompartir }: {
+  p: Producto; tienda: TiendaConProductos; fuente?: string; onCerrar: () => void; onCompartir: () => void;
   onSumar: (opcion: string | null, n: number) => void; onConsultar?: (texto: string) => void;
 }) {
   const marca = colorDe(tienda.color);
@@ -574,6 +607,9 @@ function FichaProducto({ p, tienda, fuente, onCerrar, onSumar, onConsultar }: {
         )}
         <button onClick={onCerrar} aria-label="Volver a la tienda" className="absolute top-4 left-4 w-[42px] h-[42px] rounded-full bg-white/90 grid place-items-center text-[#16261D]">
           <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button onClick={onCompartir} aria-label="Compartir este producto" className="absolute top-4 right-4 h-[42px] pl-3.5 pr-4 rounded-full bg-white/90 flex items-center gap-1.5 text-sm font-semibold text-[#16261D]">
+          <Share2 className="w-4 h-4" aria-hidden="true" /> Compartir
         </button>
         {fotos.length > 1 && (
           <div className="absolute bottom-3.5 inset-x-0 flex justify-center gap-1.5" aria-hidden="true">
