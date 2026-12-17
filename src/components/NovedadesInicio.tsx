@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Megaphone, MessageSquareQuote, Sparkles } from 'lucide-react';
 import { CATEGORIES_CONFIG, type Job, nombreVisible, etiquetaRubro } from '../types';
 import { listarPedidos, hace, type Pedido } from '../services/pedidos';
-import { ultimaRecomendacion, type UltimaRecomendacion } from '../services/recomendaciones';
+import { ultimasRecomendaciones, type UltimaRecomendacion } from '../services/recomendaciones';
 import FilaDesplazable from './FilaDesplazable';
 import { iconoRubro } from '../lib/iconosRubro';
 import { esTemporadaFiestas } from '../lib/fiestas';
@@ -41,15 +41,15 @@ interface Props {
 
 /**
  * Bloque del inicio que cambia solo: rubros de temporada, últimos pedidos de vecinos,
- * la última recomendación y los profesionales recién sumados.
+ * las últimas recomendaciones y los profesionales recién sumados.
  */
 export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpenJob }: Props) {
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
-  const [reco, setReco] = useState<UltimaRecomendacion | null>(null);
+  const [recos, setRecos] = useState<UltimaRecomendacion[]>([]);
 
   useEffect(() => {
     listarPedidos().then((p) => setPedidos(p.slice(0, 3))).catch(() => setPedidos([]));
-    ultimaRecomendacion().then(setReco).catch(() => setReco(null));
+    ultimasRecomendaciones().then(setRecos).catch(() => setRecos([]));
   }, []);
 
   const mes = new Date().getMonth();
@@ -64,7 +64,20 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
       .slice(0, 8);
   }, [jobs]);
 
-  const jobReco = reco ? jobs.find((j) => j.id === reco.jobId) : undefined;
+  // Las 8 recomendaciones más nuevas de profesionales publicados, como mucho 2 de cada uno
+  const tarjetasReco = useMemo(() => {
+    const porJob = new Map<string, number>();
+    const out: { r: UltimaRecomendacion; job: Job }[] = [];
+    for (const r of recos) {
+      const job = jobs.find((j) => j.id === r.jobId);
+      const n = porJob.get(r.jobId) ?? 0;
+      if (!job || n >= 2) continue;
+      porJob.set(r.jobId, n + 1);
+      out.push({ r, job });
+      if (out.length === 8) break;
+    }
+    return out;
+  }, [recos, jobs]);
 
   return (
     <div className="mt-6 sm:mt-10 space-y-5 sm:space-y-8">
@@ -101,10 +114,43 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
         </p>
       )}
 
-      {((pedidos && pedidos.length > 0) || (reco && jobReco)) && (
-      <div className={`grid gap-3 sm:gap-4 ${pedidos && pedidos.length > 0 && reco && jobReco ? 'md:grid-cols-2' : ''}`}>
-        {/* Pedidos de vecinos (solo si hay) */}
-        {pedidos && pedidos.length > 0 && (
+      {tarjetasReco.length > 0 && (
+        <section aria-labelledby="reco">
+          <h2 id="reco" className="inline-flex items-center gap-2 text-base sm:text-lg font-bold text-gray-900">
+            <MessageSquareQuote className="w-4.5 h-4.5 text-emerald-600" aria-hidden="true" />
+            Recomendado por vecinos
+          </h2>
+          <FilaDesplazable className="mt-2.5 pb-1">
+            {tarjetasReco.map(({ r, job }) => (
+              <button
+                key={r.id ?? `${r.jobId}-${r.createdAt}`}
+                type="button"
+                onClick={() => onOpenJob(job)}
+                className="flex-none w-[272px] sm:w-[300px] rounded-2xl bg-white border border-gray-200 p-4 text-left flex flex-col hover:border-gray-400 transition-colors"
+              >
+                <p className="text-[15px] leading-snug text-gray-900 line-clamp-4">“{r.comentario}”</p>
+                <p className="mt-2 text-xs text-gray-500">{r.nombre} · {r.zona} · {hace(r.createdAt)}</p>
+                <span className="mt-auto pt-3">
+                  <span className="flex items-center gap-2.5 border-t border-gray-100 pt-3">
+                    {job.thumbUrl || job.imageUrl ? (
+                      <img src={job.thumbUrl || job.imageUrl} alt="" loading="lazy" className="flex-none w-9 h-9 rounded-full object-cover bg-gray-100" />
+                    ) : (
+                      <span className="flex-none w-9 h-9 rounded-full bg-gray-100" aria-hidden="true" />
+                    )}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-brand-dark truncate">{nombreVisible(job)}</span>
+                      <span className="block text-xs text-gray-500 truncate">{etiquetaRubro(job.category, job)}</span>
+                    </span>
+                  </span>
+                </span>
+              </button>
+            ))}
+          </FilaDesplazable>
+        </section>
+      )}
+
+      {/* Pedidos de vecinos (solo si hay) */}
+      {pedidos && pedidos.length > 0 && (
         <section aria-labelledby="piden" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="piden" className="inline-flex items-center gap-2 font-bold text-gray-900">
@@ -128,27 +174,6 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
             ))}
           </ul>
         </section>
-        )}
-
-        {/* Última recomendación (solo si hay alguna) */}
-        {reco && jobReco && (
-          <section aria-labelledby="reco" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
-            <h2 id="reco" className="inline-flex items-center gap-2 font-bold text-gray-900">
-              <MessageSquareQuote className="w-4.5 h-4.5 text-emerald-600" aria-hidden="true" />
-              Recomendado por vecinos
-            </h2>
-            <button type="button" onClick={() => onOpenJob(jobReco)} className="mt-3 block w-full text-left group">
-              <p className="text-gray-900 line-clamp-3 group-hover:underline">“{reco.comentario}”</p>
-              <p className="mt-1.5 text-xs text-gray-500">
-                {reco.nombre} · {reco.zona} · {hace(reco.createdAt)}
-              </p>
-              <p className="mt-3 text-sm font-semibold text-brand-dark inline-flex items-center gap-1">
-                Ver a {nombreVisible(jobReco)} <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </p>
-            </button>
-          </section>
-        )}
-      </div>
       )}
 
       {nuevos.length > 0 && (
