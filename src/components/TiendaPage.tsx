@@ -179,7 +179,7 @@ export default function TiendaPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#2D3038]" style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}>
       {demo && (
-        <div className="bg-[#FFF4D6] text-[#5B4300] text-[13px] sm:text-sm">
+        <div className="bg-[#EEF0F3] text-[#2D3038] text-[13px] sm:text-sm">
           <div className="max-w-5xl mx-auto px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p><b>Tienda de ejemplo:</b> probá armar un pedido, no se envía.</p>
             <Link to="/catalogo" className="font-bold underline underline-offset-2">Quiero una igual</Link>
@@ -268,7 +268,7 @@ export default function TiendaPage() {
                 <FotoProducto p={destacado} chica={false} suave={marca.suave} marca={marca.hex} className="block w-full h-[262px] object-[center_62%]" />
                 <EtiquetaPrecio precio={destacado.precio} className="absolute top-3.5 left-3.5 !text-[17px]" />
                 <span className="absolute inset-x-0 bottom-0 pt-11 pb-3.5 pl-4 pr-36 text-white" style={{ background: 'linear-gradient(rgba(10,12,10,0), rgba(10,12,10,.62))' }}>
-                  <b className="block text-[17px] truncate">{destacado.nombre}</b>
+                  <b className="block text-[17px] leading-tight line-clamp-2">{destacado.nombre}</b>
                   {destacado.descripcion && <span className="block text-[13px] opacity-85 truncate">{destacado.descripcion}</span>}
                 </span>
               </button>
@@ -385,7 +385,7 @@ export default function TiendaPage() {
       {ejemplo !== null && <MensajeEjemplo texto={ejemplo} tienda={tienda} onCerrar={() => setEjemplo(null)} />}
 
       {aviso && createPortal(
-        <div role="status" className="fixed bottom-6 inset-x-0 z-[60] flex justify-center pointer-events-none px-4">
+        <div role="status" className="fixed top-4 inset-x-0 z-[60] flex justify-center pointer-events-none px-4">
           <span className="flex items-center gap-2 rounded-full bg-[#16261D] text-white text-sm font-semibold px-4 py-2.5 shadow-lg">
             <Check className="w-4 h-4" aria-hidden="true" /> {aviso}
           </span>
