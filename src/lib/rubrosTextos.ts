@@ -125,3 +125,27 @@ export const INTRO_GENERAL = 'Gente de Tucumán que ofrece este servicio.';
 
 /** Rubros de "varios": tienen página, pero no se la ofrecemos a Google */
 export const RUBROS_SIN_GOOGLE = new Set(['Otros', 'Otros Productos']);
+
+/**
+ * Título y descripción de una página de rubro para Google y los links compartidos.
+ * Con la cantidad y los primeros nombres, para que el resultado diga algo concreto
+ * ("Barberías en Tucumán (5) – WhatsApp directo") en vez de un texto genérico.
+ */
+export function metaRubro(titulo: string, intro: string, nombres: string[]): { title: string; description: string } {
+  const unicos = [...new Set(nombres.map((n) => n.trim()).filter(Boolean))];
+  const n = unicos.length;
+  if (n === 0) {
+    return { title: `${titulo} | TucuOficios`, description: `${titulo}: ${intro} Escribiles directo por WhatsApp, gratis y sin registrarte.` };
+  }
+  const primeros = unicos.slice(0, 3);
+  const quienes = n > 3 ? `${primeros.join(', ')} y ${n - 3} más` : primeros.length > 1
+    ? `${primeros.slice(0, -1).join(', ')} y ${primeros[primeros.length - 1]}`
+    : primeros[0];
+  // Google corta el título cerca de los 60 caracteres: el agregado va solo si entra
+  const base = n > 1 ? `${titulo} (${n})` : titulo;
+  const largo = `${base} – WhatsApp directo`;
+  return {
+    title: `${largo.length <= 46 ? largo : base} | TucuOficios`,
+    description: `${quienes}. ${intro} Mirá sus trabajos y escribiles por WhatsApp, gratis.`,
+  };
+}

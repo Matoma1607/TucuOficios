@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, MapPin, Plus } from 'lucide-react';
-import type { Job } from '../types';
+import { nombreVisible, type Job } from '../types';
+import { metaRubro } from '../lib/rubrosTextos';
 import { fetchJobs } from '../services/jobs';
 import { jobPath } from '../lib/slug';
 import PedidoWhatsApp from './PedidoWhatsApp';
@@ -51,12 +52,15 @@ export default function RubroZonaPage() {
 
   const titulo = cat ? `${tituloRubro(cat.id)} en ${zonaNombre ?? 'Tucumán'}` : '';
 
+  // Mismo título y descripción que arma el servidor para Google (netlify/edge-functions/rubros.ts)
   useEffect(() => {
     if (!cat) return;
-    document.title = `${titulo} | TucuOficios`;
-    setMeta('description', `${titulo}: ${introRubro(cat.id)} Escribiles directo por WhatsApp, gratis y sin registrarte.`);
+    const nombres = datos ? [...datos.lista, ...datos.extra].map(nombreVisible) : [];
+    const meta = metaRubro(titulo, introRubro(cat.id), nombres);
+    document.title = meta.title;
+    setMeta('description', meta.description);
     return () => { document.title = DEFAULT_TITLE; };
-  }, [cat, titulo]);
+  }, [cat, titulo, datos]);
 
   // Rubro o zona que no existen, o zona sin nadie publicado: no hay página
   if (!cat || (zona && !zonaNombre)) return <NotFound />;
