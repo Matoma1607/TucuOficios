@@ -89,6 +89,7 @@ export async function moderar(id: string, token: string, aprobar: boolean): Prom
 }
 
 export interface UltimaRecomendacion {
+  id?: string;
   jobId: string;
   nombre: string;
   zona: string;
@@ -96,15 +97,16 @@ export interface UltimaRecomendacion {
   createdAt: string;
 }
 
-/** La recomendación aprobada más nueva de todo el sitio (para el inicio). */
-export async function ultimaRecomendacion(): Promise<UltimaRecomendacion | null> {
+/** Las recomendaciones aprobadas más nuevas de todo el sitio (para el inicio). */
+export async function ultimasRecomendaciones(cuantas = 30): Promise<UltimaRecomendacion[]> {
   const { data, error } = await supabase
     .from('recomendaciones')
-    .select('job_id, nombre_mostrado, zona, comentario, created_at')
+    .select('id, job_id, nombre_mostrado, zona, comentario, created_at')
     .eq('estado', 'aprobada')
     .order('created_at', { ascending: false })
-    .limit(1);
-  if (error || !data?.length) return null;
-  const r = data[0] as { job_id: string; nombre_mostrado: string; zona: string; comentario: string; created_at: string };
-  return { jobId: r.job_id, nombre: r.nombre_mostrado, zona: r.zona, comentario: r.comentario, createdAt: r.created_at };
+    .limit(cuantas);
+  if (error || !data) return [];
+  return (data as { id: string; job_id: string; nombre_mostrado: string; zona: string; comentario: string; created_at: string }[])
+    .map((r) => ({ id: r.id, jobId: r.job_id, nombre: r.nombre_mostrado, zona: r.zona, comentario: r.comentario, createdAt: r.created_at }));
 }
+
