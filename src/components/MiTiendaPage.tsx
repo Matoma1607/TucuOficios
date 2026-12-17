@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
-  ArrowLeft, ArrowDown, ArrowUp, Check, Copy, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Star, Trash2, X,
+  ArrowLeft, ArrowDown, ArrowUp, Check, Copy, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Share2, Star, Trash2, X,
 } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../hooks/useAuth';
@@ -12,7 +12,7 @@ import { normalizeInstagram } from '../lib/instagram';
 import { ABONO_MENSUAL } from '../services/catalogo';
 import {
   ACENTO, COLORES, ESTILOS, colorDe, estiloDe, cargarFuentesTienda, fotoTiendaUrl, fotoChicaUrl, formatoPrecio,
-  tiendaParaEditar, productosDe, guardarTienda, guardarProducto, borrarProducto, reordenar, subirFotoTienda, borrarFotos,
+  tiendaParaEditar, productosDe, linkProducto, compartirLink, guardarTienda, guardarProducto, borrarProducto, reordenar, subirFotoTienda, borrarFotos,
   type Tienda, type Producto, type DatosProducto,
 } from '../services/tienda';
 
@@ -171,6 +171,11 @@ function Productos({ tienda, productos, setProductos, onEditar }: {
   const toast = useToast();
   const sinStock = productos.filter((p) => !p.disponible).length;
 
+  const compartir = async (p: Producto) => {
+    const r = await compartirLink({ title: p.nombre, text: `Mirá «${p.nombre}» en ${tienda.nombre}`, url: linkProducto(tienda.alias, p.id) });
+    if (r === 'copiado') toast('Link del producto copiado. Pegalo en WhatsApp.', 'success');
+  };
+
   const mover = async (i: number, d: -1 | 1) => {
     const j = i + d;
     if (j < 0 || j >= productos.length) return;
@@ -207,27 +212,35 @@ function Productos({ tienda, productos, setProductos, onEditar }: {
         <ul className="mt-4 divide-y divide-gray-100">
           {productos.map((p, i) => (
             <li key={p.id} className="py-3 flex items-center gap-3">
-              <button onClick={() => onEditar(p)} className="flex items-center gap-3 min-w-0 flex-1 text-left">
-                {p.fotos[0] ? (
-                  <img src={fotoChicaUrl(p.fotos[0])} alt="" onError={(e) => { e.currentTarget.src = fotoTiendaUrl(p.fotos[0]); }} className={`flex-none w-14 h-14 rounded-xl object-cover ${p.disponible ? '' : 'opacity-50 grayscale'}`} />
-                ) : (
-                  <span className="flex-none w-14 h-14 rounded-xl bg-gray-100 grid place-items-center text-gray-400"><ImagePlus className="w-5 h-5" /></span>
-                )}
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1 font-semibold truncate">
-                    {p.destacado && <Star className="w-4 h-4 flex-none fill-amber-400 text-amber-400" aria-label="Destacado" />}
-                    <span className="truncate">{p.nombre}</span>
+              <div className="min-w-0 flex-1">
+                <button onClick={() => onEditar(p)} className="w-full flex items-center gap-3 min-w-0 text-left">
+                  {p.fotos[0] ? (
+                    <img src={fotoChicaUrl(p.fotos[0])} alt="" onError={(e) => { e.currentTarget.src = fotoTiendaUrl(p.fotos[0]); }} className={`flex-none w-14 h-14 rounded-xl object-cover ${p.disponible ? '' : 'opacity-50 grayscale'}`} />
+                  ) : (
+                    <span className="flex-none w-14 h-14 rounded-xl bg-gray-100 grid place-items-center text-gray-400"><ImagePlus className="w-5 h-5" /></span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1 font-semibold truncate">
+                      {p.destacado && <Star className="w-4 h-4 flex-none fill-amber-400 text-amber-400" aria-label="Destacado" />}
+                      <span className="truncate">{p.nombre}</span>
+                    </span>
+                    <span className="block text-sm text-gray-500 truncate">
+                      {formatoPrecio(p.precio)}{p.categoria ? ` · ${p.categoria}` : ''}
+                    </span>
                   </span>
-                  <span className="block text-sm text-gray-500 truncate">
-                    {formatoPrecio(p.precio)}{p.categoria ? ` · ${p.categoria}` : ''}
-                  </span>
-                </span>
-              </button>
-              <button onClick={() => alternarStock(p)}
-                className={`flex-none h-8 px-2.5 rounded-full text-xs font-semibold ${p.disponible ? 'bg-emerald-50 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}
-                aria-label={p.disponible ? `Marcar ${p.nombre} sin stock` : `Marcar ${p.nombre} con stock`}>
-                {p.disponible ? 'Con stock' : 'Sin stock'}
-              </button>
+                </button>
+                <div className="mt-2 pl-[68px] flex flex-wrap gap-2">
+                  <button onClick={() => alternarStock(p)}
+                    className={`h-8 px-3 rounded-full text-xs font-semibold ${p.disponible ? 'bg-emerald-50 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}
+                    aria-label={p.disponible ? `Marcar ${p.nombre} sin stock` : `Marcar ${p.nombre} con stock`}>
+                    {p.disponible ? 'Con stock' : 'Sin stock'}
+                  </button>
+                  <button onClick={() => compartir(p)} aria-label={`Compartir ${p.nombre}`}
+                    className="h-8 px-3 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 inline-flex items-center gap-1.5">
+                    <Share2 className="w-3.5 h-3.5" aria-hidden="true" /> Compartir
+                  </button>
+                </div>
+              </div>
               <span className="flex-none flex flex-col">
                 <button onClick={() => mover(i, -1)} disabled={i === 0} aria-label="Subir" className="w-8 h-6 grid place-items-center text-gray-500 disabled:opacity-25"><ArrowUp className="w-4 h-4" /></button>
                 <button onClick={() => mover(i, 1)} disabled={i === productos.length - 1} aria-label="Bajar" className="w-8 h-6 grid place-items-center text-gray-500 disabled:opacity-25"><ArrowDown className="w-4 h-4" /></button>
