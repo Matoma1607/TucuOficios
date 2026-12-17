@@ -330,7 +330,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
 
             {/* Suggestions */}
             <div className="p-2 border-t border-gray-100 bg-white">
-              <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar py-1 sm:flex-wrap sm:overflow-visible">
                 {['¿Cómo busco?', '¿Cómo dejo un pedido?', '¿Cómo publico?', '¿Es gratis?'].map((s, i) => (
                   <button
                     key={i}
