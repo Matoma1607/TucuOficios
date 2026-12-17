@@ -8,7 +8,7 @@
  */
 import { slugify } from '../../src/lib/slug.ts';
 import { CATEGORIES_CONFIG, ZONAS_POR_REGION } from '../../src/types.ts';
-import { PERSONAS, INTROS, INTRO_GENERAL, RUBROS_SIN_GOOGLE } from '../../src/lib/rubrosTextos.ts';
+import { PERSONAS, INTROS, INTRO_GENERAL, RUBROS_SIN_GOOGLE, metaRubro } from '../../src/lib/rubrosTextos.ts';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
 interface Context { next(): Promise<Response> }
@@ -83,8 +83,9 @@ export default async (request: Request, context: Context) => {
     const quienes = PERSONAS[cat.id] ?? cat.label;
     const titulo = `${quienes} en ${zona ?? 'Tucumán'}`;
     const intro = INTROS[cat.id] ?? INTRO_GENERAL;
-    const title = esc(`${titulo} | TucuOficios`);
-    const description = esc(`${titulo}: ${intro} Escribiles directo por WhatsApp, gratis y sin registrarte.`);
+    const meta = metaRubro(titulo, intro, [...lista, ...extra].map((r) => r.negocio || r.professional_name));
+    const title = esc(meta.title);
+    const description = esc(meta.description);
     const canonical = esc(`${SITE}${ruta(cat.label, zona ?? undefined)}`);
 
     const item = (r: Row) =>
