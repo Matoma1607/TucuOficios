@@ -262,6 +262,8 @@ export default function CatalogoPage() {
       'content',
       `Mostrá tus productos con fotos y precios y recibí los pedidos por WhatsApp. Un mes gratis, después ${precio} por mes.`
     );
+    // Si se llega con #condiciones (desde los Términos), ir directo a esa sección
+    if (window.location.hash) setTimeout(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView(), 300);
   }, []);
 
   useEffect(() => {

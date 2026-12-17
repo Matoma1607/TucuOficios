@@ -98,3 +98,21 @@ function mensajeError(m: string): string {
   if (m.includes('ya enviada')) return 'Ya tenés una solicitud en curso. Te vamos a escribir por WhatsApp.';
   return 'No pudimos enviar la solicitud. Probá de nuevo en un rato.';
 }
+
+export type TipoBaja = 'baja' | 'arrepentimiento';
+
+/** Botón de baja / de arrepentimiento: no pide cuenta. Devuelve el número de gestión. */
+export async function pedirBajaCatalogo(d: { tipo: TipoBaja; nombre: string; whatsapp: string; alias: string; motivo: string }): Promise<string> {
+  const { data, error } = await supabase.rpc('pedir_baja_catalogo', {
+    p_tipo: d.tipo, p_nombre: d.nombre, p_whatsapp: d.whatsapp, p_alias: d.alias, p_motivo: d.motivo,
+  });
+  if (error) {
+    const m = error.message;
+    if (m.includes('whatsapp')) throw new Error('Revisá el WhatsApp: tiene que ser el número con característica, por ejemplo 381 555-1234.');
+    if (m.includes('nombre')) throw new Error('Escribí tu nombre y apellido.');
+    if (m.includes('alias')) throw new Error('Revisá el link de tu tienda, por ejemplo tucuoficios.net.ar/tienda/mi-tienda.');
+    if (m.includes('limite')) throw new Error('Ya recibimos varios pedidos desde este número hoy. Si necesitás algo más, escribinos por WhatsApp.');
+    throw new Error('No pudimos enviar el pedido. Probá de nuevo en un rato o escribinos por WhatsApp.');
+  }
+  return data as string;
+}

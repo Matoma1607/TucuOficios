@@ -79,8 +79,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALIAS = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 // Páginas propias del sitio (no son perfiles)
 const SITE = 'https://tucuoficios.net.ar';
-const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion', 'pedidos', 'revisar-pedido', 'catalogo', 'mi-tienda']);
-const SIN_GOOGLE = new Set(['estadisticas', 'revisar-recomendacion', 'revisar-pedido', 'mi-tienda']);
+const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion', 'pedidos', 'revisar-pedido', 'catalogo', 'mi-tienda', 'arrepentimiento', 'baja-catalogo']);
+const SIN_GOOGLE = new Set(['estadisticas', 'revisar-recomendacion', 'revisar-pedido', 'mi-tienda', 'arrepentimiento', 'baja-catalogo']);
 // Título y descripción propios de cada página fija (lo que muestran Google y los links compartidos)
 const META_PAGINAS: Record<string, { title: string; description: string }> = {
   catalogo: {
@@ -98,6 +98,14 @@ const META_PAGINAS: Record<string, { title: string; description: string }> = {
   terminos: {
     title: 'Términos de uso | TucuOficios',
     description: 'Las reglas para publicar y usar TucuOficios.',
+  },
+  arrepentimiento: {
+    title: 'Botón de arrepentimiento | TucuOficios',
+    description: 'Arrepentite de la contratación del catálogo dentro de los 10 días, sin costo y sin cuenta.',
+  },
+  'baja-catalogo': {
+    title: 'Botón de baja del catálogo | TucuOficios',
+    description: 'Pedí la baja de tu catálogo online sin cuenta ni trámites.',
   },
   privacidad: {
     title: 'Política de privacidad | TucuOficios',
