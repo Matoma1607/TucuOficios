@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Shield, Eye, Lock, FileText, Smartphone, BarChart3, Server, UserCheck } from 'lucide-react';
+import { ArrowLeft, Shield, Eye, Lock, FileText, Smartphone, BarChart3, Server, UserCheck, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 
@@ -10,7 +10,7 @@ function Seccion({ icono, titulo, children }: { icono: ReactNode; titulo: string
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-brand-primary">{icono}</div>
+        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-brand-dark">{icono}</div>
         <h2 className="text-lg font-semibold text-gray-900">{titulo}</h2>
       </div>
       <div className="text-gray-600 leading-relaxed space-y-3">{children}</div>
@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
               <li>Los datos básicos de tu cuenta de Google (nombre, email y foto), solo para identificarte. Tu email nunca se muestra en el sitio.</li>
             </ul>
             <p className="px-4 py-3 bg-gray-50 rounded-xl border border-dashed border-gray-200 text-sm">
-              No pedimos contraseñas, documentos ni datos bancarios. Para publicar tenés que ser mayor de 18 años.
+              Para publicar no pedimos contraseñas, documentos ni datos bancarios. Tenés que ser mayor de 18 años.
             </p>
           </Seccion>
 
@@ -132,6 +132,35 @@ export default function PrivacyPolicy() {
             </p>
           </Seccion>
 
+          <Seccion icono={<Store className="w-4 h-4" />} titulo="Catálogo online para emprendedores">
+            <p>El catálogo es un servicio pago y aparte del directorio. Si lo pedís, además de tu cuenta de Google guardamos:</p>
+            <ul className="space-y-2 list-disc list-inside">
+              <li>
+                <b className="text-gray-800">Tu nombre, tu DNI o CUIT, tu WhatsApp, tu Instagram y el nombre de tu emprendimiento.</b> El DNI o CUIT
+                nunca se publica y solo lo ve el administrador. Lo pedimos porque es un servicio con abono mensual: sirve para saber con certeza
+                quién es el titular y para comprobar que sos vos cuando pedís cambios, la baja o el arrepentimiento, así nadie puede hacerlo en tu
+                nombre.
+              </li>
+              <li>
+                <b className="text-gray-800">Lo que cargás en tu tienda:</b> el logo, los productos, las fotos, los precios, la zona, las formas de
+                pago y de entrega. Todo eso es público en el link de tu tienda.
+              </li>
+              <li>
+                <b className="text-gray-800">Si comprás en una tienda:</b> el pedido que armás y tu nombre quedan solo en tu dispositivo, para que no
+                los pierdas si cerrás la página. Al enviarlo, el mensaje sale de tu WhatsApp al del vendedor: nosotros no lo recibimos ni lo
+                guardamos.
+              </li>
+              <li>
+                <b className="text-gray-800">Si pedís la baja o te arrepentís:</b> guardamos tu nombre, tu WhatsApp, el link de la tienda y el
+                comentario durante 1 año, por si hay un reclamo, y después se borran solos.
+              </li>
+            </ul>
+            <p>
+              Cuando el catálogo se da de baja, borramos la tienda con sus productos y fotos. Tus datos de alta, incluido el DNI o CUIT, se borran
+              dentro del año siguiente, salvo que hagan falta para resolver un reclamo.
+            </p>
+          </Seccion>
+
           <Seccion icono={<Server className="w-4 h-4" />} titulo="Dónde se guardan los datos">
             <p>Usamos servicios de terceros que cumplen estándares de seguridad, y algunos tienen sus servidores fuera de Argentina:</p>
             <ul className="space-y-2 list-disc list-inside">
@@ -143,7 +172,7 @@ export default function PrivacyPolicy() {
               <li><b className="text-gray-800">Google Drive:</b> una copia de seguridad semanal de los datos del sitio, privada y solo accesible para el administrador.</li>
             </ul>
             <p>
-              Como algunos de estos servicios guardan los datos fuera de Argentina, al publicar o recomendar aceptás que tus datos se transfieran
+              Como algunos de estos servicios guardan los datos fuera de Argentina, al publicar, recomendar o pedir el catálogo aceptás que tus datos se transfieran
               a esos servidores, solo para que el sitio funcione.
             </p>
             <p>
@@ -176,7 +205,8 @@ export default function PrivacyPolicy() {
           <Seccion icono={<Lock className="w-4 h-4" />} titulo="Responsabilidad">
             <p>
               TucuOficios es un nexo gratuito entre quienes ofrecen un servicio y quienes lo necesitan. No intervenimos en los pagos ni en los
-              trabajos: la calidad y el cumplimiento son responsabilidad de cada profesional. Revisamos las publicaciones, pero no podemos
+              trabajos: la calidad y el cumplimiento son responsabilidad de cada profesional. En el catálogo tampoco intervenimos en las ventas:
+              los productos, precios y entregas son responsabilidad de cada vendedor. Revisamos las publicaciones, pero no podemos
               garantizar la información que cada uno carga.
             </p>
           </Seccion>

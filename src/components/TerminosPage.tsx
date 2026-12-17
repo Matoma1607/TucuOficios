@@ -49,8 +49,12 @@ export default function TerminosPage() {
         <div className="space-y-12">
           <Punto titulo="1. Qué es TucuOficios">
             <p>
-              Un sitio gratuito donde personas de Tucumán publican los servicios u oficios que ofrecen o los productos que venden, para que otros
-              los encuentren y les escriban directo por WhatsApp. No cobramos comisiones ni intervenimos en los acuerdos, los pagos ni los trabajos.
+              Un sitio donde personas de Tucumán publican los servicios u oficios que ofrecen o los productos que venden, para que otros los
+              encuentren y les escriban directo por WhatsApp. Publicar en el directorio es gratis. No cobramos comisiones ni intervenimos en los
+              acuerdos, los pagos ni los trabajos.
+            </p>
+            <p>
+              Aparte, ofrecemos un servicio pago para emprendedores, el catálogo online, que se explica en el punto 9.
             </p>
           </Punto>
 
@@ -129,14 +133,46 @@ export default function TerminosPage() {
             </p>
           </Punto>
 
-          <Punto titulo="9. Cambios">
+          <Punto titulo="9. Catálogo online (servicio pago)" id="catalogo">
             <p>
-              El servicio es gratuito y puede cambiar, pausarse o dejar de funcionar. Si cambiamos estos términos de forma importante, lo avisamos en
-              el sitio. Se rigen por las leyes de la República Argentina.
+              Es lo único que se cobra en TucuOficios. Un emprendedor tiene su propia tienda en tucuoficios.net.ar/tienda/su-link, con sus
+              productos, fotos y precios, y los pedidos le llegan por WhatsApp. El primer mes es gratis; después tiene un abono mensual, sin
+              permanencia. El precio, los pagos y todo el detalle están en las{' '}
+              <Link to="/catalogo#condiciones" className="underline text-gray-900">condiciones del catálogo</Link>, que se aceptan al pedirlo.
+            </p>
+            <ul className="space-y-2 list-disc list-inside">
+              <li>
+                Cada vendedor es responsable de sus productos, precios, fotos y entregas. TucuOficios no vende, no cobra las ventas, no cobra
+                comisión y no responde por lo que se acuerde entre vendedor y comprador.
+              </li>
+              <li>Rigen las mismas reglas de "Qué no se puede publicar", y no se permiten productos falsificados.</li>
+              <li>
+                <b className="text-gray-800">Arrepentimiento:</b> dentro de los 10 días corridos desde el alta podés arrepentirte sin costo ni
+                explicaciones desde el <Link to="/arrepentimiento" className="underline text-gray-900">botón de arrepentimiento</Link>.
+              </li>
+              <li>
+                <b className="text-gray-800">Baja:</b> podés pedirla cuando quieras desde el{' '}
+                <Link to="/baja-catalogo" className="underline text-gray-900">botón de baja</Link> o por WhatsApp, sin entrar a tu cuenta. En los
+                dos casos te damos un número de gestión.
+              </li>
+            </ul>
+          </Punto>
+
+          <Punto titulo="10. Nombre y diseño del sitio">
+            <p>
+              El nombre TucuOficios, el logo y el diseño del sitio son de TucuOficios. No se pueden copiar ni usar para otros sitios, productos o
+              publicidades sin permiso.
             </p>
           </Punto>
 
-          <Punto titulo="10. Contacto">
+          <Punto titulo="11. Cambios">
+            <p>
+              El directorio es gratuito y puede cambiar, pausarse o dejar de funcionar. Si cambiamos estos términos de forma importante, lo avisamos en
+              el sitio. Los cambios del catálogo se avisan como dicen sus condiciones. Se rigen por las leyes de la República Argentina.
+            </p>
+          </Punto>
+
+          <Punto titulo="12. Contacto">
             <p>
               Para consultas, reclamos o pedir que bajemos una publicación, escribinos a{' '}
               <a href="mailto:contacto@tucuoficios.net.ar" className="underline text-gray-900">contacto@tucuoficios.net.ar</a> o por WhatsApp al{' '}

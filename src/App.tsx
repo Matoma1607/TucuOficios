@@ -47,6 +47,7 @@ const NosotrosPage = lazyConReintento(() => import('./components/NosotrosPage'))
 const RevisarRecomendacion = lazyConReintento(() => import('./components/RevisarRecomendacion'));
 const PedidosPage = lazyConReintento(() => import('./components/PedidosPage'));
 const CatalogoPage = lazyConReintento(() => import('./components/CatalogoPage'));
+const BajaCatalogoPage = lazyConReintento(() => import('./components/BajaCatalogoPage'));
 const TiendaPage = lazyConReintento(() => import('./components/TiendaPage'));
 const MiTiendaPage = lazyConReintento(() => import('./components/MiTiendaPage'));
 const RevisarPedido = lazyConReintento(() => import('./components/RevisarPedido'));
@@ -927,6 +928,8 @@ function HomePage() {
                   {installApp.canInstall && <li><button type="button" onClick={installAction.run} className="hover:text-gray-900">Instalar la app</button></li>}
                   <li><Link to="/privacidad" className="hover:text-gray-900">Política de privacidad</Link></li>
                   <li><Link to="/terminos" className="hover:text-gray-900">Términos de uso</Link></li>
+                  <li><Link to="/arrepentimiento" className="hover:text-gray-900">Botón de arrepentimiento</Link></li>
+                  <li><Link to="/baja-catalogo" className="hover:text-gray-900">Botón de baja del catálogo</Link></li>
                 </ul>
               </nav>
             </div>
@@ -936,6 +939,8 @@ function HomePage() {
                 <span className="sm:hidden">
                   {' · '}<Link to="/privacidad" className="underline underline-offset-2">Privacidad</Link>
                   {' · '}<Link to="/terminos" className="underline underline-offset-2">Términos</Link>
+                  {' · '}<Link to="/arrepentimiento" className="underline underline-offset-2">Arrepentimiento</Link>
+                  {' · '}<Link to="/baja-catalogo" className="underline underline-offset-2">Baja</Link>
                 </span>
               </p>
             </div>
@@ -973,6 +978,8 @@ export default function App() {
         <Route path="/revisar-recomendacion" element={<RevisarRecomendacion />} />
         <Route path="/pedidos" element={<PedidosPage />} />
         <Route path="/catalogo" element={<CatalogoPage />} />
+        <Route path="/baja-catalogo" element={<BajaCatalogoPage tipo="baja" />} />
+        <Route path="/arrepentimiento" element={<BajaCatalogoPage tipo="arrepentimiento" />} />
         <Route path="/tienda/:alias" element={<TiendaPage />} />
         <Route path="/mi-tienda" element={<MiTiendaPage />} />
         <Route path="/revisar-pedido" element={<RevisarPedido />} />
