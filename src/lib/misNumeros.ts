@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { Job } from '../types';
+import { rubrosDe, sectionOf } from '../types';
 
 /** Números de una publicación para su dueño */
 export interface Numeros {
@@ -23,6 +24,12 @@ export async function numerosAdmin(): Promise<Record<string, Pick<Numeros, 'vist
   return data as Record<string, Pick<Numeros, 'vistas' | 'contactos'>>;
 }
 
+/** Rubros donde se venden productos: a esos se les ofrece el catálogo */
+const SECCIONES_CON_PRODUCTOS = new Set(['Emprendimientos', 'Gastronomía']);
+export function vendeProductos(job: { category: string; extraCategories?: string[] }): boolean {
+  return rubrosDe(job).some((r) => SECCIONES_CON_PRODUCTOS.has(sectionOf(r).id));
+}
+
 /** Mensaje del resumen mensual para mandarle al profesional por WhatsApp */
 export function mensajeResumen(job: Job, n: Pick<Numeros, 'vistas' | 'contactos'>): string {
   const partes = job.professionalName.trim().split(/\s+/);
@@ -38,6 +45,15 @@ export function mensajeResumen(job: Job, n: Pick<Numeros, 'vistas' | 'contactos'
       `💬 ${n.contactos} ${n.contactos === 1 ? 'abrió' : 'abrieron'} tu WhatsApp desde la página`,
       '',
       'Algunos escriben más tarde y otros no terminan escribiendo. Los que vienen del sitio arrancan con "vi tu publicación en TucuOficios", así los reconocés.'
+    );
+  }
+  if (vendeProductos(job)) {
+    // Va antes que los demás links: WhatsApp arma la vista previa con el primero (la del catálogo)
+    lineas.push(
+      '',
+      'Como vendés productos, te cuento que también podés tener tu catálogo con precios y pedido directo por WhatsApp, para compartir en tus redes. Mirá cómo queda:',
+      'https://tucuoficios.net.ar/tienda/demo',
+      'Si te interesa, avisame y te lo armo.'
     );
   }
   lineas.push('', `Para que te encuentren más, compartí tu link en tus estados: ${link}`);

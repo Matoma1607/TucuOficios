@@ -27,7 +27,7 @@ export default function EntregarModal({ job, onClose }: Props) {
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
 
-  const texto = codigo ? mensajeEntrega(job.professionalName, codigo) : '';
+  const texto = codigo ? mensajeEntrega(job, codigo) : '';
   const wa = codigo ? `https://wa.me/${job.whatsapp}?text=${encodeURIComponent(texto)}` : undefined;
 
   const copiar = async () => {

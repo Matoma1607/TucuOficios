@@ -79,6 +79,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALIAS = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 // Páginas propias del sitio (no son perfiles)
 const SITE = 'https://tucuoficios.net.ar';
+const VISTA_CATALOGO = `${SITE}/catalogo-ejemplo/vista-previa.jpg`;
 const PAGINAS = new Set(['privacidad', 'terminos', 'estadisticas', 'nosotros', 'revisar-recomendacion', 'pedidos', 'revisar-pedido', 'catalogo', 'mi-tienda', 'arrepentimiento', 'baja-catalogo']);
 const SIN_GOOGLE = new Set(['estadisticas', 'revisar-recomendacion', 'revisar-pedido', 'mi-tienda', 'arrepentimiento', 'baja-catalogo']);
 // Título y descripción propios de cada página fija (lo que muestran Google y los links compartidos)
@@ -157,6 +158,7 @@ export default async (request: Request, context: Context) => {
       html = setMeta(html, 'property', 'og:title', t);
       html = setMeta(html, 'property', 'og:description', d);
       html = setMeta(html, 'property', 'og:url', `${SITE}/${partes[0]}`);
+      if (partes[0] === 'catalogo') html = setMeta(html, 'property', 'og:image', VISTA_CATALOGO);
     }
     const headers = new Headers(response.headers);
     headers.delete('content-length');
@@ -197,10 +199,17 @@ export default async (request: Request, context: Context) => {
         image = urlFoto(producto.fotos[0]) || urlFoto(t.logo_path);
       } else {
         const principal = t.productos.find((p) => p.destacado && p.disponible && p.fotos.length) ?? t.productos.find((p) => p.fotos.length);
-        title = escapeHtml(`${t.nombre} · Catálogo online`);
-        description = escapeHtml(t.descripcion || `Mirá los productos de ${t.nombre} y hacé tu pedido por WhatsApp.`);
         pageUrl = escapeHtml(`${SITE}/tienda/${t.alias}`);
-        image = urlFoto(principal?.fotos[0]) || urlFoto(t.logo_path);
+        if (t.alias === 'demo') {
+          // La demo se manda como ejemplo a los emprendedores: la vista previa muestra el catálogo entero
+          title = escapeHtml('Así se ve un catálogo en TucuOficios');
+          description = escapeHtml('Ejemplo real: productos con precio, carrito y pedido directo por WhatsApp. Entrá y probalo.');
+          image = VISTA_CATALOGO;
+        } else {
+          title = escapeHtml(`${t.nombre} · Catálogo online`);
+          description = escapeHtml(t.descripcion || `Mirá los productos de ${t.nombre} y hacé tu pedido por WhatsApp.`);
+          image = urlFoto(principal?.fotos[0]) || urlFoto(t.logo_path);
+        }
       }
       let html = await response.text();
       html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);

@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { SITIO } from './alias';
+import { jobPath } from './slug';
 
 // Entregar una publicación que creó el admin a su dueño real (link de un solo uso, 7 días)
 
@@ -48,11 +49,28 @@ export async function quitarPorEntrega(codigo: string): Promise<void> {
 
 export const linkEntrega = (codigo: string) => `https://${SITIO}/entregar/${codigo}`;
 
-/** Mensaje listo para mandarle por WhatsApp */
-export function mensajeEntrega(nombre: string, codigo: string) {
-  const primer = nombre.trim().split(/\s+/)[0] || nombre;
-  return `¡Hola ${primer}! 👋 Desde TucuOficios te dejamos tu publicación para que la manejes vos.\n\n` +
-    `Entrá a este link, iniciá sesión con tu cuenta de Google y queda a tu nombre:\n${linkEntrega(codigo)}\n\n` +
-    `Después la podés editar y descargar tu QR e imagen para historias desde "Mis publicaciones". El link vence en 7 días.\n\n` +
-    `Y si en algún momento no querés aparecer más, estás en todo tu derecho: la podés quitar desde ese mismo link, o escribinos y la sacamos.`;
+/**
+ * Mensaje único para mandarle por WhatsApp: bienvenida + aviso de que ya está publicada + link para quedársela.
+ * El link del perfil va primero para que WhatsApp muestre la vista previa con su foto.
+ */
+export function mensajeEntrega(
+  job: { id: string; professionalName: string; title: string; alias?: string | null; estado?: string },
+  codigo: string,
+) {
+  const nombre = job.professionalName.trim();
+  const primer = nombre.split(/\s+/)[0] || nombre;
+  const perfil = `https://${SITIO}${jobPath(job)}`;
+  const lineas = [`¡Hola ${primer}! 👋 Te escribo de TucuOficios.`, ''];
+  if (job.estado === undefined || job.estado === 'aprobado') {
+    lineas.push(`Tu publicación "${job.title}" ya está publicada y la gente la puede ver acá:`, perfil, '');
+  }
+  lineas.push(
+    'Para que quede a tu nombre y la manejes vos, entrá a este link e iniciá sesión con tu Google (vence en 7 días):',
+    linkEntrega(codigo),
+    '',
+    'Desde "Mis publicaciones" la podés editar y descargar tu QR e imagen para historias.',
+    '',
+    'Si en algún momento no querés aparecer más, la podés quitar desde ese mismo link o escribinos y la sacamos.',
+  );
+  return lineas.join('\n');
 }
