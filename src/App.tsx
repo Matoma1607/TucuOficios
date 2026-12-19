@@ -888,53 +888,67 @@ function HomePage() {
           {/* Los cerros de Tucumán: el pie de página arranca en las yungas */}
           <CerrosTucuman className="mt-4 h-[108px] sm:hidden" viewBox="445 24 880 176" />
           <CerrosTucuman className="mt-4 hidden sm:block sm:h-auto sm:max-h-56" />
-          <footer className="bg-white">
+          <footer className="bg-brand-dark">
             {/* En el celular el pie completo no se muestra: todo está en "Más" del menú de abajo */}
-            <div className="hidden sm:grid max-w-6xl mx-auto px-4 pt-10 pb-10 gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="hidden sm:grid max-w-6xl mx-auto px-4 pt-2 pb-10 gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <div>
-                <p className="text-lg font-extrabold tracking-tight text-gray-900" translate="no">
-                  <Logo curva={false} />
+                <p className="text-xl" translate="no">
+                  <Logo sobreOscuro />
                 </p>
-                <p className="mt-2 text-sm text-gray-500 max-w-xs leading-relaxed">
+                <p className="mt-3 text-sm text-white/70 max-w-xs leading-relaxed">
                   Profesionales y emprendedores de Tucumán, con contacto directo por WhatsApp. Cada aviso se revisa antes de publicarse.
                 </p>
                 <a
                   href={INSTAGRAM_OFICIAL_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-white/85 hover:text-white"
                 >
                   <span className="w-8 h-8 rounded-full bg-white/10 inline-flex items-center justify-center">
                     <Instagram className="w-4 h-4" aria-hidden="true" />
                   </span>
-                  Seguinos en Instagram <span className="text-gray-500">@{INSTAGRAM_OFICIAL}</span>
+                  Seguinos en Instagram <span className="text-white/55">@{INSTAGRAM_OFICIAL}</span>
                 </a>
               </div>
               <nav aria-label="Para profesionales" className="text-sm">
-                <p className="font-semibold text-gray-900">Para profesionales</p>
-                <ul className="mt-3 space-y-2 text-gray-600">
-                  <li><button type="button" onClick={() => setIsModalOpen(true)} className="hover:text-gray-900">Publicar mi oficio</button></li>
-                  <li><Link to="/pedidos" className="hover:text-gray-900">Pedidos de vecinos</Link></li>
-                  <li><Link to="/catalogo" className="hover:text-gray-900">Catálogo para emprendedores</Link></li>
-                  {!user && <li><button type="button" onClick={signInWithGoogle} className="hover:text-gray-900">Entrar a mi cuenta</button></li>}
+                <p className="font-semibold text-white">Para profesionales</p>
+                <ul className="mt-3 space-y-2 text-white/70">
+                  <li><button type="button" onClick={() => setIsModalOpen(true)} className="hover:text-white">Publicar mi oficio</button></li>
+                  <li><Link to="/pedidos" className="hover:text-white">Pedidos de vecinos</Link></li>
+                  <li><Link to="/catalogo" className="hover:text-white">Catálogo para emprendedores</Link></li>
+                  {!user && <li><button type="button" onClick={signInWithGoogle} className="hover:text-white">Entrar a mi cuenta</button></li>}
                 </ul>
               </nav>
               <nav aria-label="Ayuda" className="text-sm">
-                <p className="font-semibold text-gray-900">Ayuda</p>
-                <ul className="mt-3 space-y-2 text-gray-600">
-                  <li><Link to="/nosotros" className="hover:text-gray-900">Quiénes somos</Link></li>
-                  <li><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setShowOnboarding(true); }} className="hover:text-gray-900">¿Cómo funciona?</button></li>
-                  <li><button type="button" onClick={() => setAssistantOpen(true)} className="hover:text-gray-900">Preguntas frecuentes</button></li>
-                  {installApp.canInstall && <li><button type="button" onClick={installAction.run} className="hover:text-gray-900">Instalar la app</button></li>}
-                  <li><Link to="/privacidad" className="hover:text-gray-900">Política de privacidad</Link></li>
-                  <li><Link to="/terminos" className="hover:text-gray-900">Términos de uso</Link></li>
-                  <li><Link to="/arrepentimiento" className="hover:text-gray-900">Botón de arrepentimiento</Link></li>
-                  <li><Link to="/baja-catalogo" className="hover:text-gray-900">Botón de baja del catálogo</Link></li>
+                <p className="font-semibold text-white">Ayuda</p>
+                <ul className="mt-3 space-y-2 text-white/70">
+                  <li><Link to="/nosotros" className="hover:text-white">Quiénes somos</Link></li>
+                  <li><button type="button" onClick={() => { window.scrollTo({ top: 0 }); setShowOnboarding(true); }} className="hover:text-white">¿Cómo funciona?</button></li>
+                  <li><button type="button" onClick={() => setAssistantOpen(true)} className="hover:text-white">Preguntas frecuentes</button></li>
+                  {installApp.canInstall && <li><button type="button" onClick={installAction.run} className="hover:text-white">Instalar la app</button></li>}
+                  <li><Link to="/privacidad" className="hover:text-white">Política de privacidad</Link></li>
+                  <li><Link to="/terminos" className="hover:text-white">Términos de uso</Link></li>
+                  <li><Link to="/arrepentimiento" className="hover:text-white">Botón de arrepentimiento</Link></li>
+                  <li><Link to="/baja-catalogo" className="hover:text-white">Botón de baja del catálogo</Link></li>
                 </ul>
               </nav>
             </div>
-            <div className="sm:border-t border-gray-100">
-              <p className="max-w-6xl mx-auto px-4 pr-20 sm:pr-4 py-4 pb-24 sm:pb-4 text-xs text-gray-500">
+            {/* En el celular: el logo y una línea, así el pie no queda vacío */}
+            <div className="sm:hidden px-4 -mt-9 text-center">
+              <p className="text-[1.7rem]" translate="no"><Logo sobreOscuro /></p>
+              <p className="mt-2 text-sm text-white/65">Profesionales y emprendedores de Tucumán</p>
+              <a
+                href={INSTAGRAM_OFICIAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 py-1 text-sm font-medium text-white/85"
+              >
+                <Instagram className="w-4 h-4" aria-hidden="true" />
+                @{INSTAGRAM_OFICIAL}
+              </a>
+            </div>
+            <div className="sm:border-t border-white/10">
+              <p className="max-w-6xl mx-auto px-12 sm:px-4 pt-5 sm:pt-4 pb-24 sm:pb-4 text-xs text-white/60 text-center sm:text-left">
                 © {new Date().getFullYear()} TucuOficios<span className="hidden sm:inline">. Hecho en Tucumán.</span>
                 <span className="sm:hidden">
                   {' · '}<Link to="/privacidad" className="underline underline-offset-2">Privacidad</Link>
