@@ -948,10 +948,10 @@ function HomePage() {
               </a>
             </div>
             <div className="sm:border-t border-white/10">
-              <p className="max-w-6xl mx-auto px-12 sm:px-4 pt-5 sm:pt-4 pb-24 sm:pb-4 text-xs text-white/60 text-center sm:text-left">
-                © {new Date().getFullYear()} TucuOficios<span className="hidden sm:inline">. Hecho en Tucumán.</span>
-                <span className="sm:hidden">
-                  {' · '}<Link to="/privacidad" className="underline underline-offset-2">Privacidad</Link>
+              <p className="max-w-6xl mx-auto px-6 sm:px-4 pt-5 sm:pt-4 pb-24 sm:pb-4 text-xs text-white/60 text-center sm:text-left">
+                © {new Date().getFullYear()} TucuOficios. Un proyecto de <Link to="/nosotros" className="underline underline-offset-2 whitespace-nowrap">Matías Salazar</Link>.
+                <span className="sm:hidden block mt-1">
+                  <Link to="/privacidad" className="underline underline-offset-2">Privacidad</Link>
                   {' · '}<Link to="/terminos" className="underline underline-offset-2">Términos</Link>
                   {' · '}<Link to="/arrepentimiento" className="underline underline-offset-2">Arrepentimiento</Link>
                   {' · '}<Link to="/baja-catalogo" className="underline underline-offset-2">Baja</Link>
