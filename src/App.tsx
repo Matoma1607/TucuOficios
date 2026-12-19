@@ -9,7 +9,7 @@ import JobCard from './components/JobCard';
 import PorQueGratis from './components/PorQueGratis';
 import VolverArriba from './components/VolverArriba';
 import AyudaFlotante from './components/AyudaFlotante';
-import IconoAsistente from './components/IconoAsistente';
+import IconoChat from './components/IconoChat';
 import { esTemporadaFiestas } from './lib/fiestas';
 import { pedirUbicacion, ordenarPorCercania, type Ubicacion } from './lib/cercania';
 import { INSTAGRAM_OFICIAL_URL, INSTAGRAM_OFICIAL } from './lib/alias';
@@ -394,9 +394,9 @@ function HomePage() {
                 type="button"
                 onClick={() => setAssistantOpen(true)}
                 aria-label="Ayuda: preguntas frecuentes"
-                className="sm:hidden inline-flex items-center gap-1.5 h-9 pl-1 pr-3 rounded-full bg-brand-dark text-white text-sm font-semibold active:bg-[#2A3870]"
+                className="sm:hidden inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3.5 rounded-full bg-brand-dark text-white text-sm font-semibold active:bg-[#2A3870]"
               >
-                <IconoAsistente className="w-7 h-7" aria-hidden="true" />
+                <IconoChat className="w-[22px] h-[22px]" aria-hidden="true" />
                 Ayuda
               </button>
 
