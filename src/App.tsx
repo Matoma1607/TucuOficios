@@ -795,9 +795,9 @@ function HomePage() {
             </Suspense>
           )}
 
-          {/* Invitación a publicar antes del pie */}
+          {/* Invitación a publicar antes del pie (solo en la compu: en el celu ya está el botón Publicar abajo) */}
           {view === 'all' && (
-            <section className="max-w-6xl mx-auto px-4 mb-12 md:mb-16">
+            <section className="hidden sm:block max-w-6xl mx-auto px-4 mb-12 md:mb-16">
               <div
                 className={[
                   'rounded-2xl bg-brand-dark px-6 py-8 md:px-12 md:py-12 flex flex-col md:flex-row md:items-start md:justify-between gap-6',
