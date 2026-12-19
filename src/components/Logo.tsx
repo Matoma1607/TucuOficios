@@ -1,8 +1,17 @@
 // Logo de TucuOficios: "Tucu" azul + "Oficios" naranja en Montserrat Black, con la curva naranja abajo.
 // La fuente se carga en index.html solo con las letras del logo (pesa casi nada).
-export default function Logo({ className = '', curva = true }: { className?: string; curva?: boolean }) {
+export default function Logo({
+  className = '',
+  curva = true,
+  sobreOscuro = false,
+}: {
+  className?: string;
+  curva?: boolean;
+  /** Sobre fondo azul: "Tucu" va en blanco */
+  sobreOscuro?: boolean;
+}) {
   return (
-    <span className={`relative inline-block font-logo leading-none text-brand-dark ${curva ? 'pb-[0.27em]' : ''} ${className}`} translate="no">
+    <span className={`relative inline-block font-logo leading-none ${sobreOscuro ? 'text-white' : 'text-brand-dark'} ${curva ? 'pb-[0.27em]' : ''} ${className}`} translate="no">
       Tucu<span className="text-brand-strong">Oficios</span>
       {curva && (
         <svg
