@@ -226,7 +226,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
           if (!busqueda.zona && n > 4) {
             const cuenta = new Map<string, number>();
             for (const j of busqueda.jobs) if (j.zone !== 'Todo Tucumán') cuenta.set(j.zone, (cuenta.get(j.zone) ?? 0) + 1);
-            opciones = [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([z]) => ({ label: z, texto: `en ${z}` }));
+            opciones = [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([z]) => ({ label: z, texto: `En ${z}` }));
           } else if (n > 4) {
             opciones = [{ label: 'Ver más', texto: 'más' }];
           }
@@ -315,7 +315,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             role="dialog"
             aria-label="Ayuda"
-            className="sm:w-[360px] h-[480px] max-h-[75vh] bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-300 flex flex-col"
+            className="sm:w-[360px] h-[min(620px,calc(100dvh-88px))] sm:h-[480px] sm:max-h-[75vh] bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-300 flex flex-col"
           >
             {/* Header */}
             <div className="px-5 py-4 bg-brand-dark">
