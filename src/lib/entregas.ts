@@ -60,17 +60,18 @@ export function mensajeEntrega(
   const nombre = job.professionalName.trim();
   const primer = nombre.split(/\s+/)[0] || nombre;
   const perfil = `https://${SITIO}${jobPath(job)}`;
-  const lineas = [`¡Hola ${primer}! 👋 Te escribo de TucuOficios.`, ''];
+  const lineas = [`¡Hola ${primer}! 👋`];
   if (job.estado === undefined || job.estado === 'aprobado') {
-    lineas.push(`Tu publicación "${job.title}" ya está publicada y la gente la puede ver acá:`, perfil, '');
+    lineas.push('Tu publicación ya está en TucuOficios:', perfil);
+  } else {
+    lineas.push('Cargamos tu publicación en TucuOficios.');
   }
   lineas.push(
-    'Para que quede a tu nombre y la manejes vos, entrá a este link e iniciá sesión con tu Google (vence en 7 días):',
+    '',
+    'Para manejarla vos, entrá acá con tu Google (vale 7 días):',
     linkEntrega(codigo),
     '',
-    'Desde "Mis publicaciones" la podés editar y descargar tu QR e imagen para historias.',
-    '',
-    'Si en algún momento no querés aparecer más, la podés quitar desde ese mismo link o escribinos y la sacamos.',
+    'Ahí la podés editar, bajar tu QR o quitarla cuando quieras.',
   );
   return lineas.join('\n');
 }
