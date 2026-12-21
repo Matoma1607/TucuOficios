@@ -120,6 +120,76 @@ const SINONIMOS: Record<string, string[]> = {
   'Tatuajes': ['tatuaje', 'tatuajes', 'tatuador', 'tattoo'],
 };
 
+
+/**
+ * Problemas como los cuenta la gente, y el rubro que los resuelve.
+ * Se buscan como frase dentro del texto (sin acentos): "se me rompio la canilla" -> Plomería.
+ */
+const PROBLEMAS: [string[], string][] = [
+  [['no tengo luz', 'se corto la luz', 'salta la termica', 'salto la termica', 'salta el disyuntor', 'disyuntor', 'termica', 'cortocircuito', 'chispa', 'no anda el enchufe', 'toma corriente', 'tomacorriente', 'cable quemado', 'olor a quemado', 'tablero electrico', 'tablero de luz', 'no prende la luz', 'se quemo la lampara', 'instalar una luz', 'ventilador de techo'], 'Electricidad'],
+  [['canilla', 'gotea', 'perdida de agua', 'se tapo', 'tapado', 'tapada', 'inodoro', 'mochila del baño', 'mochila del bano', 'cloaca', 'olor a cloaca', 'no sale agua', 'poca presion', 'caño roto', 'cano roto', 'rompio un caño', 'rompio un cano', 'humedad en la pared', 'termotanque', 'calefon'], 'Plomería'],
+  [['olor a gas', 'perdida de gas', 'conexion de gas', 'instalar la cocina', 'estufa', 'garrafa', 'caldera'], 'Gasista Matriculado'],
+  [['el aire no enfria', 'aire no enfria', 'aire tira agua', 'gotea el aire', 'cargar gas al aire', 'carga de gas', 'instalar un aire', 'instalar aire', 'service de aire', 'limpiar el aire'], 'Aires'],
+  [['heladera no enfria', 'la heladera', 'freezer no congela'], 'Refrigeración'],
+  [['lavarropas', 'no centrifuga', 'microondas no calienta'], 'Electrodomésticos'],
+  [['se llueve', 'llueve adentro', 'entra agua', 'gotera', 'goteras', 'filtra el techo', 'mancha en el techo'], 'Techos'],
+  [['pintar la casa', 'pintar una pieza', 'pintar el frente', 'pintar paredes', 'pintar la pared'], 'Pintura'],
+  [['me quede afuera', 'perdi la llave', 'perdi las llaves', 'no abre la puerta', 'cambiar la cerradura', 'abrir una puerta', 'abrir el auto'], 'Cerrajería'],
+  [['vidrio roto', 'se rompio el vidrio', 'espejo'], 'Vidriería'],
+  [['revoque', 'grieta', 'rajadura', 'pared rajada', 'contrapiso', 'hacer una pieza', 'ampliar la casa', 'levantar una pared', 'construir'], 'Albañilería'],
+  [['cortar el pasto', 'el pasto', 'podar', 'arbol', 'desmalezar'], 'Jardinería'],
+  [['pileta verde', 'agua verde', 'limpiar la pileta'], 'Piletas'],
+  [['cucarachas', 'ratas', 'ratones', 'hormigas', 'mosquitos', 'alacran', 'alacranes', 'vinchucas', 'termitas'], 'Control de Plagas'],
+  [['mudarme', 'me mudo', 'llevar unos muebles', 'trasladar muebles', 'llevar una heladera'], 'Fletes y Mudanzas'],
+  [['el auto no arranca', 'no arranca el auto', 'hace ruido el auto', 'service del auto', 'cambio de aceite', 'frenos', 'embrague', 'luz del motor'], 'Mecánica'],
+  [['pinchadura', 'pinche', 'pinché', 'rueda pinchada', 'goma pinchada', 'cambiar una rueda'], 'Gomería'],
+  [['me quede sin bateria', 'se descargo la bateria', 'no arranca y hace clic'], 'Electricidad del Automotor'],
+  [['me quede en la ruta', 'me quede tirado', 'quede tirado', 'llevar el auto al taller'], 'Grúa y Auxilio'],
+  [['la compu anda lenta', 'la pc anda lenta', 'la notebook no prende', 'virus', 'se me lleno la compu', 'instalar windows', 'recuperar archivos'], 'Soporte Técnico'],
+  [['se me rompio la pantalla', 'pantalla rota', 'cambiar el modulo', 'no carga el celu', 'no carga el celular', 'se mojo el celu', 'se mojo el celular'], 'Servicio de Celulares'],
+  [['la tele no prende', 'el televisor no prende', 'no anda la tele'], 'Electrónica y TV'],
+  [['me duele la espalda', 'contractura', 'contracturado', 'estres', 'relajarme'], 'Masajes'],
+  [['me duele la muela', 'dolor de muela', 'limpieza dental', 'blanqueamiento'], 'Odontología'],
+  [['uña encarnada', 'callos', 'durezas', 'pie diabetico'], 'Podología'],
+  [['bajar de peso', 'adelgazar', 'plan de alimentacion', 'comer sano'], 'Nutrición'],
+  [['ansiedad', 'angustia', 'hablar con alguien', 'depresion'], 'Psicología'],
+  [['mi hijo necesita apoyo', 'le va mal en', 'se lleva materias', 'se llevo materias', 'rendir una materia', 'previa', 'previas', 'mesas de examen', 'aprender a leer'], 'Apoyo Escolar'],
+  [['aprender ingles', 'clases de ingles', 'hablar ingles'], 'Idiomas'],
+  [['cuidar a mi abuela', 'cuidar a mi abuelo', 'cuidar a mi mama', 'cuidar a mi papa', 'acompañar a mi', 'acompanar a mi'], 'Cuidado de Personas'],
+  [['cuidar a mis hijos', 'cuidar a los chicos', 'cuidar a mi hijo', 'cuidar a mi hija'], 'Niñera'],
+  [['cortarme el pelo', 'teñirme', 'tenirme', 'alisado', 'mechas', 'brushing'], 'Peluquería'],
+  [['para el cumple', 'cumpleaños', 'cumpleanos', 'torta de cumple', 'mesa dulce'], 'Repostería'],
+  [['fotos para el casamiento', 'fotos de 15', 'sesion de fotos', 'fotos del cumple'], 'Fotografía'],
+  [['bañar al perro', 'banar al perro', 'cortarle el pelo al perro'], 'Peluquería Canina'],
+  [['monotributo', 'facturar', 'declaracion jurada', 'ingresos brutos', 'afip', 'arca'], 'Contabilidad'],
+  [['hacer un logo', 'manejar mis redes', 'publicidad en redes'], 'Diseño y Marketing'],
+  [['hacer una pagina', 'armar una pagina', 'tener una pagina web'], 'Desarrollo Web'],
+  [['arreglar un pantalon', 'subir un ruedo', 'ruedo', 'cambiar un cierre', 'achicar un vestido'], 'Costura'],
+];
+
+/** Distancia entre dos palabras (cuántas letras hay que cambiar), para tolerar errores de tipeo */
+function distancia(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0]; prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+/** "plomro" ~ "plomero", "electrisista" ~ "electricista": palabras de 5+ letras con 1 error (2 si son largas) */
+function parecida(palabra: string, termino: string): boolean {
+  if (termino.length < 5 || palabra.length < 4) return false;
+  const tope = termino.length >= 8 ? 2 : 1;
+  // el término puede ser un comienzo ("plomer"): se compara contra el mismo largo de la palabra
+  // los términos suelen ser comienzos ("plomer"): se prueban también con la terminación más común
+  return [termino, termino + 'o', termino + 'a', termino + 'os', termino + 'as'].some((x) => distancia(palabra, x) <= tope);
+}
+
 /** Palabras sueltas que no sirven para buscar */
 const VACIAS = new Set(['busco', 'buscar', 'necesito', 'quiero', 'alguien', 'que', 'en', 'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'para', 'por', 'hay', 'tenes', 'tienen', 'algun', 'alguna', 'me', 'mi', 'zona', 'cerca', 'y', 'o', 'con', 'hola', 'por favor', 'donde', 'como', 'se', 'sea']);
 
@@ -138,6 +208,20 @@ export function rubrosEn(texto: string): string[] {
     const terminos = [normalizar(cat.label), ...(SINONIMOS[cat.id] ?? []).map(normalizar)];
     if (terminos.some((x) => x && empiezaPalabra(t, x))) hallados.push(cat.id);
   }
+  // Problemas contados con palabras de todos los días
+  for (const [frases, rubro] of PROBLEMAS) {
+    if (!hallados.includes(rubro) && frases.some((f) => { const n = normalizar(f); return n.length <= 6 ? empiezaPalabra(t, n) : t.includes(n); })) hallados.push(rubro);
+  }
+  // Errores de tipeo: solo si no se reconoció nada de forma exacta
+  if (!hallados.length) {
+    const palabras = t.split(' ').filter((p) => p.length >= 4 && !VACIAS.has(p));
+    for (const cat of CATEGORIES_CONFIG) {
+      if (cat.id === 'Otros' || cat.id === 'Otros Productos') continue;
+      const terminos = [normalizar(cat.label), ...(SINONIMOS[cat.id] ?? []).map(normalizar)].filter((x) => !x.includes(' '));
+      if (terminos.some((x) => palabras.some((p) => parecida(p, x)))) hallados.push(cat.id);
+    }
+    if (hallados.length > 3) return [];  // demasiado ambiguo: mejor no adivinar
+  }
   // "profe de inglés": "profe" es genérico; si además nombra otro rubro, manda ese
   const genericas = ['profe', 'profesor', 'profesora', 'particular', 'particulares', 'maestra', 'clases', 'tutor', 'tutora'];
   const soloGenerico = !['apoyo escolar', 'matematica', 'fisica', 'quimica', 'ingreso', 'universitari', 'tarea', 'tareas'].some((x) => empiezaPalabra(t, x))
@@ -155,6 +239,15 @@ export function zonaEn(texto: string): string | null {
   const zonas = ZONES.filter((z) => z !== 'Todo Tucumán').sort((a, b) => b.length - a.length);
   for (const z of zonas) if (t.includes(normalizar(z))) return z;
   for (const [k, z] of Object.entries(alias)) if (empiezaPalabra(t, k)) return z;
+  // Con un error de tipeo ("yerva buena", "tafi biejo"): se compara palabra por palabra
+  const pal = t.split(' ');
+  for (const z of zonas) {
+    const zp = normalizar(z).split(' ');
+    for (let i = 0; i + zp.length <= pal.length; i++) {
+      const trozo = pal.slice(i, i + zp.length).join(' '); const nz = zp.join(' ');
+      if (nz.length >= 6 && distancia(trozo, nz) <= (nz.length >= 10 ? 2 : 1)) return z;
+    }
+  }
   return null;
 }
 
