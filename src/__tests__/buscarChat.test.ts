@@ -84,3 +84,23 @@ describe('rubro escrito en Otros', () => {
   });
   it('suplementos tiene rubro propio', () => expect(rubrosEn('proteínas y creatina')).toContain('Suplementos'));
 });
+
+describe('chat: problemas y errores de tipeo', () => {
+  it('entiende problemas contados con palabras comunes', () => {
+    expect(rubrosEn('se me rompió la canilla')).toContain('Plomería');
+    expect(rubrosEn('no tengo luz en la cocina')).toContain('Electricidad');
+    expect(rubrosEn('se llueve el techo')).toContain('Techos');
+    expect(rubrosEn('el aire tira agua')).toContain('Aires');
+    expect(rubrosEn('me quedé afuera de casa')).toContain('Cerrajería');
+  });
+  it('tolera errores de tipeo en rubros y zonas', () => {
+    expect(rubrosEn('plomro')).toContain('Plomería');
+    expect(rubrosEn('electrisista')).toContain('Electricidad');
+    expect(zonaEn('en yerva buena')).toBe('Yerba Buena');
+    expect(zonaEn('tafi biejo')).toBe('Tafí Viejo');
+  });
+  it('no inventa rubros con palabras parecidas', () => {
+    expect(rubrosEn('quiero hacer una marca')).toEqual([]);
+    expect(rubrosEn('busco un profesional')).not.toContain('Apoyo Escolar');
+  });
+});

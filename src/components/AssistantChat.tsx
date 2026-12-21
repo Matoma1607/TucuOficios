@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, Loader2, MessageCircle, MapPin, BadgeCheck, Megaphone, ArrowRight } from 'lucide-react';
 import { CATEGORIES_CONFIG, Job } from '../types';
-import { buscarEnSitio } from '../lib/buscarChat';
+import { buscarEnSitio, rubrosEn, zonaEn, normalizar } from '../lib/buscarChat';
 import { whatsappLink } from './JobCard';
 import IconoChat from './IconoChat';
 import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
@@ -30,7 +30,18 @@ interface Message {
   verTodos?: { rubro: string | null; zona: string | null };
   /** Link a la página del catálogo online */
   catalogo?: boolean;
+  /** Botoncitos de respuesta rápida (lo que dicen se manda como mensaje) */
+  opciones?: { label: string; texto: string }[];
 }
+
+/** Elige una frase al azar, para que no conteste siempre igual */
+const unaDe = (...frases: string[]) => frases[Math.floor(Math.random() * frases.length)];
+/** Rubros para ofrecer cuando la consulta es muy general */
+const RUBROS_HOGAR = [
+  { label: 'Electricista', texto: 'electricista' }, { label: 'Plomero', texto: 'plomero' },
+  { label: 'Gasista', texto: 'gasista' }, { label: 'Pintor', texto: 'pintor' },
+  { label: 'Albañil', texto: 'albañil' }, { label: 'Aire acondicionado', texto: 'aire acondicionado' },
+];
 
 export interface PedidoChat { texto: string; rubro: string | null; zona: string | null }
 
@@ -56,11 +67,13 @@ const etiqueta = (id: string) => CATEGORIES_CONFIG.find((c) => c.id === id)?.lab
 /** Ventana de ayuda con respuestas a preguntas frecuentes. Se abre desde "¿Necesitás ayuda?" en el pie. */
 const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerEnSitio }: TucuAssistantProps) => {
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: '¡Hola! Soy el asistente de TucuOficios. Escribime lo que necesitás, por ejemplo "plomero en Yerba Buena", y te muestro quiénes hay. O tocá una pregunta de abajo.' }
+    { role: 'assistant', content: '¡Hola! Soy el asistente de TucuOficios. Contame qué necesitás, por ejemplo "se me rompió la canilla" o "profe de inglés en Yerba Buena", y te muestro quién puede ayudarte.' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  /** Lo último que buscó, para entender "¿y en Tafí?" o "mostrame más" */
+  const ultima = useRef<{ rubros: string[]; zona: string | null; lista: Job[]; mostrados: number } | null>(null);
 
   // Se cuenta cada vez que se abre (sin guardar nada de lo que se escribe)
   useEffect(() => {
@@ -86,20 +99,65 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
     setIsLoading(true);
     contarChat('pregunta');
 
-    // Un pequeño retraso para que se sienta como una respuesta
+    // Un pequeño retraso, más largo si la pregunta es larga, para que se sienta como una respuesta
+    const demora = 550 + Math.min(650, textToSend.length * 12) + Math.random() * 200;
     setTimeout(() => {
       const u = userMessage;
       const tiene = (...ps: string[]) => ps.some((x) => u.includes(x));
-      let response = "No encontré una respuesta para eso. Probá escribiendo lo que necesitás, por ejemplo 'plomero en Yerba Buena' o 'masajes'. Si preferís, hablá con una persona por WhatsApp con el botón de abajo.";
+      const palabras = normalizar(textToSend).split(' ').filter(Boolean);
+      const corto = palabras.length <= 4;
+      const responder = (msgs: Message[]) => { setMessages((prev) => [...prev, ...msgs]); setIsLoading(false); };
+
+      // --- Charla: saludos, gracias, despedidas ---
+      if (corto && /^(hola|holaa+|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal)\b/.test(normalizar(textToSend)) && !rubrosEn(textToSend).length) {
+        return responder([{ role: 'assistant', content: unaDe(
+          '¡Hola! ¿Qué necesitás? Contame el problema o el oficio y te digo quién puede ayudarte.',
+          '¡Buenas! Decime qué estás buscando, por ejemplo "se me rompió la canilla" o "profe de inglés".',
+          '¡Hola! ¿En qué te ayudo? Podés contarme qué se rompió o qué servicio buscás.'),
+          opciones: [{ label: 'Se cortó la luz', texto: 'no tengo luz' }, { label: 'Pierde una canilla', texto: 'pierde la canilla' }, { label: 'Busco profe', texto: 'busco profe particular' }] }]);
+      }
+      if (corto && /^(gracias|muchas gracias|genial|buenisimo|perfecto|joya|dale|ok|okey|listo)\b/.test(normalizar(textToSend))) {
+        return responder([{ role: 'assistant', content: unaDe('¡De nada! Si necesitás otra cosa, acá estoy.', '¡Un gusto! Cualquier otra cosa, escribime.', '¡Para eso estamos! Si buscás otro servicio, contame.') }]);
+      }
+      if (corto && /^(chau|chao|adios|nos vemos|hasta luego)\b/.test(normalizar(textToSend))) {
+        return responder([{ role: 'assistant', content: unaDe('¡Chau! Que salga todo bien.', '¡Hasta luego! Volvé cuando quieras.') }]);
+      }
+      // --- "Mostrame más" sobre la última búsqueda ---
+      if (corto && ultima.current && /^(mas|ver mas|mostrame mas|mostra mas|otro|otros|otra|otras|hay otro|hay otros|hay mas|alguno mas|alguien mas)\b/.test(normalizar(textToSend))) {
+        const ul = ultima.current;
+        const siguientes = ul.lista.slice(ul.mostrados, ul.mostrados + 4);
+        if (siguientes.length) {
+          ul.mostrados += siguientes.length;
+          const quedan = ul.lista.length - ul.mostrados;
+          return responder([
+            { role: 'assistant', content: unaDe('Dale, acá tenés más:', 'Mirá, estos también:', 'Te muestro otros:') },
+            { role: 'assistant', content: quedan > 0 ? `Quedan ${quedan} más. Escribí "más" para verlos.` : 'Esos son todos los que hay por ahora.', jobs: siguientes, rubros: ul.rubros },
+          ]);
+        }
+        return responder([{ role: 'assistant', content: 'Ya te mostré todos los que hay. Si querés, dejá un pedido y los profesionales te escriben.', pedido: { texto: '', rubro: ul.rubros[0] ?? null, zona: ul.zona } }]);
+      }
+      // --- Consulta muy general: preguntar qué tipo de arreglo ---
+      if (!rubrosEn(textToSend).length && tiene('arreglo', 'arreglar', 'reparacion', 'reparar', 'refaccion', 'algo de la casa', 'algo en la casa', 'cosas de la casa', 'mantenimiento de la casa')) {
+        return responder([{ role: 'assistant', content: '¿Qué tipo de arreglo? Elegí uno o contame qué pasó (por ejemplo "gotea el techo").', opciones: RUBROS_HOGAR }]);
+      }
+      // --- "¿Y en Tafí?": misma búsqueda de antes en otra zona ---
+      let consulta = textToSend;
+      if (ultima.current?.rubros.length && !rubrosEn(textToSend).length && zonaEn(textToSend)) {
+        consulta = `${etiqueta(ultima.current.rubros[0])} ${textToSend}`;
+      }
+      let response = unaDe(
+        "No te entendí bien. Contame qué necesitás con otras palabras, por ejemplo 'plomero en Yerba Buena' o 'se me cortó la luz'. Si preferís, hablá con una persona por WhatsApp con el botón de abajo.",
+        "Mmm, no encontré nada con eso. Probá contarme el problema ('gotea el techo') o el oficio ('electricista'). También podés hablar con una persona por WhatsApp acá abajo.");
       let resultados: Job[] | undefined;
       let extra: string | undefined;
       let pedido: PedidoChat | undefined;
       let verTodos: Message['verTodos'];
       let catalogo = false;
       let rubrosPedidos: string[] = [];
+      let opciones: Message['opciones'];
       const urgente = tiene('urgente', 'urgencia', 'emergencia', 'hoy', ' ya', 'ahora', 'domingo', 'feriado', '24 hs', '24 horas', 'esta noche');
 
-      const busqueda = buscarEnSitio(textToSend, jobs);
+      const busqueda = buscarEnSitio(consulta, jobs);
 
       if (tiene('busco trabajo', 'busco empleo', 'empleo', 'curriculum', 'me postulo', 'postular', 'operario', 'atencion al cliente', 'vacante')) {
         response = "TucuOficios no es una bolsa de trabajo: acá la gente busca profesionales y emprendedores. Si ofrecés un servicio o un oficio, publicate gratis con 'Publicar oficio', y en 'Pedidos de vecinos' podés ver qué está necesitando la gente y escribirles.";
@@ -144,13 +202,28 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
         contarChat(busqueda.jobs.length || busqueda.otrasZonas.length ? 'con_resultados' : 'sin_resultados');
         if (busqueda.jobs.length) {
           const n = busqueda.jobs.length;
-          response = n === 1 ? `Encontré 1 opción${que}${donde}:` : `Encontré ${n} opciones${que}${donde}:`;
-          resultados = mejoresPrimero(busqueda.jobs).slice(0, 4);
+          response = n === 1
+            ? unaDe(`Encontré 1 opción${que}${donde}:`, `Hay 1${que}${donde}:`)
+            : unaDe(`Encontré ${n} opciones${que}${donde}:`, `Mirá, hay ${n} opciones${que}${donde}:`, `Tengo ${n} opciones${que}${donde}:`);
+          const ordenados = mejoresPrimero(busqueda.jobs);
+          resultados = ordenados.slice(0, 4);
+          ultima.current = { rubros: busqueda.rubros, zona: busqueda.zona, lista: ordenados, mostrados: resultados.length };
+          // Si no dijo zona y hay muchos, ofrecemos filtrar por las zonas donde hay gente
+          if (!busqueda.zona && n > 4) {
+            const cuenta = new Map<string, number>();
+            for (const j of busqueda.jobs) if (j.zone !== 'Todo Tucumán') cuenta.set(j.zone, (cuenta.get(j.zone) ?? 0) + 1);
+            opciones = [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([z]) => ({ label: z, texto: `en ${z}` }));
+          } else if (n > 4) {
+            opciones = [{ label: 'Ver más', texto: 'más' }];
+          }
           extra = urgente
             ? 'Como es urgente, escribile a 2 o 3 y preguntá quién puede hoy.'
-            : 'Tocá una para ver sus trabajos, o el botón verde para escribirle.';
+            : !busqueda.zona && n > 4
+              ? '¿En qué zona estás? Tocá la tuya y te muestro los más cercanos.'
+              : unaDe('Tocá una para ver sus trabajos, o el botón verde para escribirle.', 'Abrí una para ver fotos de sus trabajos, o escribile directo con el botón verde.');
           if (n > 4 && rubroId) verTodos = { rubro: rubroId, zona: busqueda.zona };
         } else if (busqueda.otrasZonas.length) {
+          ultima.current = { rubros: busqueda.rubros, zona: busqueda.zona, lista: mejoresPrimero(busqueda.otrasZonas), mostrados: 4 };
           response = `${busqueda.zona ? `En ${busqueda.zona}` : 'En esa zona'} todavía no hay nadie${que}, pero sí en otras zonas:`;
           resultados = mejoresPrimero(busqueda.otrasZonas).slice(0, 4);
           extra = 'Muchos se mueven por toda la provincia: preguntales si llegan hasta tu zona.';
@@ -177,14 +250,14 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
         response = "Contame qué oficio o producto buscás (por ejemplo 'plomero', 'masajes' o 'clases de inglés') y, si querés, en qué zona. Te muestro quiénes hay.";
       }
 
-      if (!busqueda && response.startsWith('No encontré una respuesta')) contarChat('sin_resultados');
+      if (!busqueda && (response.startsWith('No te entendí') || response.startsWith('Mmm'))) contarChat('sin_resultados');
       setMessages(prev => [
         ...prev,
         { role: 'assistant', content: response, ...(!resultados && pedido ? { pedido } : {}), ...(catalogo ? { catalogo } : {}) },
-        ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados, rubros: rubrosPedidos, verTodos, pedido }] : []),
+        ...(resultados ? [{ role: 'assistant' as const, content: extra ?? '', jobs: resultados, rubros: rubrosPedidos, verTodos, pedido, opciones }] : []),
       ]);
       setIsLoading(false);
-    }, 700);
+    }, demora);
   };
 
   useEffect(() => {
@@ -296,6 +369,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
                         </button>
                       )}
                       {m.pedido && <BotonPedido onClick={() => { contarChat('pedido'); onPedir(m.pedido!); }} />}
+                      {m.opciones && <Opciones opciones={m.opciones} onElegir={(t) => handleSend(t)} />}
                     </div>
                   ) : (
                   <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
@@ -314,6 +388,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
                         Ver el catálogo <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </Link>
                     )}
+                    {m.opciones && <div className="mt-2"><Opciones opciones={m.opciones} onElegir={(t) => handleSend(t)} /></div>}
                   </div>
                   )}
                 </motion.div>
@@ -358,7 +433,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
               <div className="relative flex items-center">
                 <input
                   type="text"
-                  placeholder="Escribí tu mensaje..."
+                  placeholder="Ej: se cortó la luz en Yerba Buena"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -384,6 +459,23 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
     </>
   );
 };
+
+function Opciones({ opciones, onElegir }: { opciones: { label: string; texto: string }[]; onElegir: (t: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {opciones.map((o) => (
+        <button
+          key={o.label}
+          type="button"
+          onClick={() => onElegir(o.texto)}
+          className="px-3 py-1.5 rounded-full border border-brand-dark/25 bg-white text-xs font-semibold text-brand-dark hover:bg-brand-dark hover:text-white transition-colors"
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function BotonPedido({ onClick }: { onClick: () => void }) {
   return (
