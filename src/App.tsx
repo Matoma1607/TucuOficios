@@ -9,6 +9,7 @@ import JobCard from './components/JobCard';
 import PorQueGratis from './components/PorQueGratis';
 import VolverArriba from './components/VolverArriba';
 import AyudaFlotante from './components/AyudaFlotante';
+import GloboChat from './components/GloboChat';
 import IconoChat from './components/IconoChat';
 import { esTemporadaFiestas } from './lib/fiestas';
 import { pedirUbicacion, ordenarPorCercania, type Ubicacion } from './lib/cercania';
@@ -202,6 +203,9 @@ function HomePage() {
   const [pedidoChat, setPedidoChat] = useState<{ texto: string; zona: string | null; rubro: string | null } | null>(null);
   const anyModalOpen = isModalOpen || !!editingJob || !!selectedJobDetail || showOnboarding;
   const [assistantOpen, setAssistantOpen] = useState(false);
+  /** Pregunta que se le pasa al chat desde el buscador de la home */
+  const [consultaChat, setConsultaChat] = useState<{ texto: string; id: number } | null>(null);
+  const preguntarAlChat = (texto: string) => { setConsultaChat({ texto, id: Date.now() }); setAssistantOpen(true); };
   const installApp = useInstallApp();
   const installAction = useInstallAction(installApp.install);
   const mountAssistant = useOnceTrue(assistantOpen);
@@ -501,6 +505,18 @@ function HomePage() {
                   </button>
                 </div>
               </form>
+              {view === 'all' && searchQuery.trim().split(/\s+/).length >= 3 && (
+                <button
+                  type="button"
+                  onClick={() => preguntarAlChat(searchQuery.trim())}
+                  className="mt-3 inline-flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-[#E3E7F3] border border-[#C9D0E6] text-brand-dark text-sm font-medium hover:bg-[#D6DCEE] max-w-full"
+                >
+                  <span className="w-7 h-7 flex-none rounded-full bg-brand-dark text-white inline-flex items-center justify-center">
+                    <IconoChat className="w-[18px] h-[18px]" aria-hidden="true" />
+                  </span>
+                  <span className="truncate">Contáselo al asistente<span className="hidden sm:inline"> y te dice a quién llamar</span></span>
+                </button>
+              )}
               {view === 'all' && (
                 <div className="mt-3">
                   {cerca ? (
@@ -686,6 +702,18 @@ function HomePage() {
                       rubro={selectedCategory !== 'All' ? String(selectedCategory) : null}
                     />
                   )}
+                  {view === 'all' && searchQuery.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => preguntarAlChat(searchQuery.trim())}
+                      className="mt-5 inline-flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-[#E3E7F3] border border-[#C9D0E6] text-brand-dark text-sm font-medium hover:bg-[#D6DCEE]"
+                    >
+                      <span className="w-7 h-7 flex-none rounded-full bg-brand-dark text-white inline-flex items-center justify-center">
+                        <IconoChat className="w-[18px] h-[18px]" aria-hidden="true" />
+                      </span>
+                      Preguntale al asistente
+                    </button>
+                  )}
                   <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
                     {(searchQuery || selectedCategory !== 'All' || selectedZone) && (
                       <button
@@ -766,6 +794,7 @@ function HomePage() {
               <TucuAssistant
                 open={assistantOpen && !anyModalOpen && !pedidoChat}
                 onClose={() => setAssistantOpen(false)}
+                consulta={consultaChat}
                 jobs={jobs}
                 onOpenJob={(j) => setSelectedJobDetail(j)}
                 onPedir={(p) => { setAssistantOpen(false); setPedidoChat(p); }}
@@ -854,6 +883,9 @@ function HomePage() {
 
           <VolverArriba hidden={anyModalOpen || assistantOpen || typing} />
           <AyudaFlotante hidden={anyModalOpen || assistantOpen || typing || accountOpen} onOpen={() => setAssistantOpen(true)} />
+          {location.pathname === '/' && (
+            <GloboChat hidden={anyModalOpen || assistantOpen || typing || accountOpen || showOnboarding} onOpen={() => setAssistantOpen(true)} />
+          )}
 
           {/* Menú de abajo en el celular */}
           <BottomNav
