@@ -11,34 +11,34 @@ export const normalizar = (t: string) =>
  */
 const SINONIMOS: Record<string, string[]> = {
   'Electricidad': ['electricist', 'electrici', 'luz', 'enchufe', 'instalacion electrica'],
-  'Plomería': ['plomer', 'cañeri', 'caneri', 'perdida de agua', 'canilla', 'sanitari', 'destapacion', 'destapar', 'desagote'],
-  'Gasista Matriculado': ['gasist', 'gas'],
-  'Aires': ['aire acondicionado', 'aires', 'split'],
+  'Plomería': ['agua caliente', 'bacha', 'ducha', 'plomer', 'cañeri', 'caneri', 'perdida de agua', 'canilla', 'sanitari', 'destapacion', 'destapar', 'desagote'],
+  'Gasista Matriculado': ['horno', 'anafe', 'calefactor', 'cocina a gas', 'gasist', 'gas'],
+  'Aires': ['aire', 'aire acondicionado', 'aires', 'split'],
   'Refrigeración': ['heladera', 'freezer', 'refrigeracion'],
   'Electrodomésticos': ['lavarropa', 'electrodomestic', 'microondas', 'cocina electrica'],
   'Pintura': ['pintor', 'pintura', 'pintar'],
   'Limpieza': ['limpieza', 'limpiar', 'empleada domestica', 'domestica', 'domesticas', 'limpieza de casa', 'personal de limpieza'],
   'Jardinería': ['jardiner', 'jardin', 'pasto', 'poda'],
   'Piletas': ['pileta', 'piscina'],
-  'Control de Plagas': ['plaga', 'plagas', 'fumiga', 'cucaracha', 'raton'],
+  'Control de Plagas': ['murcielago', 'murcielagos', 'paloma', 'palomas', 'abeja', 'abejas', 'avispa', 'avispas', 'pulga', 'pulgas', 'garrapata', 'garrapatas', 'chinche', 'chinches', 'plaga', 'plagas', 'fumiga', 'cucaracha', 'raton'],
   'Cerrajería': ['cerrajer', 'llave', 'llaves', 'cerradura'],
   'Vidriería': ['vidrier', 'vidrio'],
   'Tapicería': ['tapicer', 'tapizar', 'sillon'],
   'Fletes y Mudanzas': ['flete', 'fletes', 'mudanza'],
-  'Albañilería': ['albañil', 'albanil', 'albañileria', 'albanileria', 'construccion', 'obra'],
+  'Albañilería': ['remodelar', 'remodelacion', 'reforma', 'reformas', 'refaccion', 'albañil', 'albanil', 'albañileria', 'albanileria', 'construccion', 'obra'],
   'Carpintería': ['carpinter', 'mueble'],
   'Herrería': ['herrer', 'reja', 'rejas', 'porton'],
   'Soldadura': ['soldad', 'soldar'],
   'Techos': ['techo', 'impermeabiliz', 'gotera', 'membrana'],
   'Durlock': ['durlock', 'yeseria', 'yesero', 'cielorraso'],
   'Ferretería y Materiales': ['ferreter', 'materiales', 'corralon'],
-  'Soporte Técnico': ['computadora', 'notebook', 'pc', 'soporte tecnico', 'tecnico de pc', 'formatear'],
-  'Servicio de Celulares': ['celular', 'pantalla rota'],
+  'Soporte Técnico': ['compu', 'computadora', 'internet', 'wifi', 'router', 'modem', 'impresora', 'computadora', 'notebook', 'pc', 'soporte tecnico', 'tecnico de pc', 'formatear'],
+  'Servicio de Celulares': ['celu', 'telefono', 'iphone', 'samsung', 'motorola', 'celular', 'pantalla rota'],
   'Cámaras y Alarmas': ['camara', 'alarma', 'seguridad'],
-  'Desarrollo Web': ['pagina web', 'sitio web', 'desarrollo web', 'programador'],
+  'Desarrollo Web': ['web', 'pagina para mi negocio', 'tienda online para', 'pagina web', 'sitio web', 'desarrollo web', 'programador'],
   'Diseño y Marketing': ['diseño', 'diseno', 'logo', 'logos', 'marketing', 'redes sociales'],
-  'Mecánica': ['mecanic', 'auto', 'autos', 'taller'],
-  'Gomería': ['gomeria', 'gomero', 'goma', 'gomas', 'cubierta', 'neumatico'],
+  'Mecánica': ['coche', 'camioneta', 'camion', 'vehiculo', 'motor', 'aceite', 'mecanic', 'auto', 'autos', 'taller'],
+  'Gomería': ['rueda', 'ruedas', 'pincho', 'pinchada', 'pinchadura', 'gomeria', 'gomero', 'goma', 'gomas', 'cubierta', 'neumatico'],
   'Chapa y Pintura': ['chapa', 'choque'],
   'Clases de Manejo': ['manejo', 'manejar', 'conducir'],
   'Electricidad del Automotor': ['electricidad del automotor', 'bateria', 'alternador'],
@@ -47,14 +47,14 @@ const SINONIMOS: Record<string, string[]> = {
   'Bicicletas': ['bici', 'bicis', 'bicicleta'],
   'Enfermería': ['enfermer', 'inyeccion'],
   'Cuidado de Personas': ['cuidador', 'cuidado de', 'acompañante', 'acompanante', 'abuelo'],
-  'Niñera': ['niñera', 'ninera', 'cuidar chicos', 'cuidar niños', 'cuidar ninos'],
+  'Niñera': ['bebe', 'beba', 'bebes', 'babysitter', 'niñera', 'ninera', 'cuidar chicos', 'cuidar niños', 'cuidar ninos'],
   'Masajes': ['masaje', 'masajes', 'masoterap'],
-  'Kinesiología': ['kinesi', 'kine'],
+  'Kinesiología': ['rodilla', 'esguince', 'lesion', 'rehabilitacion', 'tobillo', 'hombro', 'cervical', 'lumbar', 'fractura', 'kinesi', 'kine'],
   'Mantenimiento General': ['mantenimiento', 'changa', 'changarin', 'marido de alquiler', 'todo terreno'],
   'Lavandería': ['lavanderia', 'lavadero de ropa', 'planchado', 'planchar'],
   'Tanques y Bombas': ['tanque', 'tanques', 'bomba de agua', 'limpieza de tanque', 'presurizador'],
   'Pisos y Revestimientos': ['piso', 'pisos', 'ceramic', 'porcelanato', 'colocador', 'revestimiento', 'pulido'],
-  'Aberturas': ['abertura', 'aberturas', 'aluminio', 'pvc', 'ventana', 'ventanas', 'mosquitero'],
+  'Aberturas': ['persiana', 'persianas', 'cortina de enrollar', 'abertura', 'aberturas', 'aluminio', 'pvc', 'ventana', 'ventanas', 'mosquitero'],
   'Energía Solar': ['solar', 'paneles', 'panel solar', 'termotanque solar'],
   'Electrónica y TV': ['tele', 'tv', 'televisor', 'smart tv', 'electronica', 'parlante', 'consola', 'play'],
   'Grúa y Auxilio': ['grua', 'auxilio', 'remolque', 'acarreo'],
@@ -72,13 +72,13 @@ const SINONIMOS: Record<string, string[]> = {
   'Inflables y Juegos': ['inflable', 'inflables', 'castillo', 'metegol', 'plaza blanda'],
   'Adiestramiento Canino': ['adiestra', 'educacion canina', 'entrenamiento de perro'],
   'Escribanía': ['escriban', 'escritura', 'certificacion de firma'],
-  'Seguros': ['seguro', 'seguros', 'productor de seguros', 'poliza'],
+  'Seguros': ['seguro de', 'seguro del', 'seguro para', 'seguros', 'productor de seguros', 'poliza'],
   'Agrimensura': ['agrimensor', 'mensura', 'loteo', 'planos de terreno'],
   'Traducciones': ['traduccion', 'traductor', 'traductora'],
   'Relojería': ['relojer', 'reloj', 'relojes', 'pila de reloj'],
   'Afilado': ['afilado', 'afilar', 'cuchillo', 'tijera'],
   'Nutrición': ['nutricion', 'nutricionista', 'dieta'],
-  'Psicología': ['psicolog', 'terapia', 'psico'],
+  'Psicología': ['angustiad', 'deprimid', 'ansios', 'psicolog', 'terapia', 'psico'],
   'Estética': ['estetica', 'depilacion', 'facial', 'pestaña', 'pestana'],
   'Peluquería': ['peluquer', 'corte de pelo', 'tintura'],
   'Barbería': ['barber', 'barba'],
@@ -101,8 +101,8 @@ const SINONIMOS: Record<string, string[]> = {
   'Veterinaria / Paseadores': ['veterinari', 'vete'],
   'Paseo de Perros': ['paseador', 'pasear perro', 'paseo de perro'],
   'Guardería de Mascotas': ['guarderia', 'cuidar perro', 'cuidar gato'],
-  'Contabilidad': ['contador', 'contabilidad', 'monotributo', 'impuesto'],
-  'Gestoría': ['gestor', 'tramite'],
+  'Contabilidad': ['ganancias', 'declaracion jurada', 'balance', 'facturacion', 'contador', 'contabilidad', 'monotributo', 'impuesto'],
+  'Gestoría': ['transferencia', 'patente', 'licencia de conducir', 'cedula verde', 'cedula azul', 'registro automotor', 'gestor', 'tramite'],
   'Fotocopias e Impresiones': ['fotocopia', 'fotocopias', 'fotocopiadora', 'copias', 'impresion', 'imprimir', 'anillado', 'anillados', 'escaneo'],
   'Imprenta y Gráfica': ['imprenta', 'grafica', 'graficas', 'tarjetas', 'folletos', 'volantes', 'talonarios', 'banner', 'banners', 'ploteo', 'vinilo', 'vinilos', 'cartel', 'carteles', 'carteleria', 'stickers', 'etiquetas', 'sublimacion'],
   'Abogacía': ['abogad', 'legal'],
@@ -114,9 +114,9 @@ const SINONIMOS: Record<string, string[]> = {
   'Mates y Accesorios': ['mate', 'mates', 'matero', 'materos', 'matera', 'materas', 'bombilla', 'termo', 'termos', 'yerbera', 'yerberas', 'azucarera'],
   'Celulares y Electrónica': ['funda', 'fundas', 'cargador', 'electronica', 'auricular'],
   'Belleza y Cosmética': ['cosmetic', 'perfume', 'crema', 'cremas', 'belleza'],
-  'Costura': ['costur', 'modista', 'arreglo de ropa', 'maquina de coser', 'coser'],
+  'Costura': ['cierre', 'campera', 'pantalon', 'ruedo', 'costur', 'modista', 'arreglo de ropa', 'maquina de coser', 'coser'],
   'Sastrería': ['sastre'],
-  'Reparación de Calzado': ['zapater', 'calzado'],
+  'Reparación de Calzado': ['suela', 'zapato roto', 'zapatillas rotas', 'zapater', 'calzado'],
   'Tatuajes': ['tatuaje', 'tatuajes', 'tatuador', 'tattoo'],
 };
 
@@ -155,8 +155,8 @@ const PROBLEMAS: [string[], string][] = [
   [['ansiedad', 'angustia', 'hablar con alguien', 'depresion'], 'Psicología'],
   [['mi hijo necesita apoyo', 'le va mal en', 'se lleva materias', 'se llevo materias', 'rendir una materia', 'previa', 'previas', 'mesas de examen', 'aprender a leer'], 'Apoyo Escolar'],
   [['aprender ingles', 'clases de ingles', 'hablar ingles'], 'Idiomas'],
-  [['cuidar a mi abuela', 'cuidar a mi abuelo', 'cuidar a mi mama', 'cuidar a mi papa', 'acompañar a mi', 'acompanar a mi'], 'Cuidado de Personas'],
-  [['cuidar a mis hijos', 'cuidar a los chicos', 'cuidar a mi hijo', 'cuidar a mi hija'], 'Niñera'],
+  [['cuide a mi abuel', 'cuide a mi mama', 'cuide a mi papa', 'cuidar a una persona', 'cuidado de un adulto', 'cuidar a mi abuela', 'cuidar a mi abuelo', 'cuidar a mi mama', 'cuidar a mi papa', 'acompañar a mi', 'acompanar a mi'], 'Cuidado de Personas'],
+  [['cuide a mi hij', 'cuide a los chicos', 'cuide a mis hij', 'cuidar a mis hijos', 'cuidar a los chicos', 'cuidar a mi hijo', 'cuidar a mi hija'], 'Niñera'],
   [['cortarme el pelo', 'teñirme', 'tenirme', 'alisado', 'mechas', 'brushing'], 'Peluquería'],
   [['para el cumple', 'cumpleaños', 'cumpleanos', 'torta de cumple', 'mesa dulce'], 'Repostería'],
   [['fotos para el casamiento', 'fotos de 15', 'sesion de fotos', 'fotos del cumple'], 'Fotografía'],
@@ -165,6 +165,28 @@ const PROBLEMAS: [string[], string][] = [
   [['hacer un logo', 'manejar mis redes', 'publicidad en redes'], 'Diseño y Marketing'],
   [['hacer una pagina', 'armar una pagina', 'tener una pagina web'], 'Desarrollo Web'],
   [['arreglar un pantalon', 'subir un ruedo', 'ruedo', 'cambiar un cierre', 'achicar un vestido'], 'Costura'],
+];
+
+/**
+ * Frases que no dejan dudas: si aparecen, mandan solo esos rubros
+ * ("la llave de la luz" no es Cerrajería; "transferencia del auto" no es Mecánica).
+ */
+const EXACTOS: [string[], string[]][] = [
+  [['llave de la luz', 'llave de luz', 'ducha electrica', 'se quemo la ducha', 'agregar un enchufe', 'poner un enchufe'], ['Electricidad']],
+  [['pileta de la cocina', 'pileta del baño', 'pileta del bano', 'bacha', 'se tapo la pileta', 'se tapo el baño', 'se tapo el bano'], ['Plomería']],
+  [['transferencia del auto', 'transferir el auto', 'transferencia de la moto', 'sacar la licencia', 'renovar la licencia', 'cedula verde', 'cedula azul'], ['Gestoría']],
+  [['no tengo agua caliente', 'no sale agua caliente', 'el calefon no prende', 'el termotanque no prende'], ['Plomería', 'Gasista Matriculado']],
+  [['la cocina no prende', 'el horno no prende', 'el horno no calienta', 'la cocina no anda', 'el horno no anda', 'olor a gas', 'huele a gas'], ['Gasista Matriculado']],
+  [['la puerta no cierra', 'se trabo la puerta', 'puerta trabada', 'no cierra la puerta', 'arreglar la puerta'], ['Carpintería', 'Cerrajería']],
+  [['arreglar una silla', 'arreglar la silla', 'se rompio la silla', 'arreglar una mesa', 'se rompio la mesa', 'arreglar un mueble', 'arreglar el placard', 'se rompio el placard', 'armar un mueble', 'armar muebles'], ['Carpintería']],
+  [['rompieron las zapatillas', 'rompio la zapatilla', 'rompieron los zapatos', 'se rompieron las zapatillas', 'se rompio la zapatilla', 'arreglar zapatillas', 'arreglar las zapatillas', 'arreglar zapatos', 'arreglar los zapatos', 'se despego la suela'], ['Reparación de Calzado']],
+  [['se rompio el cierre', 'cambiar el cierre', 'arreglar la campera', 'arreglar un pantalon', 'arreglar ropa'], ['Costura']],
+  [['perro necesita un baño', 'perro necesita un bano', 'bañar a mi perro', 'banar a mi perro', 'bañar al perro', 'banar al perro', 'baño para mi perro', 'bano para mi perro'], ['Peluquería Canina']],
+  [['cortar el pelo', 'cortarme el pelo', 'corte de pelo'], ['Peluquería', 'Barbería']],
+  [['declaracion de ganancias', 'declaracion jurada', 'inscribirme en el monotributo', 'darme de alta en el monotributo'], ['Contabilidad']],
+  [['hacer un baño', 'hacer un bano', 'baño nuevo', 'bano nuevo', 'agrandar la casa', 'hacer una pieza'], ['Albañilería']],
+  [['web para mi negocio', 'pagina para mi negocio', 'pagina web para'], ['Desarrollo Web']],
+  [['se me rompio el celu', 'se me cayo el celu', 'se me cayo el telefono', 'se rompio el telefono', 'se me mojo el telefono'], ['Servicio de Celulares']],
 ];
 
 /** Distancia entre dos palabras (cuántas letras hay que cambiar), para tolerar errores de tipeo */
@@ -183,7 +205,8 @@ function distancia(a: string, b: string): number {
 }
 /** "plomro" ~ "plomero", "electrisista" ~ "electricista": palabras de 5+ letras con 1 error (2 si son largas) */
 function parecida(palabra: string, termino: string): boolean {
-  if (termino.length < 5 || palabra.length < 4) return false;
+  // términos cortos solo exactos: "noche" no es "coche", "ruido" no es "ruedo"
+  if (termino.length < 6 || palabra.length < 5) return false;
   const tope = termino.length >= 8 ? 2 : 1;
   // el término puede ser un comienzo ("plomer"): se compara contra el mismo largo de la palabra
   // los términos suelen ser comienzos ("plomer"): se prueban también con la terminación más común
@@ -191,7 +214,7 @@ function parecida(palabra: string, termino: string): boolean {
 }
 
 /** Palabras sueltas que no sirven para buscar */
-const VACIAS = new Set(['busco', 'buscar', 'necesito', 'quiero', 'alguien', 'que', 'en', 'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'para', 'por', 'hay', 'tenes', 'tienen', 'algun', 'alguna', 'me', 'mi', 'zona', 'cerca', 'y', 'o', 'con', 'hola', 'por favor', 'donde', 'como', 'se', 'sea']);
+const VACIAS = new Set(['busco', 'buscar', 'necesito', 'quiero', 'alguien', 'que', 'en', 'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'para', 'por', 'hay', 'tenes', 'tienen', 'algun', 'alguna', 'me', 'mi', 'zona', 'cerca', 'y', 'o', 'con', 'hola', 'por favor', 'donde', 'como', 'se', 'sea', 'seguro', 'segura', 'contratar', 'precio', 'gratis', 'publicar', 'ayuda', 'gracias']);
 
 /** Términos cortos (hasta 5 letras) tienen que coincidir con la palabra entera: "profe" no encuentra "profesional" */
 const empiezaPalabra = (texto: string, termino: string) =>
@@ -202,6 +225,8 @@ const empiezaPalabra = (texto: string, termino: string) =>
 /** Rubros que menciona el texto */
 export function rubrosEn(texto: string): string[] {
   const t = normalizar(texto);
+  const exactos = EXACTOS.filter(([frases]) => frases.some((f) => t.includes(normalizar(f)))).flatMap(([, r]) => r);
+  if (exactos.length) return [...new Set(exactos)];
   const hallados: string[] = [];
   for (const cat of CATEGORIES_CONFIG) {
     if (cat.id === 'Otros' || cat.id === 'Otros Productos') continue;

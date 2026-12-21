@@ -104,3 +104,22 @@ describe('chat: problemas y errores de tipeo', () => {
     expect(rubrosEn('busco un profesional')).not.toContain('Apoyo Escolar');
   });
 });
+
+describe('chat: frases de todos los días', () => {
+  const casos: [string, string][] = [
+    ['la cocina no prende', 'Gasista Matriculado'], ['el coche no arranca', 'Mecánica'], ['se me pinchó una rueda', 'Gomería'],
+    ['la compu no prende', 'Soporte Técnico'], ['no tengo internet', 'Soporte Técnico'], ['se me rompió el celu', 'Servicio de Celulares'],
+    ['me duele la rodilla', 'Kinesiología'], ['necesito alguien que cuide a mi bebé', 'Niñera'], ['busco quien cuide a mi abuela de noche', 'Cuidado de Personas'],
+    ['mi perro necesita un baño', 'Peluquería Canina'], ['tengo que hacer la transferencia del auto', 'Gestoría'], ['se rompió la llave de la luz', 'Electricidad'],
+    ['se tapó la pileta de la cocina', 'Plomería'], ['se me rompieron las zapatillas', 'Reparación de Calzado'], ['el aire hace ruido', 'Aires'],
+    ['hay murciélagos en el techo', 'Control de Plagas'], ['tengo que hacer la declaración de ganancias', 'Contabilidad'],
+  ];
+  it.each(casos)('"%s" -> %s', (frase, rubro) => { expect(rubrosEn(frase)).toContain(rubro); });
+  it('no se confunde con palabras parecidas', () => {
+    expect(rubrosEn('se rompió la llave de la luz')).not.toContain('Cerrajería');
+    expect(rubrosEn('busco quien cuide a mi abuela de noche')).not.toContain('Mecánica');
+    expect(rubrosEn('el aire hace ruido')).not.toContain('Costura');
+    expect(rubrosEn('¿es seguro contratar por acá?')).not.toContain('Seguros');
+    expect(rubrosEn('tengo que hacer la declaración de ganancias')).not.toContain('Decoración de Eventos');
+  });
+});
