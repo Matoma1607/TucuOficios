@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, Loader2, MessageCircle, MapPin, BadgeCheck, Megaphone, ArrowRight } from 'lucide-react';
 import { CATEGORIES_CONFIG, Job } from '../types';
 import { buscarEnSitio, rubrosEn, zonaEn, normalizar } from '../lib/buscarChat';
+import { globoChatVisto } from './GloboChat';
 import { whatsappLink } from './JobCard';
 import IconoChat from './IconoChat';
 import { contar, contarBusquedaVacia, contarChat } from '../lib/contador';
@@ -56,7 +57,20 @@ interface TucuAssistantProps {
   onPedir: (p: PedidoChat) => void;
   /** Filtra el listado del sitio por rubro y zona (cierra el chat) */
   onVerEnSitio: (rubro: string | null, zona: string | null) => void;
+  /** Pregunta que llega desde afuera (el buscador de la home); se manda sola al abrir */
+  consulta?: { texto: string; id: number } | null;
 }
+
+/** Botones de abajo: primero problemas típicos, después dudas sobre el sitio */
+const SUGERENCIAS = [
+  { label: 'Se cortó la luz', texto: 'no tengo luz' },
+  { label: 'Pierde una canilla', texto: 'pierde la canilla' },
+  { label: 'El aire no enfría', texto: 'el aire no enfria' },
+  { label: 'Busco profe', texto: 'busco profe particular' },
+  { label: '¿Es gratis?', texto: '¿Es gratis?' },
+  { label: '¿Cómo publico?', texto: '¿Cómo publico?' },
+  { label: '¿Cómo dejo un pedido?', texto: '¿Cómo dejo un pedido?' },
+];
 
 // Verificados primero, después los más recomendados; el resto queda como venía
 const mejoresPrimero = (lista: Job[]) =>
@@ -65,7 +79,7 @@ const mejoresPrimero = (lista: Job[]) =>
 const etiqueta = (id: string) => CATEGORIES_CONFIG.find((c) => c.id === id)?.label ?? id;
 
 /** Ventana de ayuda con respuestas a preguntas frecuentes. Se abre desde "¿Necesitás ayuda?" en el pie. */
-const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerEnSitio }: TucuAssistantProps) => {
+const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerEnSitio, consulta }: TucuAssistantProps) => {
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: '¡Hola! Soy el asistente de TucuOficios. Contame qué necesitás, por ejemplo "se me rompió la canilla" o "profe de inglés en Yerba Buena", y te muestro quién puede ayudarte.' }
   ]);
@@ -77,7 +91,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
 
   // Se cuenta cada vez que se abre (sin guardar nada de lo que se escribe)
   useEffect(() => {
-    if (isOpen) contarChat('abierto');
+    if (isOpen) { contarChat('abierto'); globoChatVisto(); }
   }, [isOpen]);
 
   useEffect(() => {
@@ -260,6 +274,15 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
     }, demora);
   };
 
+  // Lo que escribió en el buscador de la home llega como primera pregunta
+  const consultaHecha = useRef(0);
+  useEffect(() => {
+    if (!isOpen || !consulta || consulta.id === consultaHecha.current || isLoading) return;
+    consultaHecha.current = consulta.id;
+    handleSend(consulta.texto);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, consulta, isLoading]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -406,13 +429,13 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
             {/* Suggestions */}
             <div className="p-2 border-t border-gray-100 bg-white">
               <div className="flex gap-2 overflow-x-auto no-scrollbar py-1 sm:flex-wrap sm:overflow-visible">
-                {['¿Cómo busco?', '¿Cómo dejo un pedido?', '¿Cómo publico?', '¿Es gratis?'].map((s, i) => (
+                {SUGERENCIAS.map((s) => (
                   <button
-                    key={i}
-                    onClick={() => handleSend(s)}
+                    key={s.label}
+                    onClick={() => handleSend(s.texto)}
                     className="flex-shrink-0 px-3 py-1.5 bg-white text-xs text-gray-600 rounded-full border border-gray-200 hover:border-gray-400 hover:text-gray-900 transition-colors"
                   >
-                    {s}
+                    {s.label}
                   </button>
                 ))}
               </div>
