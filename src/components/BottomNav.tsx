@@ -45,7 +45,7 @@ export default function BottomNav({ active, savedCount, hidden, avatarUrl, onHom
       aria-hidden={hidden}
       inert={hidden || undefined}
       className={`sm:hidden fixed inset-x-0 bottom-0 z-[90] bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ${
-        hidden ? 'translate-y-full' : 'translate-y-0'
+        hidden ? 'translate-y-[calc(100%+40px)]' : 'translate-y-0'
       }`}
     >
       <div className="h-16 flex items-stretch px-1">
