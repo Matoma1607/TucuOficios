@@ -172,38 +172,50 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
       const urgente = tiene('urgente', 'urgencia', 'emergencia', 'hoy', ' ya', 'ahora', 'domingo', 'feriado', '24 hs', '24 horas', 'esta noche');
 
       const busqueda = buscarEnSitio(consulta, jobs);
+      // Si nombra un oficio o un problema y no pregunta por el sitio, buscamos (no contestamos una pregunta frecuente
+      // por una palabra suelta: "productor de seguros" no es "¿es seguro?", "soporte técnico" no es "hablar con alguien")
+      const rubrosMsg = busqueda?.rubros ?? [];
+      const tn = normalizar(textToSend);
+      const preguntaDelSitio = tiene('tucuoficios', 'la pagina', 'el sitio', 'mi publicacion', 'mis publicaciones', 'publicar', 'publicarme', 'publico', 'como funciona', 'catalogo', 'pedido', 'gratis', 'cobran', 'busco trabajo', 'busco empleo', 'es seguro', 'por aca', 'confiable');
+      const ofrece = rubrosMsg.length > 0 && /(^|\s)(soy|hago|ofrezco|me dedico|trabajo de|trabajo como|doy clases)\s/.test(tn) && !/(^|\s)(busco|necesito)\s/.test(tn);
+      const faq = (...ps: string[]) => !(rubrosMsg.length > 0 && !preguntaDelSitio) && tiene(...ps);
 
-      if (tiene('busco trabajo', 'busco empleo', 'empleo', 'curriculum', 'me postulo', 'postular', 'operario', 'atencion al cliente', 'vacante')) {
+      if (ofrece) {
+        response = `¡Qué bueno! Publicá tu oficio gratis en TucuOficios: tocá el botón naranja 'Publicar oficio' (en el celular está abajo), entrás con tu cuenta de Google y completás el formulario. Lo revisamos y lo aprobamos en el día.`;
+      } else if (!rubrosMsg.length && tiene('me recomend', 'pueden recomendar', 'podes recomendar', 'podrias recomendar', 'recomendame', 'recomiendan a alguien', 'conocen a alguien', 'conoces a alguien', 'necesito ayuda', 'me ayudas', 'me podes ayudar', 'me pueden ayudar', 'algo para mi casa', 'algo de mi casa', 'algo en mi casa')) {
+        response = unaDe('¡Claro! Contame qué necesitás o qué se rompió y te digo quién puede ayudarte. Por ejemplo:', '¡Dale! ¿Qué pasó o qué estás buscando? Elegí uno o contámelo con tus palabras:');
+        opciones = [...RUBROS_HOGAR.slice(0, 4), { label: 'Mecánico', texto: 'mecánico' }, { label: 'Profe particular', texto: 'profe particular' }];
+      } else if (faq('busco trabajo', 'busco empleo', 'empleo', 'curriculum', 'me postulo', 'postular', 'operario', 'atencion al cliente', 'vacante')) {
         response = "TucuOficios no es una bolsa de trabajo: acá la gente busca profesionales y emprendedores. Si ofrecés un servicio o un oficio, publicate gratis con 'Publicar oficio', y en 'Pedidos de vecinos' podés ver qué está necesitando la gente y escribirles.";
-      } else if (tiene('catalogo', 'tienda online', 'tienda virtual', 'tienda web', 'tienda en la web', 'vender mis productos', 'vender productos', 'vendo productos', 'mis productos', 'vender online', 'vender por internet')) {
+      } else if (faq('catalogo', 'tienda online', 'tienda virtual', 'tienda web', 'tienda en la web', 'vender mis productos', 'vender productos', 'vendo productos', 'mis productos', 'vender online', 'vender por internet')) {
         response = "Sí. Para emprendedores que venden productos tenemos el catálogo online: una página con tu marca, tus productos con fotos y precios, y los pedidos te llegan por WhatsApp. El primer mes es gratis y el armado inicial lo hacemos nosotros. Después tiene un abono mensual, sin permanencia.";
         catalogo = true;
-      } else if (tiene('pedido', 'pedidos', 'dejar un pedido', 'pedir algo', 'como pido')) {
+      } else if (faq('pedido', 'pedidos', 'dejar un pedido', 'pedir algo', 'como pido')) {
         response = "Si no encontrás a quien buscás, dejá un pedido: contás qué necesitás y en qué zona, lo revisamos y se publica en 'Pedidos de vecinos' por 7 días. Los profesionales que puedan hacerlo te escriben a tu WhatsApp. Es gratis.";
         pedido = { texto: '', rubro: null, zona: null };
-      } else if (tiene('recomend', 'recomiend', 'reseña', 'resena', 'opinion', 'calificar', 'puntuar')) {
+      } else if (faq('recomend', 'recomiend', 'reseña', 'resena', 'opinion', 'calificar', 'puntuar')) {
         response = "Para recomendar a alguien, abrí su publicación y tocá 'Recomendar'. Contás en pocas palabras cómo te fue; la revisamos y aparece en su perfil. A los demás vecinos les sirve mucho.";
-      } else if (tiene('persona', 'humano', 'soporte', 'equipo')) {
+      } else if (faq('persona', 'humano', 'soporte', 'equipo')) {
         response = "Claro. Tocá 'Hablar con una persona por WhatsApp' acá abajo y te responde alguien del equipo de TucuOficios.";
-      } else if (tiene('no aparece', 'no veo', 'no encuentro mi', 'no sale', 'no figura')) {
+      } else if (faq('no aparece', 'no veo', 'no encuentro mi', 'no sale', 'no figura')) {
         response = "Si la publicaste hace poco, puede estar en revisión: la aprobamos en el día. Podés ver en qué estado está en 'Mis publicaciones'. Si ya pasó más de un día, escribinos por WhatsApp con el botón de abajo.";
-      } else if (tiene('tarda', 'demora', 'cuanto tiempo', 'cuando aparece', 'cuando sale', 'aprueban', 'aprobacion', 'aprobada', 'en revision')) {
+      } else if (faq('tarda', 'demora', 'cuanto tiempo', 'cuando aparece', 'cuando sale', 'aprueban', 'aprobacion', 'aprobada', 'en revision')) {
         response = "Revisamos cada publicación a mano y la aprobamos en el día. Cuando está aprobada te avisamos por WhatsApp con el link para compartirla.";
-      } else if (tiene('editar', 'edito', 'modific', 'borrar', 'borro', 'elimin', 'dar de baja')) {
+      } else if (faq('editar', 'edito', 'modific', 'borrar', 'borro', 'elimin', 'dar de baja')) {
         response = "Entrá con tu cuenta y andá a 'Mis publicaciones' (en el celular, desde 'Cuenta' en el menú de abajo). Ahí podés editarla o borrarla. Si la editás, vuelve a revisión y la aprobamos de nuevo en el día.";
-      } else if (tiene('mas de un rubro', 'varios rubros', 'otro rubro', 'dos rubros', 'varias cosas', 'mas de una cosa')) {
+      } else if (faq('mas de un rubro', 'varios rubros', 'otro rubro', 'dos rubros', 'varias cosas', 'mas de una cosa')) {
         response = "Sí. Al publicar elegís tu rubro principal y en '¿Hacés algo más?' sumás hasta 3 rubros más. Así te encuentran en todos con una sola publicación.";
-      } else if (tiene('cuantas publicaciones', 'varias publicaciones', 'mas de una publicacion', 'limite')) {
+      } else if (faq('cuantas publicaciones', 'varias publicaciones', 'mas de una publicacion', 'limite')) {
         response = "Cada cuenta puede tener hasta 5 publicaciones. Si hacés varias cosas, te conviene una sola publicación con varios rubros.";
-      } else if (tiene('compartir', 'comparto', 'difundir', 'link', ' qr', 'codigo qr', 'historia')) {
+      } else if (faq('compartir', 'comparto', 'difundir', 'link', ' qr', 'codigo qr', 'historia')) {
         response = "Cada publicación tiene su link corto (por ejemplo tucuoficios.net.ar/tu-nombre). Desde 'Mis publicaciones' también podés descargar tu código QR y una imagen lista para historias de Instagram o WhatsApp.";
-      } else if (tiene('seguro', 'confiable', 'confianza', 'estafa', 'verific', 'revisan')) {
+      } else if (faq('seguro', 'confiable', 'confianza', 'estafa', 'verific', 'revisan')) {
         response = "Cada aviso se revisa antes de publicarse, y los que tienen el tilde azul ya fueron verificados. El trato y el pago se arreglan directo entre ustedes por WhatsApp: TucuOficios no cobra ni intermedia. Antes de contratar, pedí fotos de trabajos y referencias.";
-      } else if (tiene('publicar', 'publico', 'anuncio', 'postear')) {
-        response = "Para publicar tu oficio, tocá el botón naranja 'Publicar oficio' de arriba (en el celular está abajo). Entrás con tu cuenta de Google. Completás el formulario y listo: revisamos tu publicación y la aprobamos en el día.";
-      } else if (tiene('gratis', 'precio', 'costo', 'pagar', 'cobran')) {
+      } else if (faq('gratis', 'precio', 'costo', 'cuesta', 'cuanto sale', 'pagar', 'cobran')) {
         response = "Hoy publicar en TucuOficios es gratis: no te pedimos tarjeta, no cobramos comisión y los clientes te escriben directo a tu WhatsApp, sin intermediarios. Buscar y contactar profesionales tampoco tiene costo. Aparte, para quien vende productos hay un catálogo online opcional, con 1 mes gratis.";
         catalogo = true;
+      } else if (faq('publicar', 'publico', 'anuncio', 'postear')) {
+        response = "Para publicar tu oficio, tocá el botón naranja 'Publicar oficio' de arriba (en el celular está abajo). Entrás con tu cuenta de Google. Completás el formulario y listo: revisamos tu publicación y la aprobamos en el día.";
       } else if (busqueda) {
         rubrosPedidos = busqueda.rubros;
         const rubroId = busqueda.rubros[0] ?? null;
