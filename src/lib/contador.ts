@@ -1,9 +1,11 @@
 import { anotarContacto } from './contactos';
+import { cuandoHayaPersona } from './interaccion';
 import { supabase } from './supabase';
 
 // Contador de visitas propio: guarda en Supabase visitas, perfiles vistos y
 // clics en WhatsApp. Sin cookies: usa un número al azar guardado en el
-// dispositivo, que no identifica a la persona.
+// dispositivo, que no identifica a la persona. Las visitas y los perfiles se
+// cuentan recién cuando la persona hace algo, para no sumar robots.
 
 type Tipo = 'visita' | 'perfil' | 'whatsapp';
 
@@ -58,11 +60,15 @@ export function contar(tipo: Tipo, jobId?: string) {
   if (!seCuenta()) return;
   const p_visitante = visitante();
   const p_dispositivo = dispositivo();
-  enCola(() => {
-    supabase
-      .rpc('registrar_evento', { p_tipo: tipo, p_job: jobId ?? null, p_visitante, p_dispositivo })
-      .then(() => undefined, () => undefined);
-  });
+  const registrar = () =>
+    enCola(() => {
+      supabase
+        .rpc('registrar_evento', { p_tipo: tipo, p_job: jobId ?? null, p_visitante, p_dispositivo })
+        .then(() => undefined, () => undefined);
+    });
+  // El toque en WhatsApp ya lo hizo una persona; lo demás espera a que toque, mueva o escriba algo
+  if (tipo === 'whatsapp') registrar();
+  else cuandoHayaPersona(registrar);
 }
 
 export interface Estadisticas {
