@@ -235,6 +235,14 @@ export default async (request: Request, context: Context) => {
     filtro = `id=eq.${partes[1]}`;
   } else if (partes.length === 1 && ALIAS.test(partes[0]) && !PAGINAS.has(partes[0])) {
     filtro = `alias=eq.${partes[0]}`;
+  } else if (partes.length > 1 && !['p', 'tienda', 'rubros', 'entregar'].includes(partes[0])) {
+    // Dirección que no existe (/algo/otra-cosa): 404 real y sin Google
+    const response = await context.next();
+    if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
+    const html = setMeta(await response.text(), 'name', 'robots', 'noindex');
+    const headers = new Headers(response.headers);
+    headers.delete('content-length');
+    return new Response(html, { status: 404, headers });
   } else {
     return context.next();
   }
