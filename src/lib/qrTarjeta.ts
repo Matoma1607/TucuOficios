@@ -3,8 +3,8 @@ import { SITIO } from './alias';
 
 // Tarjeta con el QR del perfil, lista para imprimir o subir a una historia (1080 x 1350).
 
-const NAVY = '#1E2A5A';
-const NARANJA = '#FF7A1A';
+const NAVY = '#00245A';
+const NARANJA = '#FF5A12';
 const GRIS = '#4B5368';
 const BORDE = '#E4E7EC';
 const FUENTE = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';

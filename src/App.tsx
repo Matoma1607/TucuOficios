@@ -398,7 +398,7 @@ function HomePage() {
                 type="button"
                 onClick={() => setAssistantOpen(true)}
                 aria-label="Ayuda: preguntas frecuentes"
-                className="sm:hidden inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3.5 rounded-full bg-brand-dark text-white text-sm font-semibold active:bg-[#2A3870]"
+                className="sm:hidden inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3.5 rounded-full bg-brand-dark text-white text-sm font-semibold active:bg-[#0D3574]"
               >
                 <IconoChat className="w-[22px] h-[22px]" aria-hidden="true" />
                 Ayuda
@@ -452,7 +452,7 @@ function HomePage() {
             <section className="pt-4 pb-3 sm:pt-6 sm:pb-5 md:pt-14 md:pb-10 sm:text-center">
               <h1 className="text-xl leading-tight sm:text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 text-balance">
                 <span className="sm:hidden">¿Qué profesional necesitás?</span>
-                <span className="hidden sm:inline">Profesionales de confianza en <span className="text-[#E8650A]">Tucumán</span></span>
+                <span className="hidden sm:inline">Profesionales de confianza en <span className="text-[#F04C06]">Tucumán</span></span>
               </h1>
               <p className="hidden sm:block mt-2 md:mt-4 text-base md:text-lg text-gray-500 max-w-xl mx-auto">
                 Plomeros, mecánicos, profes y más. Escribiles directo por WhatsApp, sin intermediarios.
@@ -831,8 +831,8 @@ function HomePage() {
                 className={[
                   'rounded-2xl bg-brand-dark px-6 py-8 md:px-12 md:py-12 flex flex-col md:flex-row md:items-start md:justify-between gap-6',
                   // Resplandor de atardecer lejos del botón: arriba a la derecha en el celu, abajo a la izquierda en la compu
-                  'bg-[radial-gradient(70%_60%_at_100%_0%,rgba(255,140,66,.5)_0%,rgba(255,122,26,.2)_35%,rgba(255,122,26,0)_72%)]',
-                  'md:bg-[radial-gradient(70%_90%_at_0%_100%,rgba(255,140,66,.5)_0%,rgba(255,122,26,.2)_35%,rgba(255,122,26,0)_72%)]',
+                  'bg-[radial-gradient(70%_60%_at_100%_0%,rgba(255,122,61,.5)_0%,rgba(255,90,18,.2)_35%,rgba(255,90,18,0)_72%)]',
+                  'md:bg-[radial-gradient(70%_90%_at_0%_100%,rgba(255,122,61,.5)_0%,rgba(255,90,18,.2)_35%,rgba(255,90,18,0)_72%)]',
                 ].join(' ')}
               >
                 <div>

@@ -125,7 +125,7 @@ function EstadoPrueba({ tienda }: { tienda: Tienda }) {
     <div className={`${tarjeta} flex items-center gap-4`}>
       {quedan > 0 ? (
         <>
-          <span className="flex-none w-14 h-14 rounded-full grid place-items-center" style={{ background: `conic-gradient(#FF7A1A 0 ${(quedan / DIAS_PRUEBA) * 100}%, #FFE3CF 0)` }}>
+          <span className="flex-none w-14 h-14 rounded-full grid place-items-center" style={{ background: `conic-gradient(#FF5A12 0 ${(quedan / DIAS_PRUEBA) * 100}%, #FFE3CF 0)` }}>
             <b className="w-11 h-11 rounded-full bg-white grid place-items-center text-base">{quedan}</b>
           </span>
           <div>
@@ -335,7 +335,7 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
         <div className="mt-2 flex flex-wrap gap-3">
           {COLORES.map((c) => (
             <button key={c.id} onClick={() => setColor(c.id)} aria-label={c.nombre} aria-pressed={color === c.id} title={c.nombre}
-              className="w-10 h-10 rounded-full" style={{ background: c.hex, boxShadow: color === c.id ? '0 0 0 3px #fff, 0 0 0 5px #1E2A5A' : 'none' }} />
+              className="w-10 h-10 rounded-full" style={{ background: c.hex, boxShadow: color === c.id ? '0 0 0 3px #fff, 0 0 0 5px #00245A' : 'none' }} />
           ))}
         </div>
         <p className="mt-4 text-sm font-semibold text-gray-700">Letra de los títulos</p>

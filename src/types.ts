@@ -42,21 +42,21 @@ export interface CategoryInfo {
 export interface SectionInfo { id: string; iconName: string; tint: string; ink: string }
 
 export const SECTIONS: SectionInfo[] = [
-  { id: 'Hogar', iconName: 'House', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Construcción', iconName: 'HardHat', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Tecnología', iconName: 'Cpu', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Vehículos', iconName: 'Car', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Salud y Cuidado', iconName: 'HeartPulse', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Educación', iconName: 'BookOpen', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Gastronomía', iconName: 'Utensils', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Eventos', iconName: 'PartyPopper', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Mascotas', iconName: 'Dog', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Servicios Profesionales', iconName: 'Briefcase', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Emprendimientos', iconName: 'Store', tint: '#E8EBF0', ink: '#1E2A5A' },
-  { id: 'Varios', iconName: 'Shapes', tint: '#E8EBF0', ink: '#1E2A5A' },
+  { id: 'Hogar', iconName: 'House', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Construcción', iconName: 'HardHat', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Tecnología', iconName: 'Cpu', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Vehículos', iconName: 'Car', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Salud y Cuidado', iconName: 'HeartPulse', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Educación', iconName: 'BookOpen', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Gastronomía', iconName: 'Utensils', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Eventos', iconName: 'PartyPopper', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Mascotas', iconName: 'Dog', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Servicios Profesionales', iconName: 'Briefcase', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Emprendimientos', iconName: 'Store', tint: '#E8EBF0', ink: '#00245A' },
+  { id: 'Varios', iconName: 'Shapes', tint: '#E8EBF0', ink: '#00245A' },
 ];
 
-const DEFAULT_SECTION: SectionInfo = { id: 'Varios', iconName: 'Shapes', tint: '#E8EBF0', ink: '#1E2A5A' };
+const DEFAULT_SECTION: SectionInfo = { id: 'Varios', iconName: 'Shapes', tint: '#E8EBF0', ink: '#00245A' };
 
 /** Colores e ícono de la sección a la que pertenece una categoría. */
 export function sectionOf(categoryId: string): SectionInfo {

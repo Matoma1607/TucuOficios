@@ -18,7 +18,7 @@ export default function CerrosTucuman({
       focusable="false"
     >
       {/* Sol */}
-      <circle cx="1012" cy="74" r="18" fill="#FF7A1A" />
+      <circle cx="1012" cy="74" r="18" fill="#FF5A12" />
       {/* Cordón lejano: más claro por la distancia, da profundidad */}
       <path
         fill="#C3CAE3"
@@ -26,7 +26,7 @@ export default function CerrosTucuman({
       />
       {/* Aconquija: del mismo azul que el pie, así los cerros siguen en él */}
       <path
-        fill="#1E2A5A"
+        fill="#00245A"
         d="M0 200V128c60-8 110-16 160-12 50 4 90-12 140-16 40-3 70 8 110 4 40-4 70-18 110-20 40-2 70 8 100 4 40-6 80-36 120-44 30-6 50 2 75-4 25-6 45 2 70 6 30 4 55-2 80 6 35 10 65 28 105 36 40 8 80 2 120 8 40 6 80-4 120 2 50 6 90 14 130 10v92z"
       />
     </svg>

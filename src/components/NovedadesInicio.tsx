@@ -154,7 +154,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
         <section aria-labelledby="piden" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="piden" className="inline-flex items-center gap-2 font-bold text-gray-900">
-              <Megaphone className="w-4.5 h-4.5 text-[#E8650A]" aria-hidden="true" />
+              <Megaphone className="w-4.5 h-4.5 text-[#F04C06]" aria-hidden="true" />
               Pedidos de vecinos
             </h2>
             <Link to="/pedidos" className="flex-none whitespace-nowrap text-sm font-semibold text-brand-dark hover:underline inline-flex items-center gap-1">
@@ -179,7 +179,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
       {nuevos.length > 0 && (
         <section aria-labelledby="nuevos">
           <h2 id="nuevos" className="inline-flex items-center gap-2 text-base sm:text-lg font-bold text-gray-900">
-            <Sparkles className="w-4.5 h-4.5 text-[#E8650A]" aria-hidden="true" />
+            <Sparkles className="w-4.5 h-4.5 text-[#F04C06]" aria-hidden="true" />
             Nuevos en TucuOficios
           </h2>
           <FilaDesplazable className="mt-2.5 pb-1">

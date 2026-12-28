@@ -3,8 +3,8 @@ import { SITIO } from './alias';
 // Imagen vertical (1080 x 1920) para estados de WhatsApp e historias de Instagram,
 // armada con las fotos y los datos de la publicación.
 
-const NAVY = '#1E2A5A';
-const NARANJA = '#FF7A1A';
+const NAVY = '#00245A';
+const NARANJA = '#FF5A12';
 const FONDO = '#ECEBE8'; // gris humo
 const GRIS = '#5A6075';
 const LINEA = '#D3D1CC';

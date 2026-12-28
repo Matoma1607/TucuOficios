@@ -21,7 +21,7 @@ export default function Logo({
           aria-hidden="true"
           focusable="false"
         >
-          <path d="M0 9.8C24 3 60 -0.4 100 2.2C64 3.8 32 6 0 9.8Z" fill="#FF7A1A" />
+          <path d="M0 9.8C24 3 60 -0.4 100 2.2C64 3.8 32 6 0 9.8Z" fill="#FF5A12" />
         </svg>
       )}
     </span>

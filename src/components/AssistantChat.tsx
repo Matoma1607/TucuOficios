@@ -333,7 +333,7 @@ const TucuAssistant = ({ open: isOpen, onClose, jobs, onOpenJob, onPedir, onVerE
             <div className="px-5 py-4 bg-brand-dark">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 bg-brand-strong rounded-full flex items-center justify-center text-brand-dark">
-                  <IconoChat relleno="#FF7A1A" className="w-6 h-6" aria-hidden="true" />
+                  <IconoChat relleno="#FF5A12" className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-sm text-white">Ayuda</h3>
