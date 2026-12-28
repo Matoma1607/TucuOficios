@@ -36,7 +36,15 @@ interface JobCardProps {
   numeros?: Numeros;
   /** Números de los últimos 30 días para el resumen que manda el admin */
   resumen?: Pick<Numeros, 'vistas' | 'contactos'>;
+  /** Fila siguiente del listado: se ve desvanecida y no se puede tocar hasta "Ver más" */
+  asomada?: 'primera' | 'segunda';
 }
+
+// En el celu asoman dos tarjetas y el desvanecido sigue de una a la otra; en pantallas grandes, una fila entera
+const DESVANECIDA = {
+  primera: '[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.85),rgb(0_0_0/0.35))] sm:[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.8),transparent_60%)]',
+  segunda: '[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),transparent_80%)] sm:[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.8),transparent_60%)]',
+};
 
 export function whatsappLink(job: Job) {
   return `https://wa.me/${job.whatsapp}?text=${encodeURIComponent(
@@ -60,7 +68,7 @@ function mensajeRechazo(job: Job): string {
   return `Hola${nombre ? ' ' + nombre : ''}, ¿cómo estás? Te escribo de TucuOficios por tu publicación "${job.title}". No la pudimos aprobar porque este tipo de servicio no está dentro de lo que publicamos en el sitio (lo explicamos en https://tucuoficios.net.ar/terminos#que-no-se-puede-publicar). Si ofrecés otro servicio, podés publicarlo sin problema. ¡Gracias!`;
 }
 
-export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro, numeros, resumen }: JobCardProps) {
+export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDeleted, onStatusChanged, onClick, rubro, numeros, resumen, asomada }: JobCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -169,6 +177,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       onClick={onClick}
+      inert={!!asomada}
       tabIndex={0}
       aria-label={`Ver la publicación de ${nombreVisible(job)}`}
       onKeyDown={(e) => {
@@ -177,7 +186,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
           onClick?.();
         }
       }}
-      className="group relative flex flex-col bg-white/60 rounded-xl border border-white/75 shadow-[0_6px_24px_rgb(16_24_40/0.08)] p-3 sm:p-0 sm:overflow-hidden cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-white/75 sm:hover:bg-white sm:hover:border-gray-300 sm:hover:shadow-[0_10px_30px_rgb(16_24_40/0.14)]"
+      className={`${asomada ? DESVANECIDA[asomada] : ''} group relative flex flex-col bg-white/60 rounded-xl border border-white/75 shadow-[0_6px_24px_rgb(16_24_40/0.08)] p-3 sm:p-0 sm:overflow-hidden cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-white/75 sm:hover:bg-white sm:hover:border-gray-300 sm:hover:shadow-[0_10px_30px_rgb(16_24_40/0.14)]`}
     >
       {/* Confirmación de borrado */}
       <AnimatePresence>
