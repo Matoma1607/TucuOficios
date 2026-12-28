@@ -68,7 +68,7 @@ export function mensajeEntrega(
   }
   lineas.push(
     '',
-    'Para manejarla vos, entrá acá con tu Google (vale 7 días):',
+    'Para manejarla vos, entrá acá con tu cuenta de Google (vale 7 días):',
     linkEntrega(codigo),
     '',
     'Ahí la podés editar, bajar tu QR o quitarla cuando quieras.',

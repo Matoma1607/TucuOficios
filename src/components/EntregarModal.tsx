@@ -65,7 +65,7 @@ export default function EntregarModal({ job, onClose }: Props) {
           </button>
         </div>
         <p className="text-sm text-gray-600">
-          Mandale este link a <b className="text-gray-900">{nombreVisible(job)}</b>. Inicia sesión con su Google y la publicación pasa a su cuenta,
+          Mandale este link a <b className="text-gray-900">{nombreVisible(job)}</b>. Inicia sesión con su cuenta de Google y la publicación pasa a ser suya,
           sin perder la aprobación, el link ni las visitas.
         </p>
 
