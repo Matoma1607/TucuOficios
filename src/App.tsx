@@ -11,7 +11,6 @@ import VolverArriba from './components/VolverArriba';
 import AyudaFlotante from './components/AyudaFlotante';
 import GloboChat from './components/GloboChat';
 import IconoChat from './components/IconoChat';
-import { esTemporadaFiestas } from './lib/fiestas';
 import { pedirUbicacion, ordenarPorCercania, type Ubicacion } from './lib/cercania';
 import { INSTAGRAM_OFICIAL_URL, INSTAGRAM_OFICIAL } from './lib/alias';
 import JobCardSkeleton from './components/JobCardSkeleton';
@@ -392,13 +391,8 @@ function HomePage() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10">
           <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
             <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-              <a href="/" aria-label="TucuOficios, inicio" className="text-[22px] md:text-[26px]">
-                {esTemporadaFiestas() ? (
-                  // Logo con gorrito navideño: solo del 8/12 al 6/1
-                  <img src="/logo-navidad.webp" alt="TucuOficios" width={560} height={128} className="block h-[31px] md:h-[38px] w-auto" />
-                ) : (
-                  <Logo />
-                )}
+              <a href="/" aria-label="TucuOficios, inicio" className="block text-[22px] md:text-[26px]">
+                <Logo />
               </a>
 
 
@@ -946,7 +940,7 @@ function HomePage() {
             {/* En el celular el pie completo no se muestra: todo está en "Más" del menú de abajo */}
             <div className="hidden sm:grid max-w-6xl mx-auto px-4 pt-2 pb-10 gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <div>
-                <p className="text-xl" translate="no">
+                <p className="text-[22px] md:text-[26px]" translate="no">
                   <Logo sobreOscuro />
                 </p>
                 <p className="mt-3 text-sm text-white/70 max-w-xs leading-relaxed">
