@@ -74,7 +74,7 @@ export default function BannerTiendaInicio() {
           </div>
         </div>
         <Link to={`/tienda/${TIENDA_DEMO}`} aria-label="Ver una tienda de ejemplo"
-          className="hidden md:block flex-none w-[180px] rounded-xl overflow-hidden border border-black/10 shadow-[0_10px_24px_rgba(30,42,90,0.14)] rotate-[2deg] hover:rotate-0 transition-transform">
+          className="hidden md:block flex-none w-[180px] rounded-xl overflow-hidden border border-black/10 shadow-[0_10px_24px_rgba(0,36,90,0.14)] rotate-[2deg] hover:rotate-0 transition-transform">
           <img src="/catalogo-ejemplo/tienda-cabecera.webp" alt="" width={180} height={150} loading="lazy" className="block w-full h-auto" />
         </Link>
       </div>

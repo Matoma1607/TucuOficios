@@ -10,7 +10,7 @@ interface BannerProps {
 /** Aviso chico en el celular para instalar el sitio como app. */
 export function InstallBanner({ onInstall, onDismiss }: BannerProps) {
   return (
-    <div className="sm:hidden mt-3 flex items-center gap-3 rounded-2xl bg-white/80 border border-white px-3 py-2.5 shadow-[0_6px_20px_-12px_rgba(30,42,90,.35)]">
+    <div className="sm:hidden mt-3 flex items-center gap-3 rounded-2xl bg-white/80 border border-white px-3 py-2.5 shadow-[0_6px_20px_-12px_rgba(0,36,90,.35)]">
       <img src="/icon-192.png" alt="" width={40} height={40} className="w-10 h-10 rounded-xl shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-gray-900 leading-tight">TucuOficios en tu celu</p>

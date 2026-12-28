@@ -8,7 +8,7 @@ interface Props extends SVGProps<SVGSVGElement> {
 }
 
 /** Ícono del asistente: globo de charla con carita y auricular (atención, no robot). */
-export default function IconoAsistente({ auricular = '#FF7A1A', cara = '#1E2A5A', ...props }: Props) {
+export default function IconoAsistente({ auricular = '#FF5A12', cara = '#00245A', ...props }: Props) {
   return (
     <svg viewBox="7 10 34 29" fill="none" {...props}>
       <path d="M11.5 24 A12.5 12.5 0 0 1 36.5 24" stroke={auricular} strokeWidth="2.6" strokeLinecap="round" />

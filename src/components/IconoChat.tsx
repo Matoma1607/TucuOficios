@@ -6,7 +6,7 @@ interface Props extends SVGProps<SVGSVGElement> {
 }
 
 /** Ícono de ayuda: dos globos de charla (uno con líneas, otro con puntitos). Trazo en el color del texto. */
-export default function IconoChat({ relleno = '#1E2A5A', ...props }: Props) {
+export default function IconoChat({ relleno = '#00245A', ...props }: Props) {
   return (
     <svg
       viewBox="0 0 32 32"

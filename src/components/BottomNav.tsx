@@ -65,7 +65,7 @@ export default function BottomNav({ active, savedCount, hidden, avatarUrl, onHom
             aria-label="Publicar oficio"
             className="-mt-5 flex flex-col items-center gap-1 text-[11px] font-semibold text-gray-900"
           >
-            <span className={`relative w-12 h-12 grid place-items-center rounded-full bg-brand-strong active:bg-brand-strong-hover text-white shadow-[0_6px_16px_-4px_rgba(255,122,26,.6)] ring-4 ring-white ${latir ? 'latido-publicar' : ''}`}>
+            <span className={`relative w-12 h-12 grid place-items-center rounded-full bg-brand-strong active:bg-brand-strong-hover text-white shadow-[0_6px_16px_-4px_rgba(255,90,18,.6)] ring-4 ring-white ${latir ? 'latido-publicar' : ''}`}>
               {latir && <span aria-hidden="true" className="onda-publicar absolute inset-0 rounded-full bg-brand-strong" />}
               <Plus className="relative w-6 h-6" strokeWidth={2.6} aria-hidden="true" />
             </span>
