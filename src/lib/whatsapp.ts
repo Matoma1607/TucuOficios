@@ -28,3 +28,20 @@ export function formatWhatsappForInput(stored: string): string {
   const d = stored.startsWith('549') ? stored.slice(3) : stored;
   return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)}-${d.slice(6)}` : d;
 }
+
+/**
+ * Lo que se puede escribir en un campo de WhatsApp: números, espacios, guiones, paréntesis y un "+" al principio.
+ * Las letras se descartan al escribir o pegar ("Cel: 381 412-3456" queda "381 412-3456"). Hasta 15 números.
+ */
+export function soloTelefono(texto: string): string {
+  let numeros = 0;
+  let out = '';
+  for (const c of String(texto || '')) {
+    if (/\d/.test(c)) {
+      if (++numeros > 15) break;
+      out += c;
+    } else if (c === '+' && !out) out += c;
+    else if (/[\s()-]/.test(c) && (out || c === '(')) out += /\s/.test(c) ? ' ' : c;
+  }
+  return out.replace(/ {2,}/g, ' ').slice(0, 24);
+}

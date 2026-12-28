@@ -5,6 +5,7 @@ import { Job, CATEGORIES_CONFIG, Category, ZONES, pideRubroOtro, RUBROS_OTROS } 
 import CampoRubroOtro, { errorRubroOtro } from './CampoRubroOtro';
 import OpcionesZona from './OpcionesZona';
 import { updateJob, uploadJobImage, removeImages, normalizeWhatsapp, formatWhatsappForInput } from '../services/jobs';
+import { soloTelefono } from '../lib/whatsapp';
 import { normalizeInstagram } from '../lib/instagram';
 import { validarPublicacion } from '../lib/validarPublicacion';
 import PhotoPicker, { PhotoItem } from './PhotoPicker';
@@ -62,6 +63,9 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
       setErrors({});
     }
   }, [job]);
+
+  /** El rojo se borra al corregir el dato */
+  const limpiarError = (campo: string) => setErrors((prev) => (prev[campo] ? { ...prev, [campo]: '' } : prev));
 
   const validate = () => {
     const v = validarPublicacion({
@@ -193,7 +197,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     maxLength={80}
                     placeholder="Ej: Instalación y service de aires split"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    onChange={(e) => { setTitle(e.target.value); limpiarError('title'); }}
                     className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
                       errors.title ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                     }`}
@@ -227,7 +231,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     </div>
                     <select id="edit-zona"
                       value={zone}
-                      onChange={(e) => setZone(e.target.value)}
+                      onChange={(e) => { setZone(e.target.value); limpiarError('zone'); }}
                       className={`w-full bg-white border rounded-lg py-3 px-3 outline-none transition-colors ${
                         errors.zone ? 'border-red-300' : 'border-gray-300 focus:border-gray-900'
                       }`}
@@ -240,7 +244,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                 </div>
 
                 {RUBROS_OTROS.includes(category) && (
-                  <CampoRubroOtro id="edit-rubro-otro" value={rubroOtro} onChange={setRubroOtro} error={errors.rubroOtro} />
+                  <CampoRubroOtro id="edit-rubro-otro" value={rubroOtro} onChange={(v) => { setRubroOtro(v); limpiarError('rubroOtro'); }} error={errors.rubroOtro} />
                 )}
 
                 <div>
@@ -249,7 +253,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                 </div>
 
                 {!RUBROS_OTROS.includes(category) && pideRubroOtro(category, extras) && (
-                  <CampoRubroOtro id="edit-rubro-otro" value={rubroOtro} onChange={setRubroOtro} error={errors.rubroOtro} />
+                  <CampoRubroOtro id="edit-rubro-otro" value={rubroOtro} onChange={(v) => { setRubroOtro(v); limpiarError('rubroOtro'); }} error={errors.rubroOtro} />
                 )}
 
                 <div>
@@ -261,7 +265,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     required
                     maxLength={60}
                     value={profName}
-                    onChange={(e) => setProfName(e.target.value)}
+                    onChange={(e) => { setProfName(e.target.value); limpiarError('profName'); }}
                     className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
                       errors.profName ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                     }`}
@@ -277,7 +281,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     maxLength={60}
                     placeholder="Ej: Ferretería Italia"
                     value={negocio}
-                    onChange={(e) => setNegocio(e.target.value)}
+                    onChange={(e) => { setNegocio(e.target.value); limpiarError('negocio'); }}
                     className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
                       errors.negocio ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                     }`}
@@ -293,7 +297,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     required
                     type="tel"
                     value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
+                    onChange={(e) => { setWhatsapp(soloTelefono(e.target.value)); limpiarError('whatsapp'); }}
                     className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
                       errors.whatsapp ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                     }`}
@@ -316,7 +320,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                       spellCheck={false}
                       placeholder="tu.usuario"
                       value={instagram}
-                      onChange={(e) => setInstagram(e.target.value)}
+                      onChange={(e) => { setInstagram(e.target.value); limpiarError('instagram'); }}
                       className="w-full bg-transparent py-3 pl-1 pr-4 outline-none"
                     />
                   </div>
@@ -389,7 +393,7 @@ const EditJobModal = ({ isOpen, onClose, job, isAdmin, userId, onSaved }: EditJo
                     rows={4}
                     maxLength={600}
                     value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    onChange={(e) => { setDescription(e.target.value); limpiarError('description'); }}
                     className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors resize-none ${
                       errors.description ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
                     }`}

@@ -1,3 +1,4 @@
+import { soloTelefono } from '../lib/whatsapp';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -126,7 +127,7 @@ export default function PedidoModal({ rubro, zona, texto, onClose }: Props) {
               <span className="text-sm font-medium text-gray-800">Tu WhatsApp</span>
               <input
                 value={wa}
-                onChange={(e) => setWa(e.target.value.slice(0, 20))}
+                onChange={(e) => setWa(soloTelefono(e.target.value))}
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="381 4123456"
