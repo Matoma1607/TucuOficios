@@ -7,7 +7,7 @@ import {
 import Logo from './Logo';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from './Toast';
-import { normalizeWhatsapp, formatWhatsappForInput } from '../lib/whatsapp';
+import { normalizeWhatsapp, formatWhatsappForInput, soloTelefono } from '../lib/whatsapp';
 import { normalizeInstagram } from '../lib/instagram';
 import { ABONO_MENSUAL } from '../services/catalogo';
 import {
@@ -385,7 +385,7 @@ function DatosYEstilo({ tienda, onGuardado }: { tienda: Tienda; onGuardado: (t: 
         </label>
         <div className="mt-3 grid sm:grid-cols-2 gap-3">
           <label className="block text-sm font-semibold text-gray-700">WhatsApp donde te llegan los pedidos
-            <input className={`${campo} mt-1`} inputMode="tel" value={wa} onChange={(e) => setWa(e.target.value)} />
+            <input className={`${campo} mt-1`} inputMode="tel" value={wa} onChange={(e) => setWa(soloTelefono(e.target.value))} />
           </label>
           <label className="block text-sm font-semibold text-gray-700">Instagram (opcional)
             <input className={`${campo} mt-1`} value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tutienda" />

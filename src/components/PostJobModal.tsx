@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ChevronRight, Loader2, PartyPopper, LogIn, Lightbulb, MapPin, MessageCircle, Instagram } from 'lucide-react';
+import { X, ChevronDown, ChevronLeft, Loader2, PartyPopper, LogIn, MapPin, Instagram, Plus } from 'lucide-react';
 import { validarPublicacion } from '../lib/validarPublicacion';
 import type { User } from '@supabase/supabase-js';
 import { CATEGORIES_CONFIG, Category, pideRubroOtro, RUBROS_OTROS } from '../types';
 import OpcionesZona from './OpcionesZona';
 import { createJob, uploadJobImage, removeImages, normalizeWhatsapp } from '../services/jobs';
+import { soloTelefono } from '../lib/whatsapp';
 import { normalizeInstagram } from '../lib/instagram';
 import AliasField from './AliasField';
 import { INSTAGRAM_OFICIAL_URL } from '../lib/alias';
@@ -51,9 +52,84 @@ const loadDraft = () => {
   }
 };
 
+type Formulario = ReturnType<typeof emptyForm>;
+
+const PASOS = 3;
+/** En qué paso está cada dato, para volver ahí si hay algo que corregir */
+const PASO_DE: Record<string, number> = {
+  title: 1, category: 1, zone: 1, rubroOtro: 1,
+  professionalName: 2, negocio: 2, whatsapp: 2, instagram: 2, alias: 2,
+  image: 3, description: 3,
+};
+/** Orden en pantalla, para llevar al primer dato a corregir */
+const CAMPOS: [string, string][] = [
+  ['title', 'post-titulo'], ['category', 'post-categoria'], ['rubroOtro', 'post-rubro-otro'], ['zone', 'post-zona'],
+  ['professionalName', 'post-nombre'], ['whatsapp', 'post-whatsapp'], ['instagram', 'post-instagram'],
+  ['negocio', 'post-negocio'], ['alias', 'post-alias'],
+  ['image', 'post-fotos'], ['description', 'post-descripcion'],
+];
+
+const claseCampo = (error?: string) =>
+  `w-full bg-white border-[1.5px] rounded-xl px-4 text-[17px] text-gray-900 placeholder:text-gray-400 outline-none transition-colors ${
+    error ? 'border-red-400 focus:border-red-600' : 'border-gray-300 focus:border-brand-dark'
+  }`;
+
+/** Etiqueta arriba, campo, error justo debajo y ayuda */
+function Campo({ id, etiqueta, error, ayuda, children }: { id: string; etiqueta: string; error?: string; ayuda?: string; children: ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block mb-2 text-[15px] font-bold text-brand-dark">{etiqueta}</label>
+      {children}
+      {error && <p id={`${id}-error`} className="mt-1.5 text-[13px] font-semibold text-red-700">{error}</p>}
+      {ayuda && !error && <p id={`${id}-ayuda`} className="mt-1.5 text-[13px] leading-snug text-gray-500">{ayuda}</p>}
+    </div>
+  );
+}
+
+/** "+ Agregar…": lo opcional queda guardado hasta que lo piden */
+function Opcional({ titulo, detalle, abierto, onAbrir, children }: { titulo: string; detalle: string; abierto: boolean; onAbrir: () => void; children: ReactNode }) {
+  return (
+    <>
+      {!abierto && (
+        <button type="button" onClick={onAbrir} className="flex items-center gap-2.5 py-1 text-left">
+          <Plus className="w-5 h-5 flex-none text-brand-dark" strokeWidth={2.4} aria-hidden="true" />
+          <span>
+            <span className="block text-[15px] font-bold text-brand-dark">{titulo}</span>
+            <span className="block text-[13px] text-gray-500">{detalle}</span>
+          </span>
+        </button>
+      )}
+      {/* Queda montado aunque no se vea: el link propio se arma solo con el nombre */}
+      <div hidden={!abierto} className="space-y-5">{children}</div>
+    </>
+  );
+}
+
+/** Con el teclado del celu abierto, la ventana ocupa solo lo que queda a la vista */
+function useAreaVisible(activo: boolean): CSSProperties | undefined {
+  const [area, setArea] = useState<CSSProperties>();
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!activo || !vv) return;
+    const medir = () => {
+      const teclado = vv.scale === 1 && window.innerHeight - vv.height > 120;
+      setArea(teclado ? { top: vv.offsetTop, height: vv.height, bottom: 'auto' } : undefined);
+    };
+    medir();
+    vv.addEventListener('resize', medir);
+    vv.addEventListener('scroll', medir);
+    return () => {
+      vv.removeEventListener('resize', medir);
+      vv.removeEventListener('scroll', medir);
+      setArea(undefined);
+    };
+  }, [activo]);
+  return area;
+}
+
 const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobModalProps) => {
   // El borrador se guarda en el navegador, así no se pierde al ir a loguearse con Google
-  const [formData, setFormData] = useState(loadDraft);
+  const [formData, setFormData] = useState<Formulario>(loadDraft);
 
   const sections = Array.from(new Set(CATEGORIES_CONFIG.map(c => c.section)));
 
@@ -63,6 +139,33 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
   const [aliasOk, setAliasOk] = useState(true);
+  const [paso, setPaso] = useState(1);
+  const [masRubros, setMasRubros] = useState(false);
+  const [masDatos, setMasDatos] = useState(false);
+  const cuerpo = useRef<HTMLDivElement>(null);
+  const tituloPaso = useRef<HTMLHeadingElement>(null);
+  const area = useAreaVisible(isOpen);
+
+  /** Cambia un dato y borra su error: el rojo no queda después de corregir */
+  const cambiar = (campo: keyof Formulario, valor: string) => {
+    setFormData((prev: Formulario) => ({ ...prev, [campo]: valor }));
+    limpiarError(campo);
+  };
+  const limpiarError = (campo: string) =>
+    setErrors((prev) => (prev[campo] || prev.submit ? { ...prev, [campo]: '', submit: '' } : prev));
+
+  const irAPaso = (n: number) => {
+    setPaso(n);
+    setTimeout(() => {
+      if (cuerpo.current) cuerpo.current.scrollTop = 0;
+      tituloPaso.current?.focus({ preventScroll: true });
+    }, 0);
+  };
+
+  // Al cerrar se liberan las vistas previas de las fotos: si vuelve a abrir, se arman de nuevo
+  useEffect(() => {
+    if (isOpen) setPhotos((ps) => ps.map((p) => (p.file ? { ...p, url: URL.createObjectURL(p.file) } : p)));
+  }, [isOpen]);
 
   useEffect(() => {
     try {
@@ -81,8 +184,8 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const validate = () => {
-    const v = validarPublicacion({
+  const buscarErrores = () => {
+    const { nombre, ...resto } = validarPublicacion({
       title: formData.title,
       category: formData.category,
       zone: formData.zone,
@@ -93,28 +196,36 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
       description: formData.description,
       fotos: photos.length,
     });
-    const { nombre, ...resto } = v;
-    const newErrors: Record<string, string> = { ...resto } as Record<string, string>;
-    if (nombre) newErrors.professionalName = nombre;
-    if (!aliasOk) newErrors.alias = 'Elegí otro link';
+    const out: Record<string, string> = { ...resto } as Record<string, string>;
+    if (nombre) out.professionalName = nombre;
+    if (!formData.title.trim()) out.title = 'Escribí qué servicio ofrecés';
+    if (!formData.description.trim()) out.description = 'Contá algo sobre tu trabajo';
+    if (out.category) out.category = 'Elegí una categoría';
+    if (out.zone) out.zone = 'Elegí tu zona';
+    if (out.whatsapp) out.whatsapp = 'Revisá el número. Tiene que ser como 381 412-3456';
+    if (!aliasOk) out.alias = 'Elegí otro link';
     if (pideRubroOtro(formData.category, formData.extraCategories)) {
       const e = errorRubroOtro(formData.rubroOtro ?? '');
-      if (e) newErrors.rubroOtro = e;
+      if (e) out.rubroOtro = e;
     }
-    setErrors(newErrors);
-    // Lleva al primer dato a corregir (en el celular el error puede quedar fuera de la pantalla)
-    const orden: [string, string][] = [
-      ['image', 'post-fotos'], ['title', 'post-titulo'], ['category', 'post-categoria'], ['zone', 'post-zona'], ['rubroOtro', 'post-rubro-otro'],
-      ['professionalName', 'post-nombre'], ['negocio', 'post-negocio'], ['whatsapp', 'post-whatsapp'],
-      ['instagram', 'post-instagram'], ['alias', 'post-alias'], ['description', 'post-descripcion'],
-    ];
-    const primero = orden.find(([k]) => newErrors[k]);
-    if (primero) {
+    return out;
+  };
+
+  /** Revisa hasta ese paso. Si falta algo, vuelve al paso que corresponde y lleva al dato. */
+  const validate = (hasta: number) => {
+    const todos = buscarErrores();
+    const nuevos = Object.fromEntries(Object.entries(todos).filter(([k]) => (PASO_DE[k] ?? PASOS) <= hasta));
+    setErrors(nuevos);
+    const primero = CAMPOS.find(([k]) => nuevos[k]);
+    if (!primero) return true;
+    if (['instagram', 'negocio', 'alias'].some((k) => nuevos[k])) setMasDatos(true);
+    setPaso(PASO_DE[primero[0]]);
+    setTimeout(() => {
       const el = document.getElementById(primero[1]);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) el.focus({ preventScroll: true });
-    }
-    return Object.keys(newErrors).length === 0;
+    }, 0);
+    return false;
   };
 
   const handleSignIn = () => {
@@ -129,11 +240,19 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
     setFormData(emptyForm());
     setPhotos([]);
     setErrors({});
+    setAcepta(false);
+    setPaso(1);
+    setMasRubros(false);
+    setMasDatos(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !validate()) return;
+    if (!user || isSubmitting || !validate(paso)) return;
+    if (paso < PASOS) {
+      irAPaso(paso + 1);
+      return;
+    }
     if (!acepta) {
       setErrors({ submit: 'Para publicar tenés que aceptar los Términos de uso y la Política de privacidad.' });
       return;
@@ -187,9 +306,15 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
 
   if (!isOpen) return null;
 
+  const enPasos = Boolean(user) && !success;
+  const cat = CATEGORIES_CONFIG.find((c) => c.id === formData.category);
+  const CatIcon = iconoRubro(cat?.id ?? '');
+  const rubrosAbiertos = masRubros || (formData.extraCategories ?? []).length > 0;
+  const datosAbiertos = masDatos || Boolean(formData.instagram || formData.negocio);
+
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+      <div style={area} className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -203,17 +328,29 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
           transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="relative w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Publicar oficio"
+          className={`relative w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col ${
+            enPasos ? 'h-full max-sm:rounded-none sm:h-[min(760px,92vh)]' : 'max-h-[94%]'
+          }`}
         >
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
-            <h2 className="text-lg font-semibold text-gray-900">Publicar oficio</h2>
-            <button onClick={success ? resetAndClose : onClose} aria-label="Cerrar" className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-              <X className="w-6 h-6 text-gray-400" />
+          {/* Encabezado */}
+          <div className="flex-none px-5 pt-3 pb-2 flex items-center justify-between">
+            <p className="text-base font-bold text-brand-dark">{enPasos ? `Paso ${paso} de ${PASOS}` : 'Publicar oficio'}</p>
+            <button onClick={success ? resetAndClose : onClose} aria-label="Cerrar" className="-mr-2 p-2 hover:bg-gray-100 rounded-full transition-colors">
+              <X className="w-6 h-6 text-gray-500" />
             </button>
           </div>
+          {enPasos && (
+            <div className="flex-none px-5 flex gap-1.5" aria-hidden="true">
+              {[1, 2, 3].map((n) => (
+                <span key={n} className={`flex-1 h-[5px] rounded-full transition-colors duration-300 ${n <= paso ? 'bg-brand-strong' : 'bg-gray-200'}`} />
+              ))}
+            </div>
+          )}
 
-          <div className="p-6 max-h-[85vh] overflow-y-auto no-scrollbar">
+          <div className={enPasos ? 'flex-1 min-h-0 flex flex-col' : 'p-6 overflow-y-auto no-scrollbar'}>
             {!user ? (
               <div className="py-10 px-2 text-center">
                 <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -272,299 +409,269 @@ const PostJobModal = ({ isOpen, onClose, user, onSignIn, onCreated }: PostJobMod
                 </button>
               </motion.div>
             ) : (
-              <form noValidate onSubmit={handleSubmit} className="space-y-6">
-                <div className="rounded-xl bg-orange-50 px-4 py-3 text-sm text-orange-900">
-                  <p className="flex items-center gap-1.5 font-semibold">
-                    <Lightbulb className="w-4 h-4" aria-hidden="true" /> Consejos para recibir más consultas
+              <form noValidate onSubmit={handleSubmit} className="group flex-1 min-h-0 flex flex-col">
+                <div ref={cuerpo} className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pt-5 pb-6">
+                  <h2 ref={tituloPaso} tabIndex={-1} className="outline-none text-[27px] leading-[1.14] font-extrabold tracking-tight text-brand-dark">
+                    {paso === 1 ? '¿Qué trabajo hacés?' : paso === 2 ? '¿Cómo te contactan?' : 'Mostrá tu trabajo'}
+                  </h2>
+                  <p className="mt-1.5 text-[15px] leading-snug text-gray-600">
+                    {paso === 1
+                      ? 'Escribilo como lo buscaría un cliente.'
+                      : paso === 2
+                        ? 'Los clientes te escriben directo, sin intermediarios.'
+                        : 'Las fotos de trabajos terminados ayudan a que te elijan. También podés subir tu flyer.'}
                   </p>
-                  <ul className="mt-1.5 space-y-1 text-orange-900/80 list-disc pl-5">
-                    <li>Sumá fotos de <strong>trabajos terminados</strong> además del flyer: ayudan a que te elijan.</li>
-                    <li>En el título, indicá <strong>el servicio concreto</strong>: “Instalación de aires split”, no “Servicios”.</li>
-                    <li>En la descripción, incluí tu experiencia, horarios y matrícula (si tenés).</li>
-                  </ul>
-                </div>
 
-                <div id="post-fotos">
-                  <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">Fotos (de tus trabajos o tu flyer) *</label>
-                  <PhotoPicker
-                    items={photos}
-                    onChange={(items) => { setPhotos(items); setErrors(prev => ({ ...prev, image: '' })); }}
-                    error={errors.image}
-                    onError={(message) => setErrors(prev => ({ ...prev, image: message }))}
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-titulo" className="text-sm font-medium text-gray-700">¿Qué ofrecés? *</label>
-                      {errors.title && <span className="text-xs font-medium text-red-600">{errors.title}</span>}
-                    </div>
-                    <input id="post-titulo" 
-                      required
-                      maxLength={80}
-                      placeholder="Ej: Instalación y service de aires split"
-                      value={formData.title}
-                      onChange={e => setFormData({...formData, title: e.target.value})}
-                      className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
-                        errors.title ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
-                      }`}
-                    />
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Describí tu servicio en pocas palabras, tal como lo buscaría un cliente.</p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <div className="flex justify-between items-center mb-2 ml-1">
-                        <label htmlFor="post-categoria" className="text-sm font-medium text-gray-700">Categoría *</label>
-                        {errors.category && <span className="text-xs font-medium text-red-600">{errors.category}</span>}
-                      </div>
-                      <select id="post-categoria" 
-                        value={formData.category}
-                        onChange={e => setFormData({...formData, category: e.target.value as Category, extraCategories: (formData.extraCategories ?? []).filter(r => r !== e.target.value)})}
-                        className={`w-full bg-white border rounded-lg py-3 px-3 outline-none transition-colors ${
-                          errors.category ? 'border-red-300' : 'border-gray-300 focus:border-gray-900'
-                        } ${formData.category ? 'text-gray-900' : 'text-gray-500'}`}
-                      >
-                        <option value="" disabled>Elegí una…</option>
-                        {sections.map(section => (
-                          <optgroup key={section} label={section}>
-                            {CATEGORIES_CONFIG.filter(c => c.section === section).map(cat => (
-                              <option key={cat.id} value={cat.id}>{cat.label}</option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                      <p className="mt-1.5 ml-1 text-xs text-gray-500">Si tu rubro no aparece, elegí «Otros servicios» (al final de la lista) y especificalo.</p>
-                    </div>
-                    <div>
-                      <div className="flex justify-between items-center mb-2 ml-1">
-                        <label htmlFor="post-zona" className="text-sm font-medium text-gray-700">Zona *</label>
-                        {errors.zone && <span className="text-xs font-medium text-red-600">{errors.zone}</span>}
-                      </div>
-                      <select id="post-zona"
-                        value={formData.zone}
-                        onChange={e => setFormData({...formData, zone: e.target.value})}
-                        className={`w-full bg-white border rounded-lg py-3 px-3 outline-none transition-colors ${
-                          errors.zone ? 'border-red-300' : 'border-gray-300 focus:border-gray-900'
-                        } ${formData.zone ? 'text-gray-900' : 'text-gray-500'}`}
-                      >
-                        <option value="" disabled>Elegí una…</option>
-                        <OpcionesZona />
-                      </select>
-                    </div>
-                  </div>
-
-                  {RUBROS_OTROS.includes(formData.category) && (
-                    <CampoRubroOtro
-                      id="post-rubro-otro"
-                      value={formData.rubroOtro ?? ''}
-                      onChange={(v) => setFormData(f => ({ ...f, rubroOtro: v }))}
-                      error={errors.rubroOtro}
-                    />
-                  )}
-
-                  <div>
-                    <label htmlFor="post-rubros" className="block text-sm font-medium text-gray-700 mb-2 ml-1">¿Hacés algo más? <span className="font-normal text-gray-500">(opcional)</span></label>
-                    <RubrosExtra
-                      id="post-rubros"
-                      principal={formData.category}
-                      value={formData.extraCategories ?? []}
-                      onChange={(r) => setFormData(f => ({ ...f, extraCategories: r }))}
-                    />
-                  </div>
-
-                  {!RUBROS_OTROS.includes(formData.category) && pideRubroOtro(formData.category, formData.extraCategories) && (
-                    <CampoRubroOtro
-                      id="post-rubro-otro"
-                      value={formData.rubroOtro ?? ''}
-                      onChange={(v) => setFormData(f => ({ ...f, rubroOtro: v }))}
-                      error={errors.rubroOtro}
-                    />
-                  )}
-
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-nombre" className="text-sm font-medium text-gray-700">Tu nombre *</label>
-                      {errors.professionalName && <span className="text-xs font-medium text-red-600">{errors.professionalName}</span>}
-                    </div>
-                    <input id="post-nombre" 
-                      required
-                      maxLength={60}
-                      placeholder="Nombre y Apellido"
-                      value={formData.professionalName}
-                      onChange={e => setFormData({...formData, professionalName: e.target.value})}
-                      className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
-                        errors.professionalName ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
-                      }`}
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-negocio" className="text-sm font-medium text-gray-700">Nombre de tu emprendimiento o negocio <span className="font-normal text-gray-500">(opcional)</span></label>
-                      {errors.negocio && <span className="text-xs font-medium text-red-600">{errors.negocio}</span>}
-                    </div>
-                    <input id="post-negocio"
-                      maxLength={60}
-                      placeholder="Ej: Ferretería Italia"
-                      value={formData.negocio ?? ''}
-                      onChange={e => setFormData({...formData, negocio: e.target.value})}
-                      className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
-                        errors.negocio ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
-                      }`}
-                    />
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si tenés una marca o un local, se mostrará como nombre principal. Es opcional.</p>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-whatsapp" className="text-sm font-medium text-gray-700">WhatsApp *</label>
-                      {errors.whatsapp && <span className="text-xs font-medium text-red-600">{errors.whatsapp}</span>}
-                    </div>
-                    <input id="post-whatsapp" 
-                      required
-                      type="tel"
-                      placeholder="381 412-3456"
-                      value={formData.whatsapp}
-                      onChange={e => setFormData({...formData, whatsapp: e.target.value})}
-                      className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors ${
-                        errors.whatsapp ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
-                      }`}
-                    />
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Es el número donde te contactarán los clientes. También lo usaremos para avisarte novedades sobre tu publicación.</p>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-instagram" className="text-sm font-medium text-gray-700">Instagram <span className="font-normal text-gray-500">(opcional)</span></label>
-                      {errors.instagram && <span className="text-xs font-medium text-red-600">{errors.instagram}</span>}
-                    </div>
-                    <div className={`flex items-center bg-white border rounded-lg transition-colors ${
-                      errors.instagram ? 'border-red-300 focus-within:border-red-500' : 'border-gray-300 focus-within:border-gray-900'
-                    }`}>
-                      <span className="pl-4 text-gray-500" aria-hidden="true">@</span>
+                  {/* Paso 1: el trabajo */}
+                  <div hidden={paso !== 1} className="mt-5 space-y-5">
+                    <Campo id="post-titulo" etiqueta="Tu servicio" error={errors.title} ayuda="Mejor algo concreto que solo “Servicios”.">
                       <input
-                        id="post-instagram"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        placeholder="tu.usuario"
-                        value={formData.instagram ?? ''}
-                        onChange={e => setFormData({...formData, instagram: e.target.value})}
-                        className="w-full bg-transparent py-3 pl-1 pr-4 outline-none"
+                        id="post-titulo"
+                        maxLength={80}
+                        placeholder="Ej: Arreglo de aires split"
+                        value={formData.title}
+                        onChange={(e) => cambiar('title', e.target.value)}
+                        aria-invalid={Boolean(errors.title)}
+                        aria-describedby={errors.title ? 'post-titulo-error' : 'post-titulo-ayuda'}
+                        className={`h-[54px] ${claseCampo(errors.title)}`}
+                      />
+                    </Campo>
+
+                    <Campo id="post-categoria" etiqueta="Categoría" error={errors.category} ayuda={formData.category ? undefined : 'Si no está tu rubro, elegí «Otros servicios», al final de la lista.'}>
+                      <div className="relative">
+                        <select
+                          id="post-categoria"
+                          value={formData.category}
+                          onChange={(e) => {
+                            const elegida = e.target.value as Category;
+                            setFormData((f: Formulario) => ({ ...f, category: elegida, extraCategories: (f.extraCategories ?? []).filter((r) => r !== elegida) }));
+                            limpiarError('category');
+                          }}
+                          aria-invalid={Boolean(errors.category)}
+                          aria-describedby={errors.category ? 'post-categoria-error' : undefined}
+                          className={`h-[54px] appearance-none pr-11 ${claseCampo(errors.category)} ${formData.category ? '' : '!text-gray-500'}`}
+                        >
+                          <option value="" disabled>Elegí una…</option>
+                          {sections.map(section => (
+                            <optgroup key={section} label={section}>
+                              {CATEGORIES_CONFIG.filter(c => c.section === section).map(c => (
+                                <option key={c.id} value={c.id}>{c.label}</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 pointer-events-none" aria-hidden="true" />
+                      </div>
+                    </Campo>
+
+                    {pideRubroOtro(formData.category, formData.extraCategories) && (
+                      <CampoRubroOtro
+                        id="post-rubro-otro"
+                        grande
+                        value={formData.rubroOtro ?? ''}
+                        onChange={(v) => cambiar('rubroOtro', v)}
+                        error={errors.rubroOtro}
+                      />
+                    )}
+
+                    <Campo id="post-zona" etiqueta="Zona" error={errors.zone}>
+                      <div className="relative">
+                        <select
+                          id="post-zona"
+                          value={formData.zone}
+                          onChange={(e) => cambiar('zone', e.target.value)}
+                          aria-invalid={Boolean(errors.zone)}
+                          aria-describedby={errors.zone ? 'post-zona-error' : undefined}
+                          className={`h-[54px] appearance-none pr-11 ${claseCampo(errors.zone)} ${formData.zone ? '' : '!text-gray-500'}`}
+                        >
+                          <option value="" disabled>Elegí una…</option>
+                          <OpcionesZona />
+                        </select>
+                        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 pointer-events-none" aria-hidden="true" />
+                      </div>
+                    </Campo>
+
+                    {formData.category && (
+                      <Opcional titulo="Agregar otro rubro" detalle="Opcional, si hacés algo más" abierto={rubrosAbiertos} onAbrir={() => setMasRubros(true)}>
+                        <div>
+                          <label htmlFor="post-rubros" className="block mb-2 text-[15px] font-bold text-brand-dark">¿Hacés algo más? <span className="font-normal text-gray-500">(opcional)</span></label>
+                          <RubrosExtra
+                            id="post-rubros"
+                            principal={formData.category}
+                            value={formData.extraCategories ?? []}
+                            onChange={(r) => { setMasRubros(true); setFormData((f: Formulario) => ({ ...f, extraCategories: r })); }}
+                          />
+                        </div>
+                      </Opcional>
+                    )}
+                  </div>
+
+                  {/* Paso 2: los datos de contacto */}
+                  <div hidden={paso !== 2} className="mt-5 space-y-5">
+                    <Campo id="post-nombre" etiqueta="Tu nombre" error={errors.professionalName}>
+                      <input
+                        id="post-nombre"
+                        maxLength={60}
+                        autoComplete="name"
+                        placeholder="Nombre y apellido"
+                        value={formData.professionalName}
+                        onChange={(e) => cambiar('professionalName', e.target.value)}
+                        aria-invalid={Boolean(errors.professionalName)}
+                        aria-describedby={errors.professionalName ? 'post-nombre-error' : undefined}
+                        className={`h-[54px] ${claseCampo(errors.professionalName)}`}
+                      />
+                    </Campo>
+
+                    <Campo id="post-whatsapp" etiqueta="Tu WhatsApp" error={errors.whatsapp} ayuda="También lo usamos para avisarte novedades sobre tu publicación.">
+                      <input
+                        id="post-whatsapp"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="381 412-3456"
+                        value={formData.whatsapp}
+                        onChange={(e) => cambiar('whatsapp', soloTelefono(e.target.value))}
+                        aria-invalid={Boolean(errors.whatsapp)}
+                        aria-describedby={errors.whatsapp ? 'post-whatsapp-error' : 'post-whatsapp-ayuda'}
+                        className={`h-[54px] ${claseCampo(errors.whatsapp)}`}
+                      />
+                    </Campo>
+
+                    <Opcional titulo="Agregar Instagram o tu negocio" detalle="Opcional" abierto={datosAbiertos} onAbrir={() => setMasDatos(true)}>
+                      <Campo id="post-instagram" etiqueta="Instagram (opcional)" error={errors.instagram} ayuda="Si mostrás tus trabajos ahí, da confianza.">
+                        <div className="relative">
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[17px] text-gray-500" aria-hidden="true">@</span>
+                          <input
+                            id="post-instagram"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            placeholder="tu.usuario"
+                            value={formData.instagram ?? ''}
+                            onChange={(e) => { setMasDatos(true); cambiar('instagram', e.target.value); }}
+                            aria-invalid={Boolean(errors.instagram)}
+                            aria-describedby={errors.instagram ? 'post-instagram-error' : 'post-instagram-ayuda'}
+                            className={`h-[54px] !pl-9 ${claseCampo(errors.instagram)}`}
+                          />
+                        </div>
+                      </Campo>
+                      <Campo id="post-negocio" etiqueta="Nombre de tu negocio (opcional)" error={errors.negocio} ayuda="Si lo completás, se muestra como nombre principal.">
+                        <input
+                          id="post-negocio"
+                          maxLength={60}
+                          placeholder="Ej: Ferretería Italia"
+                          value={formData.negocio ?? ''}
+                          onChange={(e) => { setMasDatos(true); cambiar('negocio', e.target.value); }}
+                          aria-invalid={Boolean(errors.negocio)}
+                          aria-describedby={errors.negocio ? 'post-negocio-error' : 'post-negocio-ayuda'}
+                          className={`h-[54px] ${claseCampo(errors.negocio)}`}
+                        />
+                      </Campo>
+                      <Campo id="post-alias" etiqueta="Tu link en TucuOficios" error={errors.alias}>
+                        <AliasField
+                          id="post-alias"
+                          value={formData.alias}
+                          onChange={(alias, manual) => setFormData((f: Formulario) => ({ ...f, alias, aliasManual: f.aliasManual || manual }))}
+                          nombre={formData.professionalName}
+                          negocio={formData.negocio ?? ''}
+                          titulo={formData.title}
+                          categoria={formData.category}
+                          fijo={formData.aliasManual}
+                          onEstado={(ok) => { setAliasOk(ok); if (ok) limpiarError('alias'); else setMasDatos(true); }}
+                        />
+                      </Campo>
+                    </Opcional>
+                  </div>
+
+                  {/* Paso 3: fotos y descripción */}
+                  <div hidden={paso !== 3} className="mt-5 space-y-5">
+                    <div id="post-fotos">
+                      <PhotoPicker
+                        items={photos}
+                        onChange={(items) => { setPhotos(items); limpiarError('image'); }}
+                        error={errors.image}
+                        onError={(message) => setErrors(prev => ({ ...prev, image: message }))}
                       />
                     </div>
-                    <p className="mt-1.5 ml-1 text-xs text-gray-500">Si mostrás tus trabajos en Instagram, ayuda a generar confianza.</p>
-                  </div>
 
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-alias" className="text-sm font-medium text-gray-700">Tu link en TucuOficios</label>
-                      {errors.alias && <span className="text-xs font-medium text-red-600">{errors.alias}</span>}
-                    </div>
-                    <AliasField
-                      id="post-alias"
-                      value={formData.alias}
-                      onChange={(alias, manual) => setFormData(f => ({ ...f, alias, aliasManual: f.aliasManual || manual }))}
-                      nombre={formData.professionalName}
-                      negocio={formData.negocio ?? ''}
-                      titulo={formData.title}
-                      categoria={formData.category}
-                      fijo={formData.aliasManual}
-                      onEstado={setAliasOk}
-                    />
-                  </div>
+                    <Campo id="post-descripcion" etiqueta="Contá un poco más" error={errors.description}>
+                      <textarea
+                        id="post-descripcion"
+                        placeholder="Ej: 10 años de experiencia, matriculado. Atiendo de lunes a sábado, presupuesto sin cargo."
+                        rows={4}
+                        maxLength={600}
+                        value={formData.description}
+                        onChange={(e) => cambiar('description', e.target.value)}
+                        aria-invalid={Boolean(errors.description)}
+                        aria-describedby={errors.description ? 'post-descripcion-error' : 'post-descripcion-cuenta'}
+                        className={`block py-3 leading-snug resize-none ${claseCampo(errors.description)}`}
+                      />
+                      <p id="post-descripcion-cuenta" className="mt-1.5 flex justify-between gap-3 text-[13px] text-gray-500">
+                        <span>Experiencia, horarios y matrícula, si tenés.</span>
+                        <span className="tabular-nums flex-none">{formData.description.trim().length}/600</span>
+                      </p>
+                    </Campo>
 
-                  <div>
-                    <div className="flex justify-between items-center mb-2 ml-1">
-                      <label htmlFor="post-descripcion" className="text-sm font-medium text-gray-700">Descripción *</label>
-                      {errors.description && <span className="text-xs font-medium text-red-600">{errors.description}</span>}
-                    </div>
-                    <textarea id="post-descripcion" 
-                      required
-                      placeholder="Ej: 10 años de experiencia, matriculado. Atiendo de lunes a sábado, presupuesto sin cargo."
-                      rows={4}
-                      maxLength={600}
-                      value={formData.description}
-                      onChange={e => setFormData({...formData, description: e.target.value})}
-                      className={`w-full bg-white border rounded-lg py-3 px-4 outline-none transition-colors resize-none ${
-                        errors.description ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-gray-900'
-                      }`}
-                    />
-                    <div className="mt-1.5 ml-1 flex justify-between gap-3 text-xs text-gray-500">
-                      <span>Incluí tu experiencia, horarios, matrícula (si tenés) y zona de cobertura.</span>
-                      <span className="tabular-nums flex-none">{formData.description.trim().length}/600</span>
-                    </div>
+                    <label className="flex items-start gap-3 text-[13.5px] leading-snug text-gray-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={acepta}
+                        onChange={(e) => { setAcepta(e.target.checked); limpiarError('submit'); }}
+                        className="mt-0.5 w-6 h-6 flex-none accent-brand-dark"
+                      />
+                      <span>
+                        Leí y acepto los{' '}
+                        <Link to="/terminos" target="_blank" className="underline text-gray-800">Términos de uso</Link> y la{' '}
+                        <Link to="/privacidad" target="_blank" className="underline text-gray-800">Política de privacidad</Link>, y doy mi
+                        consentimiento para que se publiquen los datos de mi aviso.
+                      </span>
+                    </label>
+                    <p className="text-[13px] text-gray-500">
+                      Antes de publicar, mirá{' '}
+                      <Link to="/terminos#que-no-se-puede-publicar" target="_blank" className="underline text-gray-700">qué no se puede publicar</Link>.
+                    </p>
                   </div>
                 </div>
 
-                {/* Vista previa: así aparece en el listado */}
-                {(photos.length > 0 || formData.professionalName || formData.negocio || formData.category) && (() => {
-                  const cat = CATEGORIES_CONFIG.find(c => c.id === formData.category);
-                  const CatIcon = iconoRubro(cat?.id ?? '');
-                  return (
-                    <div>
-                      <p className="text-sm font-medium text-gray-700 mb-2 ml-1">Así se va a ver en el listado</p>
-                      <div className="flex items-center gap-3 rounded-xl border border-gray-200 p-3">
-                        <div className="w-14 h-14 flex-none rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
-                          {photos[0] ? (
-                            <img src={photos[0].url} alt="" className="w-full h-full object-cover" />
-                          ) : (
-                            <CatIcon className="w-5 h-5 text-gray-400" aria-hidden="true" />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-gray-900 truncate">{formData.negocio?.trim() || formData.professionalName || 'Tu nombre'}</p>
-                          <p className="text-sm text-gray-600 truncate">{cat?.label ?? 'Tu oficio'}</p>
-                          <p className="flex items-center gap-1 text-xs text-gray-500">
-                            <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {formData.zone || 'Tu zona'}
-                          </p>
-                        </div>
-                        <span className="w-10 h-10 flex-none inline-flex items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-                          <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                        </span>
-                      </div>
+                {/* Pie fijo: cómo va quedando y el botón */}
+                <div className="flex-none border-t border-gray-200 px-5 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))]">
+                  {errors.submit && <p role="alert" className="mb-3 text-red-700 text-sm font-semibold text-center bg-red-50 py-2.5 px-3 rounded-lg">{errors.submit}</p>}
+                  <div className={`items-center gap-3 mb-3 ${area ? 'hidden' : 'flex'}`}>
+                    <span className="w-[50px] h-[50px] flex-none rounded-[10px] bg-[#E3E7F3] overflow-hidden grid place-items-center">
+                      {photos[0]
+                        ? <img src={photos[0].url} alt="" className="w-full h-full object-cover" />
+                        : <CatIcon className="w-6 h-6 text-brand-dark" aria-hidden="true" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] leading-tight font-bold text-brand-dark truncate">{formData.negocio?.trim() || formData.professionalName || 'Tu nombre'}</p>
+                      <p className="text-[13px] leading-snug text-gray-600 truncate">{cat?.label ?? 'Tu oficio'}</p>
+                      <p className="flex items-center gap-1 text-[13px] leading-snug text-gray-600"><MapPin className="w-3.5 h-3.5 flex-none" aria-hidden="true" /><span className="truncate">{formData.zone || 'Tu zona'}</span></p>
                     </div>
-                  );
-                })()}
-
-                {errors.submit && <p className="text-red-700 text-sm font-medium text-center bg-red-50 py-3 rounded-lg">{errors.submit}</p>}
-
-                <p className="text-xs text-gray-500">
-                  TucuOficios es para oficios y servicios concretos. Antes de publicar, mirá{' '}
-                  <Link to="/terminos#que-no-se-puede-publicar" target="_blank" className="underline text-gray-700">qué no se puede publicar</Link>.
-                </p>
-
-                <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={acepta}
-                    onChange={(e) => setAcepta(e.target.checked)}
-                    className="mt-0.5 w-5 h-5 flex-none accent-brand-dark"
-                  />
-                  <span>
-                    Leí y acepto los{' '}
-                    <Link to="/terminos" target="_blank" className="underline text-gray-800">Términos de uso</Link> y la{' '}
-                    <Link to="/privacidad" target="_blank" className="underline text-gray-800">Política de privacidad</Link>, y doy mi
-                    consentimiento para que se publiquen los datos de mi aviso.
-                  </span>
-                </label>
-
-                <button 
-                  disabled={isSubmitting}
-                  type="submit"
-                  className="w-full bg-brand-strong hover:bg-brand-strong-hover text-white py-3.5 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <>
-                      <span>Publicar oficio</span>
-                      <ChevronRight className="w-5 h-5" />
-                    </>
-                  )}
-                </button>
+                    <span className="self-start flex-none text-xs text-gray-500">Así se va a ver</span>
+                  </div>
+                  <div className="flex gap-2.5">
+                    {paso > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => irAPaso(paso - 1)}
+                        disabled={isSubmitting}
+                        aria-label="Volver al paso anterior"
+                        className="w-[54px] h-[54px] flex-none grid place-items-center rounded-xl border-[1.5px] border-gray-300 text-brand-dark hover:bg-gray-50 disabled:opacity-50"
+                      >
+                        <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="flex-1 h-[54px] rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-white text-[17px] font-extrabold transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                    >
+                      {isSubmitting
+                        ? <><Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Publicando…</>
+                        : paso < PASOS ? 'Siguiente' : 'Publicar gratis'}
+                    </button>
+                  </div>
+                </div>
               </form>
             )}
           </div>

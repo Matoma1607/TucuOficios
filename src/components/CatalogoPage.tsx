@@ -1,3 +1,4 @@
+import { soloTelefono } from '../lib/whatsapp';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, CheckCircle2, ChevronDown, FileText, Loader2, LogIn } from 'lucide-react';
@@ -188,7 +189,7 @@ function Formulario({ onListo }: { onListo: (s: Solicitud | null) => void }) {
           <input id="c-emp" className={campo} value={emp} onChange={(e) => setEmp(e.target.value)} placeholder="Por ejemplo, Mates del Valle" maxLength={60} />
         </Campo>
         <Campo id="c-wa" label="WhatsApp" ayuda="Ahí te escribimos y ahí te llegan los pedidos.">
-          <input id="c-wa" className={campo} value={wa} onChange={(e) => setWa(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="381 4123456" maxLength={20} />
+          <input id="c-wa" className={campo} value={wa} onChange={(e) => setWa(soloTelefono(e.target.value))} inputMode="tel" autoComplete="tel" placeholder="381 4123456" maxLength={20} />
         </Campo>
       </div>
 

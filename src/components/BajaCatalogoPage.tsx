@@ -1,3 +1,4 @@
+import { soloTelefono } from '../lib/whatsapp';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
@@ -103,7 +104,7 @@ export default function BajaCatalogoPage({ tipo }: { tipo: TipoBaja }) {
               </div>
               <div>
                 <label htmlFor="b-wa" className="block text-sm font-semibold text-gray-800 mb-1.5">WhatsApp</label>
-                <input id="b-wa" className={campo} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="381 555-1234" maxLength={20} />
+                <input id="b-wa" className={campo} value={whatsapp} onChange={(e) => setWhatsapp(soloTelefono(e.target.value))} inputMode="tel" autoComplete="tel" placeholder="381 555-1234" maxLength={20} />
                 <p className="mt-1.5 text-xs text-gray-500">El mismo que diste al pedir el catálogo. Lo usamos para confirmar que sos vos.</p>
               </div>
               <div>
