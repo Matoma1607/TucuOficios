@@ -1,3 +1,4 @@
+import { LOGO_CAJA, LOGO_OFICIOS, LOGO_TUCU } from './logoTrazos';
 import qrcode from 'qrcode-generator';
 import { SITIO } from './alias';
 
@@ -58,14 +59,16 @@ export async function dibujarTarjetaQR({ alias, nombre, titulo }: Datos): Promis
   ctx.fillRect(0, 0, W, H);
 
   // Marca
-  ctx.font = `800 64px ${FUENTE}`;
-  const wTucu = ctx.measureText('Tucu').width;
-  const wTodo = ctx.measureText('TucuOficios').width;
-  ctx.textAlign = 'left';
+  const escala = 460 / LOGO_CAJA.ancho;
+  ctx.save();
+  ctx.translate((W - 460) / 2, 74);
+  ctx.scale(escala, escala);
+  ctx.translate(-LOGO_CAJA.x, -LOGO_CAJA.y);
   ctx.fillStyle = NAVY;
-  ctx.fillText('Tucu', (W - wTodo) / 2, 150);
+  ctx.fill(new Path2D(LOGO_TUCU));
   ctx.fillStyle = NARANJA;
-  ctx.fillText('Oficios', (W - wTodo) / 2 + wTucu, 150);
+  ctx.fill(new Path2D(LOGO_OFICIOS));
+  ctx.restore();
   ctx.textAlign = 'center';
 
   ctx.fillStyle = GRIS;

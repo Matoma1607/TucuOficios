@@ -2,7 +2,6 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-logo: "Montserrat", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   
   --breakpoint-xs: 350px;
   
@@ -88,7 +87,6 @@ footer .text-brand-strong { color: #FF5A12; }
 .latido-publicar { animation: latido-publicar 1.6s ease-in-out 2.5s 3; }
 @media (prefers-reduced-motion: reduce) { .onda-publicar, .latido-publicar { animation: none; } .onda-publicar { display: none; } }
 
-.font-logo { font-weight: 900; letter-spacing: -0.035em; }
 
 /* Navegación con teclado: anillo visible y parejo (no aparece al tocar con el mouse o el dedo) */
 :where(a, button, summary, [tabindex]):focus-visible {
