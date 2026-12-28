@@ -81,6 +81,7 @@ import { InstallBanner, IosInstallHelp, useInstallAction } from './components/In
 import BottomNav from './components/BottomNav';
 import AccountSheet from './components/AccountSheet';
 import { useFavorites } from './hooks/useFavorites';
+import { useVerMas } from './hooks/useVerMas';
 import { fetchJobs } from './services/jobs';
 import { useToast } from './components/Toast';
 
@@ -326,6 +327,13 @@ function HomePage() {
       return vistos.has(clave) ? false : (vistos.add(clave), true);
     });
   }, [filteredJobs, view, selectedCategory, searchQuery, cerca, selectedZone]);
+
+  // El listado público se muestra por partes; la fila siguiente asoma desvanecida detrás del botón "Ver más"
+  const { visibles, asoman, verMas } = useVerMas(
+    listedJobs.length,
+    `${selectedCategory}|${searchQuery.trim()}|${selectedZone}|${cerca ? 'cerca' : ''}`,
+    view === 'all',
+  );
 
   // Búsquedas sin resultado: si alguien busca y no aparece nadie, se anota el rubro (o la palabra) y la zona
   // para saber qué oficios faltan y dónde. Espera a que deje de escribir.
@@ -733,10 +741,11 @@ function HomePage() {
                 </div>
               ) : (
                 <AnimatePresence mode="popLayout">
-                  {listedJobs.map((job) => (
+                  {listedJobs.slice(0, visibles + asoman).map((job, i) => (
                     <JobCard 
                       key={job.id} 
                       job={job} 
+                      asomada={i < visibles ? undefined : asoman === 2 && i > visibles ? 'segunda' : 'primera'}
                       rubro={selectedCategory !== 'All' ? selectedCategory : undefined}
                       isAdmin={isAdmin} 
                       canManage={isAdmin || job.ownerId === user?.id}
@@ -752,6 +761,19 @@ function HomePage() {
                 </AnimatePresence>
               )}
             </div>
+            {!isLoading && asoman > 0 && (
+              <div className="relative z-10 -mt-20 sm:-mt-60 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={verMas}
+                  className="inline-flex items-center gap-2 min-h-12 px-6 rounded-xl bg-brand-dark text-white text-[15px] font-semibold shadow-[0_8px_24px_rgb(0_36_90/0.28)] hover:bg-brand-dark/90 active:scale-[0.98] transition"
+                >
+                  Ver más profesionales
+                  <ChevronDown className="w-5 h-5" aria-hidden="true" />
+                </button>
+                <p className="text-sm text-gray-600" aria-live="polite">Viste {visibles} de {listedJobs.length} publicaciones</p>
+              </div>
+            )}
             </div>
           </main>
 
