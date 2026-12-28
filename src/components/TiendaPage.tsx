@@ -60,7 +60,10 @@ export default function TiendaPage() {
   const [verPedido, setVerPedido] = useState(false);
   const [ejemplo, setEjemplo] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // La tienda de ejemplo arranca con el pedido vacío en cada visita, para que cada persona la pruebe desde cero
+  const recuerdaPedido = alias !== 'demo';
   const [items, setItems] = useState<ItemPedido[]>(() => {
+    if (!recuerdaPedido) return [];
     const v = leer<ItemPedido[]>(`tucu_pedido_${alias}`, []);
     return Array.isArray(v) ? v : [];
   });
@@ -69,7 +72,8 @@ export default function TiendaPage() {
     cargarFuentesTienda();
     let vivo = true;
     tiendaPublica(alias)
-      .then((t) => { if (vivo) setTienda(t); })
+      // La tienda de ejemplo muestra el destacado y cuatro más: así las filas quedan completas en celu y en compu
+      .then((t) => { if (vivo) setTienda(t?.es_demo ? { ...t, productos: t.productos.slice(0, 5) } : t); })
       .catch(() => { if (vivo) { setError(true); setTienda(null); } });
     return () => { vivo = false; };
   }, [alias]);
@@ -105,7 +109,7 @@ export default function TiendaPage() {
     setItems((prev) => prev.filter((i) => tienda.productos.some((p) => p.id === i.id && p.disponible)));
   }, [tienda]);
 
-  useEffect(() => { guardar(`tucu_pedido_${alias}`, items); }, [items, alias]);
+  useEffect(() => { if (recuerdaPedido) guardar(`tucu_pedido_${alias}`, items); }, [items, alias, recuerdaPedido]);
 
   const marca = tienda ? colorDe(tienda.color) : colorDe('verde');
   const fuente = tienda ? estiloDe(tienda.estilo).css : undefined;
@@ -301,7 +305,7 @@ export default function TiendaPage() {
           </>
         )}
 
-        <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-5 ${destacado ? 'mt-3' : ''}`}>
+        <div className={`grid grid-cols-2 ${demo ? 'sm:grid-cols-4' : 'sm:grid-cols-3 lg:grid-cols-4'} gap-x-3.5 gap-y-5 ${destacado ? 'mt-3' : ''}`}>
           {grilla.map((p) => (
             <div key={p.id} className="flex flex-col gap-2">
               <button onClick={() => setAbierto(p)} className="relative block rounded-[14px] overflow-hidden bg-[#E5E2DD]" aria-label={`Ver ${p.nombre}`}>
@@ -313,9 +317,12 @@ export default function TiendaPage() {
                 )}
               </button>
               <button onClick={() => setAbierto(p)} className="text-left text-sm font-semibold leading-snug text-[#2D3038] hover:underline">{p.nombre}</button>
+              {/* Abajo de todo: los botones de una fila quedan parejos aunque un nombre ocupe dos líneas */}
               {p.disponible && (
-                <BotonAgregar n={enPedido(p.id)} marca={marca.hex} suave={marca.suave} tinta={marca.hex} ancho
-                  onSumar={() => agregarRapido(p)} onRestar={() => sumar(p, null, -1)} conOpciones={p.opciones.length > 0} nombre={p.nombre} />
+                <div className="mt-auto">
+                  <BotonAgregar n={enPedido(p.id)} marca={marca.hex} suave={marca.suave} tinta={marca.hex} ancho
+                    onSumar={() => agregarRapido(p)} onRestar={() => sumar(p, null, -1)} conOpciones={p.opciones.length > 0} nombre={p.nombre} />
+                </div>
               )}
             </div>
           ))}
