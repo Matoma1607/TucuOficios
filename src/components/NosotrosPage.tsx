@@ -116,9 +116,9 @@ export default function NosotrosPage() {
         </div>
       </main>
 
-      <CerrosTucuman className="h-[108px] sm:hidden" viewBox="445 24 880 176" />
-      <CerrosTucuman className="hidden sm:block sm:h-auto sm:max-h-56" />
-      <div className="h-10 bg-brand-dark" />
+      <CerrosTucuman className="h-[124px] sm:hidden" viewBox="445 4 880 196" />
+      <CerrosTucuman className="hidden sm:block sm:h-auto sm:max-h-60" />
+      <div className="relative h-10 bg-brand-dark" />
     </div>
   );
 }
