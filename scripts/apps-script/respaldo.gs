@@ -2,9 +2,10 @@
  * TucuOficios — copia de seguridad semanal en Google Drive
  *
  * Cada domingo de madrugada guarda en la carpeta "TucuOficios - copias de seguridad":
- *   - datos/: un archivo con todas las publicaciones, estadísticas y registros
+ *   - datos/: un archivo con todas las publicaciones, catálogos, estadísticas y registros
  *     (se guardan las últimas 12 semanas; las más viejas van a la papelera de Drive)
  *   - fotos/: copia de cada foto del sitio (solo baja las nuevas)
+ *   - fotos-catalogos/: lo mismo, con las fotos de los catálogos
  * Si algo falla, te avisa por Telegram.
  *
  * La clave del respaldo se genera sola y queda en las propiedades del script
@@ -17,7 +18,7 @@
 const RESPALDO_CARPETA = 'TucuOficios - copias de seguridad';
 const RESPALDO_SEMANAS = 12;
 const RESPALDO_RPC = 'https://cexofafeqalojhlqzapv.supabase.co/rest/v1/rpc/respaldo_datos';
-const RESPALDO_FOTOS = 'https://cexofafeqalojhlqzapv.supabase.co/storage/v1/object/public/job-images/';
+const RESPALDO_FOTOS = 'https://cexofafeqalojhlqzapv.supabase.co/storage/v1/object/public/';
 
 function instalarRespaldo() {
   const props = PropertiesService.getScriptProperties();
@@ -54,7 +55,6 @@ function hacerRespaldo() {
 
     const raiz = carpeta_(DriveApp.getRootFolder(), RESPALDO_CARPETA);
     const carpetaDatos = carpeta_(raiz, 'datos');
-    const carpetaFotos = carpeta_(raiz, 'fotos');
 
     // Datos de esta semana
     const hoy = Utilities.formatDate(new Date(), 'America/Argentina/Buenos_Aires', 'yyyy-MM-dd');
@@ -71,21 +71,12 @@ function hacerRespaldo() {
     archivos.slice(RESPALDO_SEMANAS).forEach(function (f) { f.setTrashed(true); });
 
     // Fotos: solo las que todavía no están en Drive
-    const ya = {};
-    const fit = carpetaFotos.getFiles();
-    while (fit.hasNext()) ya[fit.next().getName()] = true;
-    let nuevas = 0;
     const fallidas = [];
-    (datos.fotos || []).forEach(function (f) {
-      const enDrive = f.nombre.replace(/\//g, '__');
-      if (ya[enDrive]) return;
-      const foto = UrlFetchApp.fetch(RESPALDO_FOTOS + f.nombre.split('/').map(encodeURIComponent).join('/'), { muteHttpExceptions: true });
-      if (foto.getResponseCode() !== 200) { fallidas.push(f.nombre); return; }
-      carpetaFotos.createFile(foto.getBlob().setName(enDrive));
-      nuevas++;
-    });
+    const nuevas = guardarFotos_(carpeta_(raiz, 'fotos'), 'job-images', datos.fotos || [], fallidas)
+      + guardarFotos_(carpeta_(raiz, 'fotos-catalogos'), 'tiendas', datos.fotos_tiendas || [], fallidas);
 
-    const resumen = (datos.jobs || []).length + ' publicaciones, ' + (datos.fotos || []).length + ' fotos (' + nuevas + ' nuevas)';
+    const resumen = (datos.jobs || []).length + ' publicaciones, ' + (datos.tiendas || []).length + ' catálogos, '
+      + ((datos.fotos || []).length + (datos.fotos_tiendas || []).length) + ' fotos (' + nuevas + ' nuevas)';
     PropertiesService.getScriptProperties().setProperty('RESPALDO_ULTIMO', hoy + ' · ' + resumen);
     if (fallidas.length) {
       telegramMonitor_('⚠️ <b>Copia de seguridad hecha, pero ' + fallidas.length + ' fotos no se pudieron bajar</b>\n\n' + esc(resumen));
@@ -96,6 +87,23 @@ function hacerRespaldo() {
     telegramMonitor_('⚠️ <b>Falló la copia de seguridad de TucuOficios</b>\n\n' + esc(String(e.message || e).slice(0, 300)));
     throw e;
   }
+}
+
+/** Baja las fotos que falten de una carpeta del sitio. Devuelve cuántas guardó y anota las que no pudo bajar. */
+function guardarFotos_(carpeta, origen, fotos, fallidas) {
+  const ya = {};
+  const it = carpeta.getFiles();
+  while (it.hasNext()) ya[it.next().getName()] = true;
+  let nuevas = 0;
+  fotos.forEach(function (f) {
+    const enDrive = f.nombre.replace(/\//g, '__');
+    if (ya[enDrive]) return;
+    const foto = UrlFetchApp.fetch(RESPALDO_FOTOS + origen + '/' + f.nombre.split('/').map(encodeURIComponent).join('/'), { muteHttpExceptions: true });
+    if (foto.getResponseCode() !== 200) { fallidas.push(origen + '/' + f.nombre); return; }
+    carpeta.createFile(foto.getBlob().setName(enDrive));
+    nuevas++;
+  });
+  return nuevas;
 }
 
 function carpeta_(padre, nombre) {

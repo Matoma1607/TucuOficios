@@ -46,6 +46,10 @@ const DESVANECIDA = {
   segunda: '[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),transparent_80%)] sm:[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.8),transparent_60%)]',
 };
 
+/** Nombres todo juntos ("Electricidad.tejeda"): si no entran, se cortan después del punto y no en cualquier letra */
+const conCortes = (nombre: string) =>
+  nombre.replace(/([a-záéíóúñ0-9][._@/-])(?=[a-záéíóúñ0-9])/gi, '$1\n').split('\n').flatMap((parte, i) => (i ? [<wbr key={i} />, parte] : [parte]));
+
 export function whatsappLink(job: Job) {
   return `https://wa.me/${job.whatsapp}?text=${encodeURIComponent(
     `Hola ${job.professionalName}, vi tu publicación "${job.title}" en TucuOficios y me gustaría consultarte.`
@@ -243,7 +247,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
         </div>
         <div className="min-w-0 flex-1">
           <p className="flex items-start gap-1 font-semibold leading-snug text-gray-900 min-w-0">
-            <span className="line-clamp-2 break-words">{nombreVisible(job)}</span>
+            <span className="line-clamp-2 break-words">{conCortes(nombreVisible(job))}</span>
             {job.verificado && <BadgeCheck className="w-4 h-4 mt-0.5 flex-none text-sky-600" aria-label="Verificado" />}
           </p>
           <p className="text-sm text-gray-600 truncate">{categoryLabel}{masRubros && <span className="text-gray-500">{masRubros}</span>}</p>
@@ -319,7 +323,7 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
 
         <div className="flex flex-col flex-1 p-4">
           <p className="flex items-start gap-1 font-semibold text-gray-900 leading-snug">
-            <span className="line-clamp-2">{nombreVisible(job)}</span>
+            <span className="line-clamp-2 break-words">{conCortes(nombreVisible(job))}</span>
             {job.verificado && <BadgeCheck className="w-4 h-4 mt-0.5 flex-none text-sky-600" aria-label="Verificado" />}
           </p>
           {job.title && ![nombreVisible(job), categoryLabel].some((t) => t.trim().toLowerCase() === job.title.trim().toLowerCase()) && (
