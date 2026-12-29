@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase';
 
 /** Versión de las condiciones que acepta el emprendedor. Cambiarla si se modifica el texto. */
-export const CONDICIONES_VERSION = '2026-12-14';
+export const CONDICIONES_VERSION = '2026-12-29';
 export const ABONO_MENSUAL = 15000;
 
 export type EstadoAliasTienda = 'libre' | 'usado' | 'reservado' | 'corto';

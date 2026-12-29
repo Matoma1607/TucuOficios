@@ -1,7 +1,7 @@
 import { soloTelefono } from '../lib/whatsapp';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Check, CheckCircle2, ChevronDown, FileText, Loader2, LogIn } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, ChevronDown, FileText, Loader2, LogIn, MessageCircle } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../hooks/useAuth';
 import { normalizarAlias, limpiarMientrasEscribe } from '../lib/alias';
@@ -17,11 +17,21 @@ import {
 const precio = `$${ABONO_MENSUAL.toLocaleString('es-AR')}`;
 const porDia = `$${Math.round(ABONO_MENSUAL / 30).toLocaleString('es-AR')}`;
 
+/** Camino principal: pedirlo por WhatsApp. El formulario (con Google y condiciones) se completa al dar el alta. */
+const pedirPorWhatsApp = `https://wa.me/5493813217398?text=${encodeURIComponent('¡Hola! Quiero mi catálogo en TucuOficios. Vendo: ')}`;
+
+const PREGUNTAS: [string, string][] = [
+  ['¿Necesito saber de computación?', 'No. Lo armamos nosotros con tus fotos y precios. Después lo manejás desde el celular, y si te trabás nos escribís.'],
+  ['¿Cuántos productos puedo cargar?', 'Hasta 80, cada uno con sus fotos, precio y descripción.'],
+  ['¿Cómo se paga?', `Por transferencia, del 1 al 10 de cada mes. Son ${precio} por mes (unos ${porDia} por día) y el primer mes es gratis.`],
+  ['¿Qué pasa si dejo de pagar?', 'El catálogo se pausa y el link deja de mostrar tus productos. Si volvés a pagar dentro de los 60 días, sigue con todo como estaba.'],
+];
+
 const PANTALLAS = [
   { src: '/catalogo-ejemplo/tienda.webp', texto: 'Tu tienda, con tu nombre y tus colores' },
   { src: '/catalogo-ejemplo/tienda-estilo.webp', texto: 'Elegís el color y la letra' },
   { src: '/catalogo-ejemplo/producto.webp', texto: 'Cada producto con fotos y opciones' },
-  { src: '/catalogo-ejemplo/panel.webp', texto: 'Tu panel para cargar y cambiar precios' },
+  { src: '/catalogo-ejemplo/panel-2.webp', texto: 'Tu panel para cargar y cambiar precios' },
 ];
 
 /** Las mismas condiciones del PDF (public/catalogo-ejemplo/condiciones.pdf). Si cambian, subir CONDICIONES_VERSION. */
@@ -30,7 +40,7 @@ const CONDICIONES: { titulo: string; items: string[] }[] = [
     titulo: 'Qué incluye el servicio',
     items: [
       'Un catálogo web propio con el nombre, logo y colores del emprendimiento, en tucuoficios.net.ar/tienda/tu-link.',
-      'Productos con fotos, descripción, precio y un botón para consultar o pedir por WhatsApp.',
+      'Productos con fotos, descripción y precio. El comprador arma su pedido y te lo manda por WhatsApp.',
       'Un panel para cargar, editar u ocultar productos y cambiar precios, entrando con tu cuenta de Google.',
       'Un código QR del link para imprimir o compartir.',
       'El armado inicial del catálogo, sin costo, con las fotos y datos que nos pases.',
@@ -41,7 +51,7 @@ const CONDICIONES: { titulo: string; items: string[] }[] = [
   {
     titulo: 'Qué no incluye',
     items: [
-      'Cobros online, carrito de compras ni gestión de envíos: las ventas las acordás vos con tus compradores.',
+      'Cobros online ni gestión de envíos: las ventas las acordás vos con tus compradores.',
       'TucuOficios no interviene en las ventas, no cobra comisión y no responde por los productos, precios ni entregas.',
       'No se garantiza una cantidad de ventas, de visitas ni un lugar determinado en Google.',
     ],
@@ -56,7 +66,7 @@ const CONDICIONES: { titulo: string; items: string[] }[] = [
   {
     titulo: 'Abono mensual',
     items: [
-      `El abono es de ${precio} por mes, pagado por adelantado.`,
+      `El abono es de ${precio} por mes, pagado por adelantado, por transferencia.`,
       'El primer abono se paga al terminar el mes de prueba y cubre el resto de ese mes. Desde el mes siguiente se paga del 1 al 10 de cada mes.',
       'Cada pago recibido se confirma por WhatsApp.',
     ],
@@ -255,7 +265,6 @@ export default function CatalogoPage() {
   const { user, loading, signingIn, signInWithGoogle } = useAuth();
   const [solicitud, setSolicitud] = useState<Solicitud | null | undefined>(undefined);
   const [recienEnviada, setRecienEnviada] = useState(false);
-  const formRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.title = 'Tu catálogo online con tu marca | TucuOficios';
@@ -272,7 +281,6 @@ export default function CatalogoPage() {
     miSolicitud(user.id).then(setSolicitud, () => setSolicitud(null));
   }, [user, recienEnviada]);
 
-  const irAlFormulario = () => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const enCurso = solicitud && solicitud.estado !== 'rechazado';
 
   return (
@@ -298,20 +306,20 @@ export default function CatalogoPage() {
               <p className="mt-4 text-[17px] sm:text-lg text-gray-600 leading-relaxed max-w-lg">
                 Mostrá tus productos con fotos y precios en un link propio. Tus clientes arman el pedido y te llega todo junto por WhatsApp.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
-                <button type="button" onClick={irAlFormulario}
-                  className="h-12 px-6 rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold text-[16px]">
-                  Quiero mi catálogo
-                </button>
-                <span
-                  className="relative inline-block bg-[#F2B840] text-brand-dark font-extrabold text-[15px] py-1.5 pl-6 pr-3 rounded-[4px] -rotate-3"
-                  style={{ clipPath: 'polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%)' }}
-                >
-                  <span className="absolute left-[10px] top-1/2 -mt-[3px] w-1.5 h-1.5 rounded-full bg-black/25" aria-hidden="true" />
-                  Probalo 1 mes gratis
-                </span>
+              <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                <a href={pedirPorWhatsApp} target="_blank" rel="noopener noreferrer"
+                  className="h-13 min-h-[52px] px-6 inline-flex items-center justify-center gap-2.5 rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold text-[16px]">
+                  <MessageCircle className="w-5 h-5" aria-hidden="true" /> Pedilo por WhatsApp
+                </a>
+                <Link to="/tienda/demo"
+                  className="h-13 min-h-[52px] px-6 inline-flex items-center justify-center rounded-xl border-2 border-brand-dark/20 hover:border-brand-dark/45 text-brand-dark font-bold text-[16px]">
+                  Ver tienda de ejemplo
+                </Link>
               </div>
-              <p className="mt-3 text-[14px] text-gray-500">Sin compromiso. El armado inicial lo hacemos nosotros.</p>
+              <p className="mt-4 text-[15px] text-gray-600 leading-relaxed">
+                <b className="text-gray-900">1 mes gratis, después {precio} por mes.</b><br />
+                Sin comisiones por venta ni permanencia.
+              </p>
             </div>
             {/* La tienda y el pedido que le llega al emprendedor */}
             <div className="relative mt-8 mb-10 md:my-6 mx-auto md:mx-0 w-[300px] sm:w-[360px] md:w-[440px] h-[420px] sm:h-[470px] md:h-[480px]" aria-hidden="true">
@@ -342,10 +350,9 @@ export default function CatalogoPage() {
         <section aria-labelledby="como-se-ve" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10">
           <h2 id="como-se-ve" className="text-2xl font-extrabold tracking-tight">Así se ve</h2>
           <p className="mt-1.5 text-gray-600">
-            Un ejemplo con una tienda inventada. La tuya lleva tus fotos, tu nombre y tus colores.{' '}
-            <Link to="/tienda/demo" className="font-semibold text-brand-dark underline underline-offset-2">Probá la tienda de ejemplo</Link>
+            Un ejemplo con una tienda inventada. La tuya lleva tus fotos, tu nombre y tus colores.
           </p>
-          <div className="mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 sm:grid sm:grid-cols-4 sm:overflow-visible">
+          <div className="mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 pb-3 sm:grid sm:grid-cols-4 sm:overflow-visible">
             {PANTALLAS.map((p) => (
               <figure key={p.src} className="snap-start shrink-0 w-[62%] sm:w-auto">
                 <img src={p.src} alt={p.texto} width={480} height={1040} loading="lazy" className="w-full h-auto rounded-[22px]" />
@@ -360,10 +367,10 @@ export default function CatalogoPage() {
           <h2 id="como-funciona" className="text-2xl font-extrabold tracking-tight">Cómo sigue</h2>
           <ol className="mt-5 grid sm:grid-cols-4 gap-3">
             {[
-              ['Mandás tus datos', 'Con el formulario de acá abajo.'],
-              ['Te escribimos', 'Por WhatsApp, para pedirte fotos, precios y colores.'],
+              ['Nos escribís', 'Por WhatsApp, y nos contás qué vendés.'],
+              ['Nos pasás lo tuyo', 'Fotos, precios y colores, por el mismo chat.'],
               ['Armamos tu catálogo', 'Sin costo. Desde ahí lo manejás vos desde el celular.'],
-              ['Primer mes gratis', `Después ${precio} por mes (unos ${porDia} por día), del 1 al 10. Sin permanencia.`],
+              ['Primer mes gratis', `Después son ${precio} por mes. Pagás del 1 al 10 de cada mes, sin permanencia.`],
             ].map(([t, d], i) => (
               <li key={t} className="bg-white rounded-2xl border border-gray-200 p-4 flex sm:flex-col gap-3">
                 <span className="w-8 h-8 shrink-0 rounded-full bg-brand-dark text-white grid place-items-center font-bold text-sm">{i + 1}</span>
@@ -376,6 +383,19 @@ export default function CatalogoPage() {
           </ol>
         </section>
 
+        {/* Preguntas */}
+        <section aria-labelledby="preguntas" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10">
+          <h2 id="preguntas" className="text-2xl font-extrabold tracking-tight">Preguntas</h2>
+          <dl className="mt-4 bg-white rounded-2xl border border-gray-200 px-5 sm:px-7 sm:grid sm:grid-cols-2 sm:gap-x-12">
+            {PREGUNTAS.map(([p, resp], i) => (
+              <div key={p} className={`py-5 border-gray-200 ${i ? 'border-t' : ''} ${i === 1 ? 'sm:border-t-0' : ''}`}>
+                <dt className="font-bold text-gray-900">{p}</dt>
+                <dd className="mt-1 text-[15px] text-gray-600 leading-relaxed">{resp}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         {/* Condiciones */}
         <section id="condiciones" aria-labelledby="cond-titulo" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 scroll-mt-20">
           <h2 id="cond-titulo" className="text-2xl font-extrabold tracking-tight">Condiciones</h2>
@@ -384,7 +404,7 @@ export default function CatalogoPage() {
               {[
                 ['Mes de prueba', 'Gratis'],
                 ['Abono', `${precio} por mes`],
-                ['Vencimiento', 'Del 1 al 10'],
+                ['Cuándo se paga', 'Del 1 al 10 de cada mes'],
                 ['Sin pago', 'El catálogo se pausa'],
               ].map(([k, v], i) => (
                 <div key={k} className={`p-4 ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t sm:border-t-0' : ''} ${i === 2 ? 'sm:border-l' : ''} border-gray-200`}>
@@ -417,7 +437,7 @@ export default function CatalogoPage() {
         </section>
 
         {/* Formulario */}
-        <section ref={formRef} aria-labelledby="form-titulo" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-16 scroll-mt-20">
+        <section aria-labelledby="form-titulo" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-16 scroll-mt-20">
           <h2 id="form-titulo" className="text-2xl font-extrabold tracking-tight">Pedí tu catálogo</h2>
           <div className="mt-4 bg-white rounded-2xl border border-gray-200 p-5 sm:p-7">
             {loading ? (
@@ -425,13 +445,22 @@ export default function CatalogoPage() {
             ) : !user ? (
               <div className="space-y-4">
                 <p className="text-gray-700 leading-relaxed max-w-lg">
-                  Entrá con tu cuenta de Google para completar tus datos. Con esa misma cuenta después vas a manejar tu catálogo.
+                  Escribinos y contanos qué vendés. Si tenés una duda, también es por acá.
                 </p>
-                <button type="button" onClick={signInWithGoogle} disabled={signingIn}
-                  className="h-12 px-6 inline-flex items-center gap-2 rounded-xl bg-brand-dark hover:opacity-95 disabled:opacity-60 text-white font-bold">
-                  {signingIn ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-5 h-5" aria-hidden="true" />}
-                  Entrar con Google
-                </button>
+                <a href={pedirPorWhatsApp} target="_blank" rel="noopener noreferrer"
+                  className="min-h-[52px] px-6 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold text-[16px]">
+                  <MessageCircle className="w-5 h-5" aria-hidden="true" /> Pedilo por WhatsApp
+                </a>
+                <div className="pt-5 border-t border-gray-200">
+                  <p className="text-[15px] text-gray-600 leading-relaxed max-w-lg">
+                    ¿Ya hablaste con nosotros? Entrá con Google para completar tus datos. Con esa cuenta después vas a manejar tu catálogo.
+                  </p>
+                  <button type="button" onClick={signInWithGoogle} disabled={signingIn}
+                    className="mt-3 h-11 px-5 inline-flex items-center gap-2 rounded-xl border border-gray-300 hover:bg-gray-50 disabled:opacity-60 text-brand-dark font-bold text-[15px]">
+                    {signingIn ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-5 h-5" aria-hidden="true" />}
+                    Entrar con Google
+                  </button>
+                </div>
               </div>
             ) : solicitud === undefined ? (
               <div className="h-24 grid place-items-center"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>
