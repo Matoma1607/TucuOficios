@@ -157,10 +157,10 @@ export async function subirFotoTienda(tiendaId: string, file: Blob, tam = 1200):
   ]);
   if (img.size > 1024 * 1024) throw new Error('La foto es muy pesada. Probá con otra.');
   const path = `${tiendaId}/${crypto.randomUUID()}.webp`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, img, OPCIONES);
+  const { error } = await supabase.storage.from(BUCKET).upload(path, img, { ...OPCIONES, contentType: img.type });
   if (error) throw new Error(error.message.includes('row-level') ? 'Llegaste al máximo de fotos de la tienda.' : 'No se pudo subir la foto. Probá de nuevo.');
   // Si falla la chica no pasa nada: la grilla usa la grande
-  if (chica) await supabase.storage.from(BUCKET).upload(chicaPath(path), chica, OPCIONES);
+  if (chica) await supabase.storage.from(BUCKET).upload(chicaPath(path), chica, { ...OPCIONES, contentType: chica.type });
   return path;
 }
 

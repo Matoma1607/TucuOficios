@@ -16,11 +16,17 @@ export async function compressImage(file: Blob, maxSize = 1280, quality = 0.78):
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
 
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('No se pudo comprimir la imagen.'))),
-      'image/webp',
-      quality
-    );
-  });
+  const exportar = (tipo: string) =>
+    new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No se pudo comprimir la imagen.'))), tipo, quality);
+    });
+
+  const webp = await exportar('image/webp');
+  if (webp.type === 'image/webp') return webp;
+
+  // Safari (iPhone) no sabe crear WebP y devuelve un PNG de casi 2 MB: ahí usamos JPG, con fondo blanco por si había transparencia
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, width, height);
+  return exportar('image/jpeg');
 }

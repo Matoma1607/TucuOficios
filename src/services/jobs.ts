@@ -206,13 +206,13 @@ export async function uploadJobImage(userId: string, file: File): Promise<string
   ]);
   const path = `${userId}/${crypto.randomUUID()}.webp`;
 
-  const { error } = await supabase.storage.from(BUCKET).upload(path, full, OPCIONES_FOTO);
+  const { error } = await supabase.storage.from(BUCKET).upload(path, full, { ...OPCIONES_FOTO, contentType: full.type });
   if (error) throw new Error('No se pudo subir una de las fotos. Probá con otra.');
 
   // Si fallan las chicas no pasa nada: el listado usa la foto grande.
   await Promise.all([
-    supabase.storage.from(BUCKET).upload(cardPathFor(path), card, OPCIONES_FOTO),
-    supabase.storage.from(BUCKET).upload(thumbPathFor(path), thumb, OPCIONES_FOTO),
+    supabase.storage.from(BUCKET).upload(cardPathFor(path), card, { ...OPCIONES_FOTO, contentType: card.type }),
+    supabase.storage.from(BUCKET).upload(thumbPathFor(path), thumb, { ...OPCIONES_FOTO, contentType: thumb.type }),
   ]);
   return path;
 }
@@ -230,7 +230,7 @@ export async function generarVersionesMedianas(paths: string[], onProgreso?: (he
       const resp = await fetch(publicImageUrl(p));
       if (resp.ok) {
         const card = await compressImage(await resp.blob(), 640, 0.8);
-        const { error } = await supabase.storage.from(BUCKET).upload(cardPathFor(p), card, OPCIONES_FOTO);
+        const { error } = await supabase.storage.from(BUCKET).upload(cardPathFor(p), card, { ...OPCIONES_FOTO, contentType: card.type });
         if (!error) creadas++;
       }
     } catch { /* sigue con la próxima */ }
