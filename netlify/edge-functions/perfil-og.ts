@@ -128,6 +128,17 @@ function imageFor(path: string | null, supabaseUrl: string): string | null {
   return `${supabaseUrl}/storage/v1/object/public/job-images/${path}`;
 }
 
+/** WhatsApp no muestra fotos de más de 600 KB: se usa la versión mediana (640px), si está. */
+async function imagenLiviana(image: string | null): Promise<string | null> {
+  if (!image || !image.includes('/job-images/') || !image.endsWith('.webp')) return image;
+  const mediana = image.replace(/\.webp$/, '_card.webp');
+  const ok = await fetch(mediana, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+  return ok ? mediana : image;
+}
+
+/** Las medidas del HTML son las de la imagen general: con otra foto hay que sacarlas. */
+const sinMedidas = (html: string) => html.replace(/\s*<meta property="og:image:(?:width|height)" content="[^"]*" \/>/g, '');
+
 function setMeta(html: string, attr: 'property' | 'name', key: string, value: string): string {
   const re = new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`);
   return re.test(html)
@@ -219,7 +230,7 @@ export default async (request: Request, context: Context) => {
       html = html.replace('</head>', `    <link rel="canonical" href="${pageUrl}" />\n  </head>`);
       html = setMeta(html, 'property', 'og:title', title);
       html = setMeta(html, 'property', 'og:description', description);
-      if (image) html = setMeta(html, 'property', 'og:image', escapeHtml(image));
+      if (image) html = setMeta(sinMedidas(html), 'property', 'og:image', escapeHtml(image));
       const headers = new Headers(response.headers);
       headers.delete('content-length');
       headers.set('cache-control', 'public, max-age=0, must-revalidate');
@@ -270,7 +281,7 @@ export default async (request: Request, context: Context) => {
     const description = escapeHtml(
       job.description.length > 150 ? `${job.description.slice(0, 147)}…` : job.description
     );
-    const image = imageFor(job.image_path, supabaseUrl);
+    const image = await imagenLiviana(imageFor(job.image_path, supabaseUrl));
     // Dirección "oficial" del perfil (la misma que el sitemap): el link corto si tiene.
     const pageUrl = escapeHtml(
       job.alias
@@ -286,7 +297,7 @@ export default async (request: Request, context: Context) => {
     html = html.replace('</head>', `    <link rel="canonical" href="${pageUrl}" />\n  </head>`);
     html = setMeta(html, 'property', 'og:title', title);
     html = setMeta(html, 'property', 'og:description', description);
-    if (image) html = setMeta(html, 'property', 'og:image', escapeHtml(image));
+    if (image) html = setMeta(sinMedidas(html), 'property', 'og:image', escapeHtml(image));
 
     const headers = new Headers(response.headers);
     headers.delete('content-length');

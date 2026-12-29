@@ -1,5 +1,4 @@
 import { Job } from '../types';
-import { instagramUrl } from './instagram';
 
 /** Emoji que encabeza el aviso en el canal de WhatsApp, según el rubro. */
 const EMOJI_BY_CATEGORY: Record<string, string> = {
@@ -128,19 +127,33 @@ const EMOJI_BY_CATEGORY: Record<string, string> = {
 
 export const categoryEmoji = (categoryId: string) => EMOJI_BY_CATEGORY[categoryId] ?? '📌';
 
-/** Texto listo para pegar en el canal de WhatsApp (los links quedan clickeables allá). */
+const LARGO_MAX = 160;
+
+/** Deja la descripción en una o dos frases: corta en un punto si se puede, y si no, en una palabra entera. */
+export function resumir(texto: string, max = LARGO_MAX): string {
+  const t = texto.trim().replace(/\s+/g, ' ');
+  if (t.length <= max) return t;
+  const corte = t.slice(0, max);
+  const punto = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '));
+  if (punto > max * 0.4) return corte.slice(0, punto + 1);
+  return `${corte.slice(0, corte.lastIndexOf(' ')).replace(/[\s,;:.-]+$/, '')}…`;
+}
+
+/**
+ * Texto listo para pegar en el canal de WhatsApp. Es corto porque la vista previa ya muestra la foto y el nombre.
+ * Lleva un solo link, el del perfil y con "https://": WhatsApp arma la vista previa con el primero que encuentra.
+ */
 export function channelText(job: Job, profileUrl: string): string {
-  const lines = [
-    `${categoryEmoji(job.category)} *${job.title}*`,
-    `👤 ${job.professionalName}`,
-    `📍 ${job.zone}`,
+  // Un link escrito en la descripción le ganaría la vista previa al del perfil
+  const descripcion = resumir(job.description.replace(/(?:https?:\/\/|www\.)\S+/gi, ''));
+  return [
+    `${categoryEmoji(job.category)} *${job.title.trim()}*`,
+    `${job.professionalName.trim()} · 📍 ${job.zone}`,
+    ...(descripcion ? ['', descripcion] : []),
     '',
-    job.description,
+    '👉 Mirá sus trabajos y escribile:',
+    profileUrl,
     '',
-  ];
-  // Sin "https://": se ve más limpio y WhatsApp igual lo hace clickeable
-  const limpio = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
-  if (job.instagram) lines.push(`📸 Instagram: ${limpio(instagramUrl(job.instagram))}`);
-  lines.push(`👉 Ver trabajos y contacto: ${limpio(profileUrl)}`, '', '#TucuOficios #Tucumán');
-  return lines.join('\n');
+    '_¿Conocés a alguien que lo necesite? Reenviáselo._',
+  ].join('\n');
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CATEGORIES_CONFIG, Job } from '../types';
-import { categoryEmoji, channelText } from '../lib/channel';
+import { categoryEmoji, channelText, resumir } from '../lib/channel';
 
 const job = (over: Partial<Job> = {}) => ({
   id: '1', ownerId: 'o', title: 'Ventas de ollas Essen', category: 'Cocina y Hogar', zone: 'Famaillá',
@@ -23,14 +23,19 @@ describe('texto para el canal', () => {
     expect(text).not.toContain('🛠️');
   });
 
-  it('el link del perfil va sin https y con texto neutro', () => {
-    const text = channelText(job(), 'https://tucuoficios.net.ar/noelia-ollas');
-    expect(text).toContain('👉 Ver trabajos y contacto: tucuoficios.net.ar/noelia-ollas');
-    expect(text).not.toContain('https://');
+  it('lleva un solo link, el del perfil y completo: WhatsApp arma la vista previa con ese', () => {
+    const text = channelText(job({ instagram: 'noelia.essen', description: 'Mirá www.otra.com y consultá' }), 'https://tucuoficios.net.ar/noelia-ollas');
+    expect(text).toContain('https://tucuoficios.net.ar/noelia-ollas');
+    expect(text).not.toContain('instagram.com');
+    expect(text).not.toContain('otra.com');
   });
 
-  it('agrega el link de Instagram solo si lo cargó', () => {
-    expect(channelText(job(), 'u')).not.toContain('instagram.com');
-    expect(channelText(job({ instagram: 'noelia.essen' }), 'u')).toContain('📸 Instagram: instagram.com/noelia.essen/');
+  it('acorta las descripciones largas sin partir palabras', () => {
+    expect(resumir('Cuotas sin interés')).toBe('Cuotas sin interés');
+    const frase = 'Hago instalaciones completas y arreglos en toda la provincia de lunes a sábado. ';
+    expect(resumir(frase.repeat(3))).toBe(frase.repeat(2).trim());
+    const corrido = resumir('palabra '.repeat(60));
+    expect(corrido.length).toBeLessThanOrEqual(161);
+    expect(corrido.endsWith('palabra…')).toBe(true);
   });
 });
