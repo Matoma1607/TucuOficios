@@ -25,7 +25,8 @@ import PedidoWhatsApp from './components/PedidoWhatsApp';
 import PedidoModal from './components/PedidoModal';
 import Logo from './components/Logo';
 import { MenuCuenta, MenuAyuda } from './components/MenuEscritorio';
-import NovedadesInicio from './components/NovedadesInicio';
+import NovedadesInicio, { RubrosTemporada } from './components/NovedadesInicio';
+import { ordenPortada } from './lib/portada';
 import BannerTiendaInicio from './components/BannerTiendaInicio';
 import AvisoRecomendar from './components/AvisoRecomendar';
 import CerrosTucuman from './components/CerrosTucuman';
@@ -320,15 +321,18 @@ function HomePage() {
     const vistos = new Set<string>();
     // Sin búsqueda ni cercanía, el orden cambia cada día (igual para todos ese día), así el inicio no
     // muestra siempre a los mismos primeros. Los más nuevos ya tienen su propia fila arriba.
-    const ordenada = cerca || selectedZone ? base : rotarDelDia(base);
+    const ordenada = cerca || selectedZone ? base : ordenPortada(base);
     return ordenada.filter(j => {
       const clave = `${j.whatsapp}|${sectionOf(j.category).id}`;
       return vistos.has(clave) ? false : (vistos.add(clave), true);
     });
   }, [filteredJobs, view, selectedCategory, searchQuery, cerca, selectedZone]);
 
+  // Inicio sin buscar ni filtrar: ahí van también el aviso del catálogo, las recomendaciones y los nuevos
+  const enPortada = view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca;
+
   // El listado público se muestra por partes; la fila siguiente asoma desvanecida detrás del botón "Ver más"
-  const { visibles, asoman, verMas } = useVerMas(
+  const { visibles, asoman, columnas, verMas } = useVerMas(
     listedJobs.length,
     `${selectedCategory}|${searchQuery.trim()}|${selectedZone}|${cerca ? 'cerca' : ''}`,
     view === 'all',
@@ -352,7 +356,6 @@ function HomePage() {
   }, [isLoading, view, filteredJobs.length, searchQuery, selectedCategory, selectedZone]);
 
   // Profesionales distintos (no publicaciones)
-  const profesionalesCount = useMemo(() => new Set(filteredJobs.map(j => j.whatsapp)).size, [filteredJobs]);
 
   const toast = useToast();
 
@@ -459,6 +462,7 @@ function HomePage() {
               <p className="hidden sm:block mt-2 md:mt-4 text-base md:text-lg text-gray-500 max-w-xl mx-auto">
                 Plomeros, mecánicos, profes y más. Escribiles directo por WhatsApp, sin intermediarios.
               </p>
+              <p className="sm:hidden mt-1 text-sm text-gray-600">Avisos revisados · Contacto directo · Gratis</p>
 
               {/* Buscador: qué + zona + botón. El filtrado es en vivo; el botón lleva a los resultados. */}
               <form
@@ -616,21 +620,10 @@ function HomePage() {
 
             {!isLoading && view === 'all' && <AvisoRecomendar jobs={jobs} />}
 
-            {!isLoading && view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca && (
-              <BannerTiendaInicio />
-            )}
-
-            {!isLoading && view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca && (
-              <NovedadesInicio
-                jobs={jobs.filter((j) => j.estado === 'aprobado')}
-                counts={categoryCounts}
-                onSelectCategory={(id) => {
-                  setSelectedCategory(id);
-                  setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                }}
-                onOpenJob={(j) => setSelectedJobDetail(j)}
-              />
-            )}
+            {!isLoading && enPortada && <RubrosTemporada counts={categoryCounts} onSelectCategory={(id) => {
+              setSelectedCategory(id);
+              setTimeout(() => document.getElementById('resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            }} />}
 
             {!isLoading && view === 'mine' && listedJobs.some((j) => vendeProductos(rubrosDe(j))) && (
               <AvisoCatalogo variante="mias" className="mt-6" />
@@ -659,9 +652,7 @@ function HomePage() {
                           : 'Todos los profesionales'}
                 </h2>
                 <p className="text-sm text-gray-600 text-right">
-                  {view === 'all'
-                    ? (profesionalesCount === 1 ? '1 profesional' : `${profesionalesCount} profesionales`)
-                    : (listedJobs.length === 1 ? '1 publicación' : `${listedJobs.length} publicaciones`)}
+                  {listedJobs.length === 1 ? '1 publicación' : `${listedJobs.length} publicaciones`}
                   {searchQuery && <> para <span className="font-medium text-gray-900">“{searchQuery}”</span></>}
                   {selectedZone && <> en <span className="font-medium text-gray-900">{selectedZone}</span></>}
                 </p>
@@ -735,7 +726,11 @@ function HomePage() {
                 </div>
               ) : (
                 <AnimatePresence mode="popLayout">
-                  {listedJobs.slice(0, visibles + asoman).map((job, i) => (
+                  {listedJobs.slice(0, visibles + asoman).flatMap((job, i) => [
+                    // El aviso del catálogo va después de los primeros profesionales, entre dos filas completas
+                    enPortada && i === (columnas === 1 ? 6 : columnas * 2) && (
+                      <div key="aviso-catalogo" className="col-span-full empty:hidden"><BannerTiendaInicio /></div>
+                    ),
                     <JobCard 
                       key={job.id} 
                       job={job} 
@@ -750,8 +745,8 @@ function HomePage() {
                       onDeleted={(id) => setJobs(prev => prev.filter(j => j.id !== id))}
                       onStatusChanged={(id, estado) => setJobs(prev => prev.map(j => j.id === id ? { ...j, estado } : j))}
                       onClick={() => setSelectedJobDetail(job)}
-                    />
-                  ))}
+                    />,
+                  ])}
                 </AnimatePresence>
               )}
             </div>
@@ -767,6 +762,9 @@ function HomePage() {
                 </button>
                 <p className="text-sm text-gray-600" aria-live="polite">Viste {visibles} de {listedJobs.length} publicaciones</p>
               </div>
+            )}
+            {!isLoading && enPortada && (
+              <NovedadesInicio jobs={jobs.filter((j) => j.estado === 'aprobado')} onOpenJob={(j) => setSelectedJobDetail(j)} />
             )}
             </div>
           </main>
@@ -1053,15 +1051,4 @@ export default function App() {
       </Routes>
     </Suspense>
   );
-}
-
-/** Mezcla estable por día: misma fecha, mismo orden para todos; cambia a medianoche. */
-function rotarDelDia<T extends { id: string }>(lista: T[]): T[] {
-  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Tucuman' });
-  const hash = (t: string) => {
-    let h = 2166136261;
-    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  };
-  return [...lista].sort((a, b) => hash(hoy + a.id) - hash(hoy + b.id));
 }

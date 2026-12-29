@@ -34,5 +34,5 @@ export function useVerMas(total: number, clave: string, activo: boolean) {
   }, []);
   const lotes = estado.clave === clave ? estado.lotes : 1;
   const verMas = () => { recordado = { clave, lotes: lotes + 1 }; setEstado(recordado); };
-  return { ...(activo ? repartir(total, lotes, columnas) : { visibles: total, asoman: 0 }), verMas };
+  return { ...(activo ? repartir(total, lotes, columnas) : { visibles: total, asoman: 0 }), columnas, verMas };
 }
