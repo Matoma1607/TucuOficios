@@ -32,7 +32,7 @@ export default function BannerTiendaInicio() {
   };
 
   return (
-    <aside aria-label="Catálogo online para emprendedores" className="relative mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <aside aria-label="Catálogo online para emprendedores" className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
       <button onClick={cerrar} aria-label="Cerrar aviso" className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full grid place-items-center text-gray-400 hover:text-gray-700 hover:bg-white/70">
         <X className="w-4 h-4" aria-hidden="true" />
       </button>

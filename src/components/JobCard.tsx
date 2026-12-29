@@ -242,9 +242,9 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1 font-semibold text-gray-900 min-w-0">
-            <span className="truncate">{nombreVisible(job)}</span>
-            {job.verificado && <BadgeCheck className="w-4 h-4 flex-none text-sky-600" aria-label="Verificado" />}
+          <p className="flex items-start gap-1 font-semibold leading-snug text-gray-900 min-w-0">
+            <span className="line-clamp-2 break-words">{nombreVisible(job)}</span>
+            {job.verificado && <BadgeCheck className="w-4 h-4 mt-0.5 flex-none text-sky-600" aria-label="Verificado" />}
           </p>
           <p className="text-sm text-gray-600 truncate">{categoryLabel}{masRubros && <span className="text-gray-500">{masRubros}</span>}</p>
           <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500 min-w-0">
@@ -346,10 +346,10 @@ export default function JobCard({ job, isAdmin, canManage, esMia, onEdit, onDele
               onClick={(e) => { stop(e); contar('whatsapp', job.id); }}
               data-tour="contacto"
               aria-label={`Escribirle a ${job.professionalName} por WhatsApp`}
-              title="Escribir por WhatsApp"
-              className="flex-1 inline-flex items-center justify-center rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 transition-colors"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-[#fff] text-sm font-semibold h-10 transition-colors"
             >
-              <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
+              <IconoWhatsApp className="w-[18px] h-[18px] flex-none" aria-hidden="true" />
+              WhatsApp
             </a>
             {job.instagram && (
               <a

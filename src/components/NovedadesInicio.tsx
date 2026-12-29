@@ -30,58 +30,19 @@ const TEMPORADA: string[][] = [
 // (preparativos, arreglo personal para las fiestas y regalos)
 const FIESTAS = ['Repostería', 'Catering', 'Decoración de Eventos', 'DJ y Sonido', 'Peluquería', 'Belleza y Cosmética', 'Barbería', 'Imprenta y Gráfica', 'Ropa y Accesorios', 'Mates y Accesorios'];
 
+/** "giselle C." → "Giselle C." */
+const conMayuscula = (nombre: string) => nombre.replace(/(^|\s)(\p{Ll})/gu, (_, e, l) => e + l.toLocaleUpperCase('es'));
+
 const label = (id: string | null) => (id ? CATEGORIES_CONFIG.find((c) => c.id === id)?.label ?? id : null);
 
-interface Props {
-  jobs: Job[];                       // publicaciones aprobadas
-  counts: Record<string, number>;    // gente por rubro
-  onSelectCategory: (id: string) => void;
-  onOpenJob: (job: Job) => void;
-}
-
-/**
- * Bloque del inicio que cambia solo: rubros de temporada, últimos pedidos de vecinos,
- * las últimas recomendaciones y los profesionales recién sumados.
- */
-export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpenJob }: Props) {
-  const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
-  const [recos, setRecos] = useState<UltimaRecomendacion[]>([]);
-
-  useEffect(() => {
-    listarPedidos().then((p) => setPedidos(p.slice(0, 3))).catch(() => setPedidos([]));
-    ultimasRecomendaciones().then(setRecos).catch(() => setRecos([]));
-  }, []);
-
+/** Arriba del listado: rubros de temporada y el acceso a dejar un pedido. Es bajito, para no demorar a los profesionales. */
+export function RubrosTemporada({ counts, onSelectCategory }: { counts: Record<string, number>; onSelectCategory: (id: string) => void }) {
   const mes = new Date().getMonth();
   const temporada = useMemo(() => [...new Set([...(esTemporadaFiestas() ? FIESTAS : []), ...TEMPORADA[mes]])].filter((id) => (counts[id] ?? 0) >= 2).slice(0, 6), [mes, counts]);
 
-  // Los 8 más nuevos (uno por profesional)
-  const nuevos = useMemo(() => {
-    const vistos = new Set<string>();
-    return [...jobs]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .filter((j) => (vistos.has(j.whatsapp) ? false : (vistos.add(j.whatsapp), true)))
-      .slice(0, 8);
-  }, [jobs]);
-
-  // Las 8 recomendaciones más nuevas de profesionales publicados, como mucho 2 de cada uno
-  const tarjetasReco = useMemo(() => {
-    const porJob = new Map<string, number>();
-    const out: { r: UltimaRecomendacion; job: Job }[] = [];
-    for (const r of recos) {
-      const job = jobs.find((j) => j.id === r.jobId);
-      const n = porJob.get(r.jobId) ?? 0;
-      if (!job || n >= 2) continue;
-      porJob.set(r.jobId, n + 1);
-      out.push({ r, job });
-      if (out.length === 8) break;
-    }
-    return out;
-  }, [recos, jobs]);
-
+  if (temporada.length < 2) return null;
   return (
-    <div className="mt-6 sm:mt-10 space-y-5 sm:space-y-8">
-      {temporada.length >= 2 && (
+    <div className="mt-5 sm:mt-7">
         <section aria-labelledby="temporada">
           <h2 id="temporada" className="text-base sm:text-lg font-bold text-gray-900">
             {esTemporadaFiestas() ? 'Para estos días' : `Para estos días de ${MESES[mes]}`}
@@ -103,8 +64,52 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
             })}
           </FilaDesplazable>
         </section>
-      )}
+    </div>
+  );
+}
 
+interface Props {
+  jobs: Job[];                       // publicaciones aprobadas
+  onOpenJob: (job: Job) => void;
+}
+
+/**
+ * Debajo del listado: últimos pedidos de vecinos, las últimas recomendaciones y los profesionales recién sumados.
+ */
+export default function NovedadesInicio({ jobs, onOpenJob }: Props) {
+  const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
+  const [recos, setRecos] = useState<UltimaRecomendacion[]>([]);
+
+  useEffect(() => {
+    listarPedidos().then((p) => setPedidos(p.slice(0, 3))).catch(() => setPedidos([]));
+    ultimasRecomendaciones().then(setRecos).catch(() => setRecos([]));
+  }, []);
+
+  // Los 8 más nuevos (uno por profesional)
+  const nuevos = useMemo(() => {
+    const vistos = new Set<string>();
+    return [...jobs]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .filter((j) => (vistos.has(j.whatsapp) ? false : (vistos.add(j.whatsapp), true)))
+      .slice(0, 8);
+  }, [jobs]);
+
+  // La recomendación más nueva de cada profesional publicado (hasta 8)
+  const tarjetasReco = useMemo(() => {
+    const vistos = new Set<string>();
+    const out: { r: UltimaRecomendacion; job: Job }[] = [];
+    for (const r of recos) {
+      const job = jobs.find((j) => j.id === r.jobId);
+      if (!job || vistos.has(job.whatsapp)) continue;
+      vistos.add(job.whatsapp);
+      out.push({ r, job });
+      if (out.length === 8) break;
+    }
+    return out;
+  }, [recos, jobs]);
+
+  return (
+    <div className="mt-10 sm:mt-14 space-y-6 sm:space-y-10">
       {pedidos && pedidos.length === 0 && (
         <p className="text-sm text-gray-600">
           ¿No encontrás lo que buscás?{' '}
@@ -129,7 +134,7 @@ export default function NovedadesInicio({ jobs, counts, onSelectCategory, onOpen
                 className="flex-none w-[272px] sm:w-[300px] rounded-2xl bg-white border border-gray-200 p-4 text-left flex flex-col hover:border-gray-400 transition-colors"
               >
                 <p className="text-[15px] leading-snug text-gray-900 line-clamp-4">“{r.comentario}”</p>
-                <p className="mt-2 text-xs text-gray-500">{r.nombre} · {r.zona} · {hace(r.createdAt)}</p>
+                <p className="mt-2 text-xs text-gray-500">{conMayuscula(r.nombre)} · {r.zona} · {hace(r.createdAt)}</p>
                 <span className="mt-auto pt-3">
                   <span className="flex items-center gap-2.5 border-t border-gray-100 pt-3">
                     {job.thumbUrl || job.imageUrl ? (
