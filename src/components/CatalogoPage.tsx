@@ -31,7 +31,7 @@ const PANTALLAS = [
   { src: '/catalogo-ejemplo/tienda.webp', texto: 'Tu tienda, con tu nombre y tus colores' },
   { src: '/catalogo-ejemplo/tienda-estilo.webp', texto: 'Elegís el color y la letra' },
   { src: '/catalogo-ejemplo/producto.webp', texto: 'Cada producto con fotos y opciones' },
-  { src: '/catalogo-ejemplo/panel-2.webp', texto: 'Tu panel para cargar y cambiar precios' },
+  { src: '/catalogo-ejemplo/panel-3.webp', texto: 'Tu panel para cargar y cambiar precios' },
 ];
 
 /** Las mismas condiciones del PDF (public/catalogo-ejemplo/condiciones.pdf). Si cambian, subir CONDICIONES_VERSION. */
@@ -300,19 +300,19 @@ export default function CatalogoPage() {
         <section className="bg-white border-b border-gray-200 overflow-hidden">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 md:pt-6 grid md:grid-cols-[1fr_460px] md:gap-8 md:items-center">
             <div className="md:py-8">
-              <h1 className="text-[34px] sm:text-5xl font-extrabold leading-[1.05] tracking-tight text-brand-dark max-w-xl">
+              <h1 className="text-[34px] sm:text-5xl md:max-lg:text-4xl font-extrabold leading-[1.05] tracking-tight text-brand-dark max-w-xl">
                 Tu catálogo online, con tu marca
               </h1>
               <p className="mt-4 text-[17px] sm:text-lg text-gray-600 leading-relaxed max-w-lg">
                 Mostrá tus productos con fotos y precios en un link propio. Tus clientes arman el pedido y te llega todo junto por WhatsApp.
               </p>
-              <div className="mt-7 flex flex-col sm:flex-row gap-3">
+              <div className="mt-7 flex flex-col sm:flex-row md:max-lg:flex-col md:max-lg:max-w-[300px] gap-3">
                 <a href={pedirPorWhatsApp} target="_blank" rel="noopener noreferrer"
-                  className="h-13 min-h-[52px] px-6 inline-flex items-center justify-center gap-2.5 rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold text-[16px]">
+                  className="h-13 min-h-[52px] px-6 md:max-lg:px-3 whitespace-nowrap inline-flex items-center justify-center gap-2.5 rounded-xl bg-brand-strong hover:bg-brand-strong-hover text-brand-dark font-extrabold text-[16px]">
                   <MessageCircle className="w-5 h-5" aria-hidden="true" /> Pedilo por WhatsApp
                 </a>
                 <Link to="/tienda/demo"
-                  className="h-13 min-h-[52px] px-6 inline-flex items-center justify-center rounded-xl border-2 border-brand-dark/20 hover:border-brand-dark/45 text-brand-dark font-bold text-[16px]">
+                  className="h-13 min-h-[52px] px-6 md:max-lg:px-3 whitespace-nowrap inline-flex items-center justify-center rounded-xl border-2 border-brand-dark/20 hover:border-brand-dark/45 text-brand-dark font-bold text-[16px]">
                   Ver tienda de ejemplo
                 </Link>
               </div>
@@ -334,8 +334,8 @@ export default function CatalogoPage() {
                   <div className="ml-auto max-w-[94%] rounded-xl rounded-tr-sm bg-[#D9FDD3] px-2.5 pt-2 pb-1 text-[11.5px] leading-snug text-[#111B21] shadow-sm">
                     ¡Hola! Quiero hacer este pedido:<br />
                     • 1 × Mate de madera con virola cincelada — $24.500<br />
-                    • 2 × Bombilla pico de loro — $13.600<br />
-                    <b>Total: $38.100</b><br />
+                    • 2 × Bombilla clásica de acero — $9.000<br />
+                    <b>Total: $33.500</b><br />
                     Entrega: Envío a domicilio<br />
                     Nombre: Laura
                     <span className="block text-right text-[10px] text-[#667781] mt-0.5">19:42 ✓✓</span>

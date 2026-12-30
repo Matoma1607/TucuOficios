@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, Instagram, Minus, Plus, Share2, ShoppingBag, Trash2, X, Loader2, Store, Truck, Wallet, MapPin, Check } from 'lucide-react';
@@ -11,6 +11,20 @@ import {
 } from '../services/tienda';
 
 const TINTA = '#16261D';
+
+/**
+ * Letra y grises de la tienda. Los grises del sitio tiran al azul de TucuOficios: acá se reemplazan por neutros.
+ * Lo usan la página y las hojas (pedido, ficha), que se dibujan en el body y no heredan nada de ella.
+ */
+const TEMA = {
+  fontFamily: "'Figtree', system-ui, sans-serif",
+  color: '#2D3038',
+  '--color-gray-900': TINTA,
+  '--color-gray-800': '#2D3038',
+  '--color-gray-700': '#3A3E48',
+  '--color-gray-600': '#4B4F5A',
+  '--color-gray-500': '#6A6F7B',
+} as CSSProperties;
 
 /** Etiqueta de precio colgante, como en la maqueta */
 export function EtiquetaPrecio({ precio, grande = false, className = '' }: { precio: number | null; grande?: boolean; className?: string }) {
@@ -72,8 +86,9 @@ export default function TiendaPage() {
     cargarFuentesTienda();
     let vivo = true;
     tiendaPublica(alias)
-      // La tienda de ejemplo muestra el destacado y cuatro más: así las filas quedan completas en celu y en compu
-      .then((t) => { if (vivo) setTienda(t?.es_demo ? { ...t, productos: t.productos.slice(0, 5) } : t); })
+      // La tienda de ejemplo muestra el destacado y cuatro más: así las filas quedan completas en celu y en compu.
+      // Queda afuera «pico de loro», que tiene la foto menos prolija.
+      .then((t) => { if (vivo) setTienda(t?.es_demo ? { ...t, productos: t.productos.filter((p) => !p.fotos[0]?.includes('bomb_pico')).slice(0, 5) } : t); })
       .catch(() => { if (vivo) { setError(true); setTienda(null); } });
     return () => { vivo = false; };
   }, [alias]);
@@ -176,16 +191,16 @@ export default function TiendaPage() {
 
   const chips = [
     tienda.entrega_envio && { icono: Truck, texto: tienda.envio_zonas ? `Envíos a ${tienda.envio_zonas}` : 'Envíos a domicilio' },
-    tienda.entrega_retiro && { icono: MapPin, texto: 'Retiro en el local' },
+    tienda.entrega_retiro ? { icono: MapPin, texto: tienda.zona ? `Retiro en ${tienda.zona}` : 'Retiro en el local' } : tienda.zona && { icono: MapPin, texto: tienda.zona },
     tienda.pagos && { icono: Wallet, texto: tienda.pagos },
   ].filter(Boolean) as { icono: typeof Truck; texto: string }[];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#2D3038]" style={{ fontFamily: "'Figtree', system-ui, sans-serif" }}>
+    <div className="min-h-screen flex flex-col bg-white" style={TEMA}>
       {demo && (
         <div className="bg-[#EEF0F3] text-[#2D3038] text-[13px] sm:text-sm">
           <div className="max-w-5xl mx-auto px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <p><b>Tienda de ejemplo:</b> probá armar un pedido, no se envía.</p>
+            <p><b><span className="max-sm:hidden">Tienda de ejemplo</span><span className="sm:hidden">Ejemplo</span>:</b> <span className="max-sm:hidden">probá armar un pedido, no se envía.</span><span className="sm:hidden">el pedido no se envía.</span></p>
             <Link to="/catalogo" className="font-bold underline underline-offset-2">Quiero una igual</Link>
           </div>
         </div>
@@ -193,8 +208,8 @@ export default function TiendaPage() {
 
       {/* Cabecera con el color de la marca */}
       <header className="text-white" style={{ background: marca.hex }}>
-        <div className="max-w-5xl mx-auto px-5 pt-6 pb-6 sm:pt-10 sm:pb-9">
-          <div className="flex items-center justify-between mb-5 sm:mb-6">
+        <div className="max-w-5xl mx-auto px-5 pt-4 pb-5 sm:pt-10 sm:pb-9">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
             {tienda.logo_path ? (
               <img src={fotoTiendaUrl(tienda.logo_path)} alt={`Logo de ${tienda.nombre}`}
                 className="w-12 h-12 rounded-full object-cover bg-white" />
@@ -209,7 +224,7 @@ export default function TiendaPage() {
                 target="_blank" rel="noopener noreferrer" aria-label={`Escribirle a ${tienda.nombre} por WhatsApp`} role={demo ? 'button' : undefined}
                 className="h-10 pl-3 pr-3.5 rounded-full bg-white/95 text-[#0B2B17] font-bold text-sm inline-flex items-center gap-1.5 hover:bg-white cursor-pointer">
                 <IconoWhatsApp className="w-[18px] h-[18px] text-[#128C4A]" aria-hidden="true" />
-                <span className="hidden min-[380px]:inline">Consultar</span>
+                Consultar
               </a>
               {tienda.instagram && (
                 <a href={instagramUrl(tienda.instagram)} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de ${tienda.nombre}`}
@@ -222,15 +237,14 @@ export default function TiendaPage() {
               </button>
             </div>
           </div>
-          <h1 className="text-[40px] sm:text-6xl font-extrabold leading-[0.95] tracking-[-0.02em] max-w-2xl" style={{ fontFamily: fuente, fontVariationSettings: tienda.estilo === 'moderna' ? "'wdth' 85" : undefined }}>
+          <h1 className="text-[36px] sm:text-6xl font-extrabold leading-[0.95] tracking-[-0.02em] max-w-2xl" style={{ fontFamily: fuente, fontVariationSettings: tienda.estilo === 'moderna' ? "'wdth' 85" : undefined }}>
             {tienda.nombre}
           </h1>
-          {tienda.descripcion && <p className="mt-3 text-[15px] sm:text-lg leading-snug text-white/85 max-w-xl">{tienda.descripcion}</p>}
-          {tienda.zona && <p className="mt-3 text-[13px] sm:text-sm text-white/70">{tienda.zona}</p>}
+          {tienda.descripcion && <p className="mt-2 sm:mt-3 text-[15px] sm:text-lg leading-snug text-white/85 max-w-xl">{tienda.descripcion}</p>}
           {chips.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <ul className="mt-3 sm:mt-5 flex flex-col sm:flex-row flex-wrap gap-1 sm:gap-2">
               {chips.map(({ icono: Icono, texto }) => (
-                <li key={texto} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-white/90" style={{ background: 'rgba(255,255,255,.12)' }}>
+                <li key={texto} className="inline-flex items-center gap-1.5 text-[13px] text-white/90 sm:rounded-full sm:px-3 sm:py-1.5 sm:bg-white/12">
                   <Icono className="w-3.5 h-3.5 flex-none" aria-hidden="true" />{texto}
                 </li>
               ))}
@@ -273,11 +287,10 @@ export default function TiendaPage() {
                 <EtiquetaPrecio precio={destacado.precio} className="absolute top-3.5 left-3.5 !text-[17px]" />
                 <span className="absolute inset-x-0 bottom-0 pt-11 pb-3.5 pl-4 pr-36 text-white" style={{ background: 'linear-gradient(rgba(10,12,10,0), rgba(10,12,10,.62))' }}>
                   <b className="block text-[17px] leading-tight line-clamp-2">{destacado.nombre}</b>
-                  {destacado.descripcion && <span className="block text-[13px] opacity-85 truncate">{destacado.descripcion}</span>}
                 </span>
               </button>
               <span className="absolute right-4 bottom-3.5">
-                <BotonAgregar n={enPedido(destacado.id)} marca={marca.hex} suave={ACENTO} tinta={TINTA}
+                <BotonAgregar n={enPedido(destacado.id)} marca={marca.hex}
                   onSumar={() => agregarRapido(destacado)} onRestar={() => sumar(destacado, null, -1)} conOpciones={destacado.opciones.length > 0} nombre={destacado.nombre} />
               </span>
             </div>
@@ -295,7 +308,7 @@ export default function TiendaPage() {
                 </h3>
                 {destacado.descripcion && <p className="mt-3 text-base lg:text-[17px] leading-relaxed text-[#4B4F5A] max-w-md">{destacado.descripcion}</p>}
                 <div className="mt-7 flex flex-wrap items-center gap-4">
-                  <BotonAgregar n={enPedido(destacado.id)} marca={marca.hex} suave={marca.hex} tinta="#FFFFFF"
+                  <BotonAgregar n={enPedido(destacado.id)} marca={marca.hex}
                     onSumar={() => agregarRapido(destacado)} onRestar={() => sumar(destacado, null, -1)} conOpciones={destacado.opciones.length > 0} nombre={destacado.nombre} />
                   <button onClick={() => setAbierto(destacado)} className="text-sm font-semibold underline underline-offset-2" style={{ color: marca.hex }}>Ver detalle</button>
                 </div>
@@ -311,16 +324,16 @@ export default function TiendaPage() {
               <button onClick={() => setAbierto(p)} className="relative block rounded-[14px] overflow-hidden bg-[#E5E2DD]" aria-label={`Ver ${p.nombre}`}>
                 <FotoProducto p={p} suave={marca.suave} marca={marca.hex} className={`block w-full aspect-square ${p.disponible ? '' : 'opacity-50 grayscale'}`} />
                 {p.disponible ? (
-                  <EtiquetaPrecio precio={p.precio} className="absolute bottom-2.5 left-2" />
+                  <EtiquetaPrecio precio={p.precio} className="absolute top-2.5 left-2" />
                 ) : (
-                  <span className="absolute bottom-2.5 left-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-gray-700">Sin stock</span>
+                  <span className="absolute top-2.5 left-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-gray-700">Sin stock</span>
                 )}
               </button>
               <button onClick={() => setAbierto(p)} className="text-left text-sm font-semibold leading-snug text-[#2D3038] hover:underline">{p.nombre}</button>
               {/* Abajo de todo: los botones de una fila quedan parejos aunque un nombre ocupe dos líneas */}
               {p.disponible && (
                 <div className="mt-auto">
-                  <BotonAgregar n={enPedido(p.id)} marca={marca.hex} suave={marca.suave} tinta={marca.hex} ancho
+                  <BotonAgregar n={enPedido(p.id)} marca={marca.hex} ancho
                     onSumar={() => agregarRapido(p)} onRestar={() => sumar(p, null, -1)} conOpciones={p.opciones.length > 0} nombre={p.nombre} />
                 </div>
               )}
@@ -404,8 +417,8 @@ export default function TiendaPage() {
 }
 
 /** "+ Agregar" de cada producto; si ya está en el pedido, se vuelve "– n +" */
-function BotonAgregar({ n, marca, suave, tinta, ancho = false, conOpciones, nombre, onSumar, onRestar }: {
-  n: number; marca: string; suave: string; tinta: string; ancho?: boolean; conOpciones: boolean; nombre: string; onSumar: () => void; onRestar: () => void;
+function BotonAgregar({ n, marca, ancho = false, conOpciones, nombre, onSumar, onRestar }: {
+  n: number; marca: string; ancho?: boolean; conOpciones: boolean; nombre: string; onSumar: () => void; onRestar: () => void;
 }) {
   if (n > 0 && !conOpciones) {
     return (
@@ -417,11 +430,11 @@ function BotonAgregar({ n, marca, suave, tinta, ancho = false, conOpciones, nomb
     );
   }
   return (
-    <button onClick={onSumar} aria-label={`Agregar ${nombre} al pedido`}
-      className={`h-10 rounded-full inline-flex items-center justify-center gap-1.5 text-sm font-bold ${ancho ? 'w-full' : 'px-4'}`}
-      style={{ background: suave, color: tinta }}>
-      {n > 0 ? <Check className="w-4 h-4" strokeWidth={2.6} /> : <Plus className="w-4 h-4" strokeWidth={2.6} />}
-      {n > 0 ? `${n} en el pedido` : 'Agregar'}
+    <button onClick={onSumar} aria-label={conOpciones ? `Elegir una opción de ${nombre}` : `Agregar ${nombre} al pedido`}
+      className={`h-10 rounded-full inline-flex items-center justify-center gap-1.5 text-sm font-bold text-white ${ancho ? 'w-full' : 'px-4'}`}
+      style={{ background: marca }}>
+      {n > 0 ? <Check className="w-4 h-4" strokeWidth={2.6} /> : !conOpciones && <Plus className="w-4 h-4" strokeWidth={2.6} />}
+      {n > 0 ? `${n} en el pedido` : conOpciones ? 'Elegir opción' : 'Agregar'}
     </button>
   );
 }
@@ -437,7 +450,7 @@ function Cantidad({ valor, onCambiar }: { valor: number; onCambiar: (n: number) 
 }
 
 /** Hoja que sube desde abajo en el celu y queda centrada en compu */
-function Hoja({ children, onCerrar, titulo, ancho = 'sm:max-w-md' }: { children: React.ReactNode; onCerrar: () => void; titulo?: string; ancho?: string }) {
+function Hoja({ children, onCerrar, titulo, fuente, ancho = 'sm:max-w-md' }: { children: React.ReactNode; onCerrar: () => void; titulo?: string; fuente?: string; ancho?: string }) {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
     document.addEventListener('keydown', tecla);
@@ -446,12 +459,12 @@ function Hoja({ children, onCerrar, titulo, ancho = 'sm:max-w-md' }: { children:
     return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = antes; };
   }, [onCerrar]);
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45" onClick={onCerrar}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45" style={TEMA} onClick={onCerrar}>
       <div role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}
         className={`w-full ${ancho} max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl`}>
         {titulo && (
           <div className="flex items-center justify-between px-5 pt-5">
-            <h2 className="text-lg font-bold text-gray-900">{titulo}</h2>
+            <h2 className="text-[22px] font-extrabold text-gray-900" style={{ fontFamily: fuente }}>{titulo}</h2>
             <button onClick={onCerrar} aria-label="Cerrar" className="w-9 h-9 rounded-full grid place-items-center hover:bg-gray-100"><X className="w-5 h-5" /></button>
           </div>
         )}
@@ -485,7 +498,7 @@ function HojaPedido({ tienda, items, setItems, onCerrar, onEjemplo }: {
   };
 
   return (
-    <Hoja onCerrar={onCerrar} titulo="Tu pedido">
+    <Hoja onCerrar={onCerrar} titulo="Tu pedido" fuente={estiloDe(tienda.estilo).css}>
       <ul className="divide-y divide-gray-100">
         {items.map((i, k) => (
           <li key={`${i.id}-${i.opcion}`} className="py-3 flex items-center gap-3">
