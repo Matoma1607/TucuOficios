@@ -37,6 +37,9 @@ function Llamar({ a, telefono }: { a: string; telefono: string }) {
   );
 }
 
+/** Rubros que tienen aviso */
+export const conAvisoCorte = (rubro: string) => rubro in CORTES || rubro === 'Gasista Matriculado';
+
 export default function AvisoCorte({ rubro }: { rubro: string }) {
   // Con el gas se muestra siempre abierto: es seguridad
   if (rubro === 'Gasista Matriculado') {
