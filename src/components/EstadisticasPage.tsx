@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, SearchX, Bot } from 'lucide-react';
+import { ArrowLeft, Users, Eye, MessageCircle, Smartphone, Monitor, RefreshCw, SearchX, Bot, Megaphone } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { traerEstadisticas, traerBusquedasVacias, traerEstadisticasChat, type Estadisticas, type EstadisticasChat, type FilaBusquedaVacia } from '../lib/contador';
+import { traerEstadisticas, traerBusquedasVacias, traerEstadisticasChat, traerOrigenes, type Estadisticas, type EstadisticasChat, type FilaBusquedaVacia, type FilaOrigen } from '../lib/contador';
 import Logo from './Logo';
 import SolicitudesCatalogo from './SolicitudesCatalogo';
 
@@ -34,6 +34,7 @@ export default function EstadisticasPage() {
   const [hover, setHover] = useState<number | null>(null);
   const [vacias, setVacias] = useState<FilaBusquedaVacia[] | null>(null);
   const [chat, setChat] = useState<EstadisticasChat | null>(null);
+  const [origenes, setOrigenes] = useState<FilaOrigen[] | null>(null);
 
   const cargar = () => {
     setCargando(true);
@@ -45,6 +46,7 @@ export default function EstadisticasPage() {
     // Si esto falla (por ejemplo, antes de crear la función) el resto del panel se ve igual
     traerBusquedasVacias(dias).then(setVacias, () => setVacias(null));
     traerEstadisticasChat(dias).then(setChat, () => setChat(null));
+    traerOrigenes(dias).then(setOrigenes, () => setOrigenes(null));
   };
 
   useEffect(() => {
@@ -174,6 +176,44 @@ export default function EstadisticasPage() {
                 )}
               </div>
             </section>
+
+            {/* Publicidades y links marcados con ?de= */}
+            {origenes && (
+              <section className="mt-4 rounded-2xl bg-white border border-gray-200 p-4 sm:p-6">
+                <h2 className="text-lg font-extrabold text-gray-900 inline-flex items-center gap-2">
+                  <Megaphone className="w-5 h-5 text-gray-500" aria-hidden="true" />
+                  Publicidades
+                </h2>
+                <p className="mt-1 text-sm text-gray-600">
+                  Cuánta gente trajo cada una y cuántos abrieron un WhatsApp. Al link de la publicidad agregale <b>?de=</b> y un nombre, por ejemplo{' '}
+                  <span className="break-all">tucuoficios.net.ar/rubros/electricidad?de=ig-electricidad</span>
+                </p>
+                {origenes.length === 0 ? (
+                  <p className="mt-4 text-sm text-gray-500">Todavía no entró nadie por un link marcado (se cuenta desde el 31/12).</p>
+                ) : (
+                  <table className="mt-4 w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-gray-500 border-b border-gray-200">
+                        <th className="py-2 font-semibold">Link</th>
+                        <th className="py-2 font-semibold text-right">Personas</th>
+                        <th className="py-2 pl-2 font-semibold text-right">Vieron un perfil</th>
+                        <th className="py-2 pl-2 font-semibold text-right">WhatsApp</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {origenes.map((o) => (
+                        <tr key={o.origen} className="border-b border-gray-100 last:border-0">
+                          <td className="py-2.5 pr-2 font-semibold text-gray-900 break-all">{o.origen}</td>
+                          <td className="py-2.5 text-right tabular-nums text-gray-700">{fmt(o.personas)}</td>
+                          <td className="py-2.5 text-right tabular-nums text-gray-700">{fmt(o.vieron_perfil)}</td>
+                          <td className="py-2.5 text-right tabular-nums font-bold text-emerald-800">{fmt(o.whatsapp)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+            )}
 
             {/* Asistente (chat de ayuda): solo cantidades, nunca lo que escriben */}
             {chat && (

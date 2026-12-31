@@ -40,7 +40,7 @@ export default function BannerTiendaInicio() {
       {/* Celu: tarjeta chica */}
       <div className="sm:hidden flex gap-3.5 p-3.5 pr-10">
         <Link to={`/tienda/${TIENDA_DEMO}`} className="flex-none w-[68px] h-[92px] rounded-lg overflow-hidden border border-black/10 shadow-sm" aria-label="Ver una tienda de ejemplo">
-          <img src="/catalogo-ejemplo/tienda-productos.webp" alt="" width={68} height={92} loading="lazy" className="w-full h-full object-cover object-top" />
+          <img src="/catalogo-ejemplo/tienda-productos-2.webp" alt="" width={68} height={92} loading="lazy" className="w-full h-full object-cover object-top" />
         </Link>
         <div className="min-w-0">
           <p className="font-bold text-brand-dark leading-snug">¿Vendés productos?</p>
