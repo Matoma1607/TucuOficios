@@ -1,5 +1,6 @@
 import { anotarContacto } from './contactos';
 import { cuandoHayaPersona } from './interaccion';
+import { origen } from './origen';
 import { supabase } from './supabase';
 
 // Contador de visitas propio: guarda en Supabase visitas, perfiles vistos y
@@ -63,7 +64,7 @@ export function contar(tipo: Tipo, jobId?: string) {
   const registrar = () =>
     enCola(() => {
       supabase
-        .rpc('registrar_evento', { p_tipo: tipo, p_job: jobId ?? null, p_visitante, p_dispositivo })
+        .rpc('registrar_evento', { p_tipo: tipo, p_job: jobId ?? null, p_visitante, p_dispositivo, p_origen: origen() })
         .then(() => undefined, () => undefined);
     });
   // El toque en WhatsApp ya lo hizo una persona; lo demás espera a que toque, mueva o escriba algo
@@ -88,6 +89,21 @@ export async function traerEstadisticas(dias: number): Promise<Estadisticas> {
   const { data, error } = await supabase.rpc('estadisticas', { p_dias: dias });
   if (error) throw error;
   return data as Estadisticas;
+}
+
+export interface FilaOrigen {
+  origen: string;
+  personas: number;
+  vieron_perfil: number;
+  whatsapp: number;
+  ultimo: string;
+}
+
+/** Cuánta gente trajo cada publicidad o link marcado con ?de= (solo admin). */
+export async function traerOrigenes(dias: number): Promise<FilaOrigen[]> {
+  const { data, error } = await supabase.rpc('estadisticas_origen', { p_dias: dias });
+  if (error) throw error;
+  return (data ?? []) as FilaOrigen[];
 }
 
 // ---------------------------------------------------------------------

@@ -79,7 +79,8 @@ export default function PrivacyPolicy() {
             <ul className="space-y-2 list-disc list-inside">
               <li>
                 <b className="text-gray-800">Estadísticas propias:</b> contamos visitas al sitio, vistas de cada perfil y toques en el botón de
-                WhatsApp, para mostrarle a cada profesional cómo le va. Usamos un número al azar guardado en tu navegador, sin tu nombre ni tu IP.
+                WhatsApp, para mostrarle a cada profesional cómo le va. Usamos un número al azar guardado en tu navegador, sin tu nombre ni tu IP. Si llegaste desde una publicidad nuestra, también
+                anotamos cuál fue.
                 Estos datos se borran a los 90 días.
               </li>
               <li>

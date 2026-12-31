@@ -28,9 +28,9 @@ const PREGUNTAS: [string, string][] = [
 ];
 
 const PANTALLAS = [
-  { src: '/catalogo-ejemplo/tienda.webp', texto: 'Tu tienda, con tu nombre y tus colores' },
-  { src: '/catalogo-ejemplo/tienda-estilo.webp', texto: 'Elegís el color y la letra' },
-  { src: '/catalogo-ejemplo/producto.webp', texto: 'Cada producto con fotos y opciones' },
+  { src: '/catalogo-ejemplo/tienda-2.webp', texto: 'Tu tienda, con tu nombre y tus colores' },
+  { src: '/catalogo-ejemplo/tienda-estilo-2.webp', texto: 'Elegís el color y la letra' },
+  { src: '/catalogo-ejemplo/producto-2.webp', texto: 'Cada producto con fotos y opciones' },
   { src: '/catalogo-ejemplo/panel-3.webp', texto: 'Tu panel para cargar y cambiar precios' },
 ];
 
@@ -323,7 +323,7 @@ export default function CatalogoPage() {
             </div>
             {/* La tienda y el pedido que le llega al emprendedor */}
             <div className="relative mt-8 mb-10 md:my-6 mx-auto md:mx-0 w-[300px] sm:w-[360px] md:w-[440px] h-[420px] sm:h-[470px] md:h-[480px]" aria-hidden="true">
-              <img src="/catalogo-ejemplo/tienda-vidriera.webp" alt="" width={480} height={876}
+              <img src="/catalogo-ejemplo/tienda-vidriera-2.webp" alt="" width={480} height={876}
                 className="absolute right-0 top-0 w-[210px] sm:w-[240px] md:w-[262px] h-auto rounded-[22px] md:rounded-[26px] border border-black/5 rotate-2 shadow-[0_18px_34px_rgba(20,24,40,0.16)]" />
               <div className="absolute left-0 bottom-2 w-[230px] sm:w-[250px] md:w-[270px] rounded-2xl overflow-hidden shadow-[0_16px_32px_rgba(20,24,40,0.18)] -rotate-2 bg-[#ECE5DD]">
                 <div className="flex items-center gap-2 px-3 py-2 bg-[#075E54] text-white">

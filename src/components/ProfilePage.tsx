@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Link as LinkIcon, MessageCircle, Instagram } from 'lucide-react';
+import { ArrowLeft, Check, Link as LinkIcon, Instagram } from 'lucide-react';
 import { instagramUrl } from '../lib/instagram';
 import type { Job } from '../types';
-import { fetchJob, fetchJobByAlias } from '../services/jobs';
+import { fetchJob, fetchJobByAlias, fetchJobs } from '../services/jobs';
 import { jobPath } from '../lib/slug';
-import { whatsappLink, shareUrl } from './JobCard';
+import JobCard, { whatsappLink, shareUrl } from './JobCard';
+import IconoWhatsApp from './IconoWhatsApp';
+import SaveButton from './SaveButton';
+import { deRubro, rutaRubro } from '../lib/rubrosZonas';
+import { rotarDelDia } from '../lib/portada';
 import BotonTienda from './BotonTienda';
 import { JobInfo } from './JobDetailModal';
 import Recomendaciones from './Recomendaciones';
 import Gallery from './Gallery';
 import { contar } from '../lib/contador';
 import { useToast } from './Toast';
-import { nombreVisible } from '../types';
+import { nombreVisible, etiquetaRubro } from '../types';
 import Logo from './Logo';
 
 const DEFAULT_TITLE = 'TucuOficios | Profesionales de confianza en Tucumán';
@@ -24,7 +28,23 @@ export default function ProfilePage() {
   const [job, setJob] = useState<Job | null>(null);
   const [status, setStatus] = useState<'loading' | 'ok' | 'notfound' | 'error'>('loading');
   const [copied, setCopied] = useState(false);
+  const [otros, setOtros] = useState<Job[]>([]);
   const toast = useToast();
+
+  // Otros del mismo rubro, solo para quien viene mirando el sitio. Si abrió el link que le pasó
+  // el profesional, no se le muestran otros: ese link es la página de quien lo compartió.
+  useEffect(() => {
+    setOtros([]);
+    const vieneDelSitio = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
+    if (!job || !vieneDelSitio) return;
+    let cancel = false;
+    fetchJobs()
+      .then((js) => {
+        if (!cancel) setOtros(rotarDelDia(deRubro(js, job.category).filter((j) => j.id !== job.id && j.whatsapp !== job.whatsapp)).slice(0, 4));
+      })
+      .catch(() => undefined);
+    return () => { cancel = true; };
+  }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cuenta una vista cuando el perfil terminó de cargar
   useEffect(() => {
@@ -79,7 +99,7 @@ export default function ProfilePage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 md:py-10">
+      <main className="max-w-5xl mx-auto px-4 pt-4 pb-32 md:py-10">
         {status === 'loading' && (
           <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden md:flex animate-pulse" aria-busy="true">
             <div className="md:w-1/2 h-80 md:h-[480px] bg-gray-100" />
@@ -119,23 +139,23 @@ export default function ProfilePage() {
             <Gallery
               urls={job.photoUrls}
               alt={`Trabajo de ${job.professionalName}: ${job.title}`}
-              className="md:w-1/2 h-80 md:h-auto md:min-h-[520px]"
+              className="md:w-1/2 h-72 md:h-auto md:min-h-[520px]"
             />
             <div className="md:w-1/2 flex flex-col">
-              <div className="p-6 md:p-8 flex-1">
+              <div className="p-5 md:p-8 flex-1">
                 <JobInfo job={job} titleId="profile-title" />
               </div>
-              <div className="p-6 md:p-8 pt-4 border-t border-gray-100 flex flex-wrap gap-2">
+              <div className="p-5 md:p-8 pt-4 md:pt-4 border-t border-gray-100 flex flex-wrap gap-2">
                 <BotonTienda job={job} variante="grande" />
                 <a
                   href={whatsappLink(job)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => contar('whatsapp', job.id)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium py-3 transition-colors"
+                  className="hidden md:inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-4 transition-colors"
                 >
-                  <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                  Contactar por WhatsApp
+                  <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
+                  Escribir por WhatsApp
                 </a>
                 {job.instagram && (
                   <a
@@ -143,24 +163,38 @@ export default function ProfilePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Instagram de ${job.professionalName}`}
-                    className="px-4 inline-flex items-center gap-2 rounded-lg border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
+                    className="flex-1 md:flex-none h-12 px-4 inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50"
                   >
                     <Instagram className="w-4 h-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">Instagram</span>
+                    <span className="md:hidden lg:inline">Instagram</span>
                   </a>
                 )}
                 <button
                   onClick={copyLink}
-                  className="px-4 inline-flex items-center gap-2 rounded-lg border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
+                  aria-label={copied ? 'Link copiado' : 'Copiar link'}
+                  className="flex-1 md:flex-none h-12 px-4 inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <LinkIcon className="w-4 h-4" />}
-                  <span className="hidden sm:inline">{copied ? 'Copiado' : 'Copiar link'}</span>
+                  <span className="md:hidden">{copied ? 'Copiado' : 'Copiar link'}</span>
                 </button>
               </div>
             </div>
           </article>
         )}
         {status === 'ok' && job && <Recomendaciones job={job} />}
+        {status === 'ok' && job && otros.length > 0 && (
+          <section aria-labelledby="otros-rubro" className="mt-8">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="otros-rubro" className="text-lg font-extrabold text-gray-900">Otras opciones en {etiquetaRubro(job.category, job)}</h2>
+              <Link to={rutaRubro(job.category)} className="flex-none text-sm font-semibold text-gray-700 underline underline-offset-2">Ver todos</Link>
+            </div>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
+              {otros.map((j) => (
+                <JobCard key={j.id} job={j} rubro={job.category} isAdmin={false} canManage={false} onClick={() => { navigate(jobPath(j)); window.scrollTo(0, 0); }} />
+              ))}
+            </div>
+          </section>
+        )}
         {status === 'ok' && job && (
           <p className="mt-8 text-center text-xs text-gray-500">
             ¿Es tu perfil y querés cambiar algo o que lo quitemos?{' '}
@@ -177,6 +211,25 @@ export default function ProfilePage() {
           </p>
         )}
       </main>
+
+      {/* Celu: el botón de WhatsApp siempre a mano */}
+      {status === 'ok' && job && (
+        <div className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2.5">
+          <a
+            href={whatsappLink(job)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => contar('whatsapp', job.id)}
+            className="flex-1 h-13 min-h-[52px] inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-emerald-700 active:bg-emerald-800 text-white text-[16px] font-bold"
+          >
+            <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
+            Escribir por WhatsApp
+          </a>
+          {job.estado === 'aprobado' && (
+            <SaveButton jobId={job.id} name={nombreVisible(job)} className="w-[52px] min-h-[52px] !rounded-xl border border-gray-200" />
+          )}
+        </div>
+      )}
     </div>
   );
 }

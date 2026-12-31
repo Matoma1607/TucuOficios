@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, BadgeCheck, Instagram, MapPin, Calendar, Link as LinkIcon, Check, ExternalLink } from 'lucide-react';
-import { Job, CATEGORIES_CONFIG } from '../types';
-import { prettyTitle, timeAgo } from '../lib/text';
+import { X, BadgeCheck, Instagram, MapPin, ThumbsUp, Link as LinkIcon, Check, ExternalLink } from 'lucide-react';
+import type { Job } from '../types';
+import { prettyTitle } from '../lib/text';
 import { instagramUrl } from '../lib/instagram';
-import Avatar from './Avatar';
 import Gallery from './Gallery';
 import { useToast } from './Toast';
 import IconoWhatsApp from './IconoWhatsApp';
@@ -98,7 +97,7 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                 <Recomendaciones job={job} enVentana />
               </div>
 
-              <div className="p-6 md:p-8 pt-4 border-t border-gray-100 flex flex-wrap gap-2">
+              <div className="p-4 md:p-8 pt-4 md:pt-4 border-t border-gray-100 flex flex-wrap gap-2">
                 <BotonTienda job={job} variante="grande" />
                 <a
                   href={whatsappLink(job)}
@@ -110,7 +109,7 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                   className="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 transition-colors"
                 >
                   <IconoWhatsApp className="w-5 h-5" aria-hidden="true" />
-                  Escribir
+                  Escribir por WhatsApp
                 </a>
                 {job.estado === 'aprobado' && (
                   <SaveButton jobId={job.id} name={job.professionalName} className="px-3 w-12 rounded-lg border border-gray-200 hover:bg-gray-50" />
@@ -122,7 +121,7 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                     rel="noopener noreferrer"
                     aria-label={`Instagram de ${job.professionalName}`}
                     title={`@${job.instagram}`}
-                    className="px-3 inline-flex items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+                    className="px-3 hidden sm:inline-flex items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
                   >
                     <Instagram className="w-4 h-4" />
                   </a>
@@ -131,7 +130,7 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
                   to={jobPath(job)}
                   aria-label="Abrir página del profesional"
                   title="Abrir página"
-                  className="px-3 inline-flex items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+                  className="px-3 hidden sm:inline-flex items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
                 >
                   <ExternalLink className="w-4 h-4" />
                 </Link>
@@ -154,39 +153,26 @@ export default function JobDetailModal({ job, isOpen, onClose }: JobDetailModalP
 
 /** Datos del profesional y del servicio (se usa en el modal y en la página). */
 export function JobInfo({ job, titleId }: { job: Job; titleId?: string }) {
-  const categoryInfo = CATEGORIES_CONFIG.find(c => c.id === job.category);
   const CategoryIcon = iconoRubro(job.category);
 
   return (
     <>
-      <div className="flex items-center gap-4 pr-8">
-        <Avatar name={nombreVisible(job)} size="lg" />
-        <div className="min-w-0">
-          <p className="text-lg font-semibold text-gray-900">{nombreVisible(job)}</p>
-          {job.negocio && <p className="text-sm text-gray-600">a cargo de {job.professionalName}</p>}
-          <p className="inline-flex items-center gap-1.5 text-sm text-gray-600">
-            <CategoryIcon className="w-4 h-4" aria-hidden="true" /> {etiquetaRubro(job.category, job)}
-          </p>
-          {job.extraCategories?.length > 0 && (
-            <p className="mt-0.5 text-sm text-gray-500">
-              También: {job.extraCategories.map(r => etiquetaRubro(r, job)).join(' · ')}
-            </p>
-          )}
-        </div>
-      </div>
+      <h2 id={titleId} className="text-2xl font-extrabold text-gray-900 leading-tight text-balance break-words">{nombreVisible(job)}</h2>
+      {job.negocio && <p className="mt-0.5 text-sm text-gray-600">a cargo de {job.professionalName}</p>}
+      <p className="mt-2 flex items-start gap-1.5 text-gray-700">
+        <CategoryIcon className="w-5 h-5 mt-0.5 flex-none" aria-hidden="true" />
+        <span>{[job.category, ...(job.extraCategories ?? [])].map(r => etiquetaRubro(r, job)).join(' · ')}</span>
+      </p>
+      <p className="mt-1 flex items-start gap-1.5 text-gray-700">
+        <MapPin className="w-5 h-5 mt-0.5 flex-none" aria-hidden="true" /> {job.zone}
+      </p>
 
-      <h2 id={titleId} className="mt-6 text-2xl font-bold text-gray-900 leading-tight">
-        {prettyTitle(job.title)}
-      </h2>
-
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-          <MapPin className="w-4 h-4" aria-hidden="true" /> {job.zone}
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-          <Calendar className="w-4 h-4" aria-hidden="true" />
-          Publicado {timeAgo(job.createdAt)}
-        </span>
+      <div className="mt-3 flex flex-wrap gap-2 text-sm empty:hidden">
+        {job.recomendaciones > 0 && (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-medium">
+            <ThumbsUp className="w-4 h-4" aria-hidden="true" /> Recomendado por {job.recomendaciones} {job.recomendaciones === 1 ? 'vecino' : 'vecinos'}
+          </span>
+        )}
         {job.instagram && (
           <a
             href={instagramUrl(job.instagram)}
@@ -216,10 +202,13 @@ export function JobInfo({ job, titleId }: { job: Job; titleId?: string }) {
         )}
       </div>
 
-      <h3 className="mt-8 text-sm font-semibold text-gray-900">Sobre el servicio</h3>
-      <p className="mt-2 text-gray-600 leading-relaxed whitespace-pre-wrap">
+      <h3 className="mt-6 text-lg font-bold text-gray-900 leading-snug">{prettyTitle(job.title)}</h3>
+      <p className="mt-1.5 text-gray-600 leading-relaxed whitespace-pre-wrap">
         {job.description || 'El profesional no agregó una descripción.'}
       </p>
+      {job.estado === 'aprobado' && (
+        <p className="mt-4 text-sm text-gray-500">Consultar es gratis: hablás directo por WhatsApp, sin intermediarios.</p>
+      )}
     </>
   );
 }
