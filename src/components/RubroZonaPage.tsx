@@ -6,6 +6,7 @@ import { metaRubro } from '../lib/rubrosTextos';
 import { fetchJobs } from '../services/jobs';
 import { jobPath } from '../lib/slug';
 import PedidoWhatsApp from './PedidoWhatsApp';
+import AvisoCorte from './AvisoCorte';
 import JobCard from './JobCard';
 import JobCardSkeleton from './JobCardSkeleton';
 import NotFound from './NotFound';
@@ -67,7 +68,7 @@ export default function RubroZonaPage() {
   if (datos && zonaNombre && datos.lista.length === 0) return <NotFound />;
 
   const parecidos = jobs ? rubrosParecidos(jobs, cat.id) : [];
-  const abrir = (j: Job) => navigate(jobPath(j));
+  const abrir = (j: Job) => navigate(jobPath(j), { state: { rubro: cat.id } });
 
   return (
     <div className="min-h-screen bg-brand-bg">
@@ -128,6 +129,8 @@ export default function RubroZonaPage() {
             ))}
           </section>
         )}
+
+        <AvisoCorte rubro={cat.id} />
 
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
           {!datos
