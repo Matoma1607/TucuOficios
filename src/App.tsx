@@ -4,6 +4,7 @@ import { misNumeros, numerosAdmin, type Numeros } from './lib/misNumeros';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Plus, LogIn, LogOut, MapPin, BadgeCheck, MessageCircle, Heart, ChevronDown, BarChart3, LocateFixed, Loader2, X, Instagram } from 'lucide-react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+import AvisoCorte, { conAvisoCorte } from './components/AvisoCorte';
 import CategoryFilter from './components/CategoryFilter';
 import JobCard from './components/JobCard';
 import PorQueGratis from './components/PorQueGratis';
@@ -329,6 +330,11 @@ function HomePage() {
   }, [filteredJobs, view, selectedCategory, searchQuery, cerca, selectedZone]);
 
   // Inicio sin buscar ni filtrar: ahí van también el aviso del catálogo, las recomendaciones y los nuevos
+  // Si eligió o escribió luz, agua o gas: antes de contratar, ver si es un corte de la zona
+  const rubroAviso = view !== 'all' ? undefined
+    : selectedCategory !== 'All' ? [selectedCategory].find(conAvisoCorte)
+    : searchQuery.trim().length >= 3 ? rubrosEn(searchQuery).find(conAvisoCorte) : undefined;
+
   const enPortada = view === 'all' && !searchQuery.trim() && selectedCategory === 'All' && !selectedZone && !cerca;
 
   // El listado público se muestra por partes; la fila siguiente asoma desvanecida detrás del botón "Ver más"
@@ -658,6 +664,8 @@ function HomePage() {
                 </p>
               </div>
             )}
+
+            {!isLoading && rubroAviso && <AvisoCorte rubro={rubroAviso} />}
 
             {/* Listado */}
             <div className="mt-3 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
