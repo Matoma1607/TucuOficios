@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, Link as LinkIcon, Instagram } from 'lucide-react';
 import { instagramUrl } from '../lib/instagram';
 import type { Job } from '../types';
@@ -16,7 +16,7 @@ import Recomendaciones from './Recomendaciones';
 import Gallery from './Gallery';
 import { contar } from '../lib/contador';
 import { useToast } from './Toast';
-import { nombreVisible, etiquetaRubro } from '../types';
+import { nombreVisible, etiquetaRubro, rubrosDe } from '../types';
 import Logo from './Logo';
 
 const DEFAULT_TITLE = 'TucuOficios | Profesionales de confianza en Tucumán';
@@ -25,11 +25,14 @@ export default function ProfilePage() {
   const { id = '', slug, alias } = useParams();
   const clave = alias ?? id;
   const navigate = useNavigate();
+  const rubroVisto = (useLocation().state as { rubro?: string } | null)?.rubro;
   const [job, setJob] = useState<Job | null>(null);
   const [status, setStatus] = useState<'loading' | 'ok' | 'notfound' | 'error'>('loading');
   const [copied, setCopied] = useState(false);
   const [otros, setOtros] = useState<Job[]>([]);
   const toast = useToast();
+  // Quien venía mirando electricistas ve más electricistas, aunque este también sea pintor
+  const rubroOtros = job && rubroVisto && rubrosDe(job).includes(rubroVisto) ? rubroVisto : job?.category ?? '';
 
   // Otros del mismo rubro, solo para quien viene mirando el sitio. Si abrió el link que le pasó
   // el profesional, no se le muestran otros: ese link es la página de quien lo compartió.
@@ -40,11 +43,11 @@ export default function ProfilePage() {
     let cancel = false;
     fetchJobs()
       .then((js) => {
-        if (!cancel) setOtros(rotarDelDia(deRubro(js, job.category).filter((j) => j.id !== job.id && j.whatsapp !== job.whatsapp)).slice(0, 4));
+        if (!cancel) setOtros(rotarDelDia(deRubro(js, rubroOtros).filter((j) => j.id !== job.id && j.whatsapp !== job.whatsapp)).slice(0, 4));
       })
       .catch(() => undefined);
     return () => { cancel = true; };
-  }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [job?.id, rubroOtros]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cuenta una vista cuando el perfil terminó de cargar
   useEffect(() => {
@@ -185,12 +188,12 @@ export default function ProfilePage() {
         {status === 'ok' && job && otros.length > 0 && (
           <section aria-labelledby="otros-rubro" className="mt-8">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="otros-rubro" className="text-lg font-extrabold text-gray-900">Otras opciones en {etiquetaRubro(job.category, job)}</h2>
-              <Link to={rutaRubro(job.category)} className="flex-none text-sm font-semibold text-gray-700 underline underline-offset-2">Ver todos</Link>
+              <h2 id="otros-rubro" className="text-lg font-extrabold text-gray-900">Otras opciones en {etiquetaRubro(rubroOtros, job)}</h2>
+              <Link to={rutaRubro(rubroOtros)} className="flex-none text-sm font-semibold text-gray-700 underline underline-offset-2">Ver todos</Link>
             </div>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
               {otros.map((j) => (
-                <JobCard key={j.id} job={j} rubro={job.category} isAdmin={false} canManage={false} onClick={() => { navigate(jobPath(j)); window.scrollTo(0, 0); }} />
+                <JobCard key={j.id} job={j} rubro={rubroOtros} isAdmin={false} canManage={false} onClick={() => { navigate(jobPath(j), { state: { rubro: rubroOtros } }); window.scrollTo(0, 0); }} />
               ))}
             </div>
           </section>
